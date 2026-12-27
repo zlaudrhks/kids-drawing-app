@@ -15,8 +15,8 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | 초기 문서·지시서 작성 | ✅ 완료 | README · STATUS · ACCEPTANCE · PHASE1-BRIEF · reports 규칙 |
-| GitHub 원격 저장소 생성 | ⚠️ 보류 | `gh repo create` → **HTTP 403 Resource not accessible by integration (`createRepository`)** — 통합 권한으로 저장소 생성 불가. 로컬 커밋은 완료, 원격 생성·푸시 대기 |
-| Issue #1 생성 | ⏳ 대기 | 원격 저장소 생성 후 `[Phase 1] 고양이 1종 완성 — …` 이슈로 등록 |
+| GitHub 원격 저장소·푸시 | ✅ 완료 | [zlaudrhks/kids-drawing-app](https://github.com/zlaudrhks/kids-drawing-app) (**private**) — `main` 브랜치 푸시 완료 (초기 세팅 커밋 `32570bf`, 2026-12-27 20:27 KST) |
+| Issue #1 생성 | ✅ 완료 | [#1 [Phase 1] 고양이 1종 완성 — 부드러운 터치 · 쉬운 따라그리기 · 안 삐져나가는 색칠](https://github.com/zlaudrhks/kids-drawing-app/issues/1) |
 | 고양이 1종 수정 (클로드·제미나이) | 🔲 미착수 | 아래 "다음 액션" 참고 |
 | 뮤즈 QA 비교 검토 | 🔲 대기 | ACCEPTANCE 체크리스트로 원본 대비 비교 |
 
@@ -24,7 +24,7 @@
 
 | AI | 역할 | 이번 단계 할 일 | 상태 | 최근 보고서 |
 |---|---|---|---|---|
-| 🎯 **피클** | 총괄 PM | 저장소·초기 문서 세팅, 작업 지시서 작성, 제출 검토·병합, 이 현황판 갱신 | 초기 문서 완료 / 원격 저장소 권한 오류로 푸시 대기 | — |
+| 🎯 **피클** | 총괄 PM | 저장소·초기 문서 세팅, 작업 지시서 작성, 제출 검토·병합, 이 현황판 갱신 | 초기 세팅·원격 푸시·Issue #1 등록 완료 / 클로드·제미나이·뮤즈 작업 요청 대기 | — |
 | 🧠 **클로드** | 그리기 엔진 · 터치 · 마스킹 · 구조 개선 | `PHASE1-BRIEF.md` 1-A(부드러운 터치감) · 1-B(점선 따라 그리기 쉬움) · 1-C(색칠 안 삐져나감) | ⏳ 작업 요청 대기 | 없음 |
 | ✨ **제미나이** | UI/UX · 일러스트 · 애니메이션 · 사운드 | `PHASE1-BRIEF.md` 2-A(점선 가이드 시인성·유아 조작감) · 2-B(UI/UX 마감) | ⏳ 작업 요청 대기 | 없음 |
 | 🔎 **뮤즈** | 기준 원본 제공 · QA 검토 | `ACCEPTANCE.md` 3기준으로 원본 vs 개선본 비교 검증 (`PHASE1-BRIEF.md` 3) | ⏳ QA 요청 대기 | 없음 |
@@ -49,7 +49,7 @@
 
 ## 다음 액션
 
-1. **(피클·사용자)** GitHub에 private 저장소 `zlaudrhks/kids-drawing-app` 생성 및 Pickle GitHub 연결에 저장소 접근 추가 → 원격 푸시 + Issue #1 등록. (저장소 설명: `이현이 그리기 앱 TF — Kids Drawing App 3.0 기반 (고양이 1종 선완성 → 그림·숫자·한글·영어 확장)`)
+1. ✅ **(피클·사용자)** private 저장소 [`zlaudrhks/kids-drawing-app`](https://github.com/zlaudrhks/kids-drawing-app) 연동 · `main` 원격 푸시 · [Issue #1](https://github.com/zlaudrhks/kids-drawing-app/issues/1) 등록 완료 (2026-12-27 20:27 KST).
 2. **(클로드)** `docs/PHASE1-BRIEF.md` 1-A·1-B·1-C 작업 → 브랜치/PR + `reports/YYYY-MM-DD-claude-*.md`.
 3. **(제미나이)** `docs/PHASE1-BRIEF.md` 2-A·2-B 작업 → 브랜치/PR + `reports/YYYY-MM-DD-gemini-*.md`.
 4. **(뮤즈)** `docs/ACCEPTANCE.md` 체크리스트로 원본 vs 개선본 QA → `reports/YYYY-MM-DD-muse-*.md`.
