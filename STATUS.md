@@ -7,6 +7,7 @@
 - **Phase 1 — 고양이(`cat`) 1종 통합 패치 머지 완료** (2026-12-28, PR #2 → `main` `6a82ab2`)
 - **남은 관문**: 안드로이드 실기 확인(터치·소리·배지 선명도·성능·C9) → 통과 시 Phase 1 합격 확정
 - **다음 단계**: 비미부 68초 녹화 기반 [`docs/BIMIBOO-SPEC.md`](docs/BIMIBOO-SPEC.md) 작성 완료 (2026-12-28) → **Phase 2 방향 확정: 가로 고정(Landscape lock) · 착수 시점은 Phase 1 안드로이드 실기 테스트 완료 후** (2026-12-28, 사용자 `"가로 고정해주고 테스트후 시작하자"`)
+- **Phase 3 — 비미부급 리뉴얼 & APK 패키징 구성 완료** (`phase3-polish` `fd620c3`, 2026-12-28) — ① 동화풍 선화·3D 젤리 UI ② 타일 줌인·스프링·완성 리액션 ③ 왁스 크레파스 질감·Web Audio 마찰음/마림바·중간 자동저장 ④ `android-capacitor/`(가로 `sensorLandscape`·몰입형 풀스크린) + GitHub Actions 워크플로(로컬 보관 — App `workflows` 권한으로 푸시 차단). 보고서 [reports/2026-12-28-phase3-polish.md](reports/2026-12-28-phase3-polish.md)
 - **우선 기기**: 안드로이드 폰 (사용자 확정)
 - **기준 원본(3.0)**: Kids Drawing App 3.0 — 1,743줄 · 90,017 bytes · sha256 `3e88d1f0…5014a4` (2026-12-27). git 이력(`32570bf`)에 보존. 현재 `main`의 [`src/index.html`](src/index.html)은 Phase 1 패치 후 1,981줄 · 108,306 bytes · sha256 `f8b300ff…5c3f5dcef7`
 - **합격 기준**(사용자 원문 `"3은 부드러운 터치감, 점섬 따라 그리기 쉬움, 색칠 안삐져나감"`): [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
@@ -25,6 +26,7 @@
 | 안드로이드 실기 확인 | 🔲 대기 | 실기 터치·사운드·TTS·배지 선명도·`Path2D evenodd`·`createPattern` 성능·30개월 아동 C9 |
 | `docs/BIMIBOO-SPEC.md` | ✅ 완료 | 2026-12-28 작성 — 비미부 68초 녹화(1280×590) 타임라인·캔버스 UI·자유 색칠/숫자로 색칠하기 동작·현재 `main` 차이표·Phase 2 체크리스트·역할별 다음 작업. [문서](docs/BIMIBOO-SPEC.md) |
 | Phase 2 방향 결정 | ✅ 확정 (2026-12-28) | 사용자 `"가로 고정해주고 테스트후 시작하자"` — ① **가로 고정(Landscape lock)** 확정 ② **Phase 1 안드로이드 실기 테스트 완료 후 Phase 2 착수** (`downloads/kids-drawing-app-phase1-cat-final.html` 테스트 대기 유지). 나머지 열린 질문(범위·따라 그리기 이동·패널 내용·숫자판 범위·사운드)은 `BIMIBOO-SPEC.md` 부록 B에 미결로 남음 |
+| Phase 3 리뉴얼 (`phase3-polish`) | ✅ 완료 · APK 빌드 대기 | `fd620c3` — 그림체·3D 젤리 UI·연출·크레파스 질감/소리/중간저장·`android-capacitor/` 구성. HTML `/workspace/downloads/kids-drawing-app-phase3.html`. **APK**: 로컬 Node/JDK/SDK 없음 + 워크플로 파일 푸시 차단 → `.github/workflows/build-android-apk.yml`을 GitHub 웹에서 커밋하면 Actions 자동 빌드. [보고서](reports/2026-12-28-phase3-polish.md) |
 
 ## AI 역할별 상태
 
