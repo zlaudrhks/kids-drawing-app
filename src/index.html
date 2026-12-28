@@ -127,12 +127,16 @@
     transform:translate(-18%,-10%);filter:drop-shadow(0 6px 8px rgba(74,55,40,.22))}
   #fingerGuide.bounce{animation:fingerBob .85s ease-in-out infinite alternate}
   @keyframes fingerBob{from{transform:translate(-18%,-8%) scale(1)}to{transform:translate(-18%,-26%) scale(1.08)}}
-  /* 고양이(cat) 전용: 시작점 "여기서 시작" 배지 — #camera 안이라 applyCamera()가 font-size를 14/cam.s로 역보정 */
+  /* 고양이(cat) 전용: 시작점 "여기서 시작" 배지 — #camera 안이라 applyCamera()가 font-size를 14/cam.s로 역보정.
+     기본은 시작점 위. 시작점이 무대 상단 근처라 위 공간이 모자라면 tick()이 .below를 붙여
+     손가락 가이드 아래쪽에 표시한다(몸통 단계에서 배지가 무대 위로 잘리고 step-label 뒤에 가려지던 문제).
+     --badge-dx/--badge-dy는 tick()이 무대 안에 완전히 들어오도록 계산해 넣는 화면 기준 클램프 보정(em). */
   #startBadge{position:absolute;z-index:8;display:none;pointer-events:none;
     padding:.4em .85em;border:.2em solid var(--ink);border-radius:999px;background:#FFE58A;color:var(--ink);
     font-size:14px;font-weight:900;line-height:1.05;white-space:nowrap;letter-spacing:-.02em;
     box-shadow:0 .22em 0 rgba(74,55,40,.2),0 .5em 1em rgba(74,55,40,.14);
-    transform:translate(-50%,calc(-100% - 2.1em));transform-origin:50% 100%}
+    transform:translate(calc(-50% + var(--badge-dx,0em)),calc(-100% - 2.1em + var(--badge-dy,0em)));transform-origin:50% 100%}
+  #startBadge.below{transform:translate(calc(-50% + var(--badge-dx,0em)),calc(3.9em + var(--badge-dy,0em)));transform-origin:50% 0}
   #mirrorGuide{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
   #mirrorGuide::before,#mirrorGuide::after{content:"";position:absolute;background:rgba(155,114,255,.35)}
   #mirrorGuide::before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
@@ -1756,6 +1760,28 @@ function onUp(e){
 paintCanvas.addEventListener("pointerup",onUp);
 paintCanvas.addEventListener("pointercancel",onUp);
 
+/* 획 긋는 중 두 번째 손가락의 UI 버튼 탭 차단: activePtr 가드가 캔버스에만 있어
+   도구/팔레트/상단 버튼이 획 도중에도 전환되던 문제. 캡처 단계에서 버튼 pointerdown을 막고,
+   뒤이어 오는 click도 같은 포인터면 막는다(획이 먼저 끝나도 그 탭은 무시).
+   키보드/접근성 클릭(detail=0, 포인터 없음)은 막지 않으며, 획이 끝난 뒤의 정상 탭·모달·홈 버튼은 영향 없다. */
+const blockedPtrs=new Set();
+document.addEventListener("pointerdown",e=>{
+  if(activePtr===null||e.pointerId===activePtr) return;
+  if(!e.target.closest||!e.target.closest("button")) return;
+  blockedPtrs.add(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+},true);
+document.addEventListener("click",e=>{
+  if(e.detail===0) return; /* 키보드 Enter/Space·프로그램 클릭은 그대로 통과 */
+  if(!e.target.closest||!e.target.closest("button")) return;
+  if(activePtr===null&&!blockedPtrs.has(e.pointerId)) return;
+  blockedPtrs.delete(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+},true);
+["pointerup","pointercancel"].forEach(type=>document.addEventListener(type,e=>{
+  if(blockedPtrs.has(e.pointerId)) setTimeout(()=>blockedPtrs.delete(e.pointerId),1000);
+},true));
+
 /* ================= 렌더 루프 ================= */
 function drawStarFx(ctx,x,y,r,col,rot){
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.fillStyle=col;
@@ -1776,6 +1802,35 @@ function drawHeartFx(ctx,x,y,s,col){
   ctx.fill(); ctx.restore();
 }
 let heartTimer=0;
+/* 시작점 배지 배치(cat 전용): 시작점의 화면 좌표를 구해 배지가 무대 안에 완전히 들어오게 한다.
+   위에 둘 공간(간격 2.1em+배지 높이)이 모자라면 .below로 손가락 가이드 아래에 표시하고,
+   좌우/아래로 넘치면 --badge-dx/--badge-dy로 밀어 넣는다. 배지는 #camera 안이라
+   font-size가 14/cam.s로 역보정돼 화면에서 1em=14px로 고정되므로 em 단위 계산이 그대로 화면 기준이다. */
+let badgeEmW=0, stageW=0, stageH=0;
+function measureStage(){ stageW=stageWrap.clientWidth; stageH=stageWrap.clientHeight; }
+if(window.ResizeObserver) new ResizeObserver(measureStage).observe(stageWrap);
+window.addEventListener("resize",measureStage);
+function placeStartBadge(sp){
+  startBadge.style.left=`${(sp[0]/SIZE)*100}%`;
+  startBadge.style.top=`${(sp[1]/SIZE)*100}%`;
+  startBadge.style.display="block";
+  if(!stageW||!stageH) measureStage();
+  if(!badgeEmW){ /* 배지 너비(em)는 글자가 고정이라 한 번만 재서 캐시 — 매 프레임 강제 레이아웃 방지 */
+    const fs=parseFloat(startBadge.style.fontSize)||14;
+    badgeEmW=startBadge.offsetWidth/fs;
+  }
+  const EM=14, bw=badgeEmW*EM, bh=2.25*EM, margin=8; /* 높이=줄높이1.05+패딩.8+테두리.4=2.25em */
+  const sx=(0.5+cam.s*(sp[0]-cam.cx)/SIZE)*stageW;
+  const sy=(0.5+cam.s*(sp[1]-cam.cy)/SIZE)*stageH;
+  const below=sy-2.1*EM-bh<margin;
+  startBadge.classList.toggle("below",below);
+  let dx=0, dy=0;
+  if(sx-bw/2<margin) dx=margin-(sx-bw/2);
+  else if(sx+bw/2>stageW-margin) dx=(stageW-margin)-(sx+bw/2);
+  if(below&&sy+3.9*EM+bh>stageH-margin) dy=(stageH-margin)-(sy+3.9*EM+bh);
+  startBadge.style.setProperty("--badge-dx",(dx/EM)+"em");
+  startBadge.style.setProperty("--badge-dy",(dy/EM)+"em");
+}
 function tick(ts){
   const t=ts*0.001;
   if(reduceMotion) cam={...camTarget};
@@ -1828,12 +1883,9 @@ function tick(ts){
     fingerGuide.style.left=`${(sp[0]/SIZE)*100}%`;
     fingerGuide.style.top=`${(sp[1]/SIZE)*100}%`;
     fingerGuide.style.display="block";
-    /* 시작점 배지(cat 전용): 손가락 위에 "여기서 시작" */
-    if(cat){
-      startBadge.style.left=`${(sp[0]/SIZE)*100}%`;
-      startBadge.style.top=`${(sp[1]/SIZE)*100}%`;
-      startBadge.style.display="block";
-    }else startBadge.style.display="none";
+    /* 시작점 배지(cat 전용): 손가락 위에 "여기서 시작" (공간이 모자라면 아래로 — placeStartBadge) */
+    if(cat) placeStartBadge(sp);
+    else startBadge.style.display="none";
   }else{
     fingerGuide.style.display="none";
     startBadge.style.display="none";
