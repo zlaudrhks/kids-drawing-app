@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Phase 3 그림책 종이 배경색 -->
+    <color name="paper">#FFFDF6</color>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "appId": "com.ihyun.drawing",
+  "appName": "이현이 그림놀이",
+  "webDir": "www",
+  "backgroundColor": "#FFFDF6",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FFFDF6",
+    "webContentsDebuggingEnabled": false,
+    "initialFocus": true,
+    "useLegacyBridge": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

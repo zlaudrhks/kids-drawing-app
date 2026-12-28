@@ -1,0 +1,19 @@
+{
+  "name": "ihyun-drawing-capacitor",
+  "version": "3.0.0",
+  "private": true,
+  "description": "이현이 그림놀이 Phase 3 — 가로 고정 몰입형 풀스크린 Capacitor 셸 (오리지널 자산, 단일 오프라인 HTML)",
+  "scripts": {
+    "sync:web": "mkdir -p www && cp ../src/index.html www/index.html",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "build:apk": "npm run sync:web && npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
