@@ -127,10 +127,26 @@
     transform:translate(-18%,-10%);filter:drop-shadow(0 6px 8px rgba(74,55,40,.22))}
   #fingerGuide.bounce{animation:fingerBob .85s ease-in-out infinite alternate}
   @keyframes fingerBob{from{transform:translate(-18%,-8%) scale(1)}to{transform:translate(-18%,-26%) scale(1.08)}}
+  /* 고양이(cat) 전용: 시작점 "여기서 시작" 배지 — #camera 안이라 applyCamera()가 font-size를 14/cam.s로 역보정.
+     기본은 시작점 위. 시작점이 무대 상단 근처라 위 공간이 모자라면 tick()이 .below를 붙여
+     손가락 가이드 아래쪽에 표시한다(몸통 단계에서 배지가 무대 위로 잘리고 step-label 뒤에 가려지던 문제).
+     --badge-dx/--badge-dy는 tick()이 무대 안에 완전히 들어오도록 계산해 넣는 화면 기준 클램프 보정(em). */
+  #startBadge{position:absolute;z-index:8;display:none;pointer-events:none;
+    padding:.4em .85em;border:.2em solid var(--ink);border-radius:999px;background:#FFE58A;color:var(--ink);
+    font-size:14px;font-weight:900;line-height:1.05;white-space:nowrap;letter-spacing:-.02em;
+    box-shadow:0 .22em 0 rgba(74,55,40,.2),0 .5em 1em rgba(74,55,40,.14);
+    transform:translate(calc(-50% + var(--badge-dx,0em)),calc(-100% - 2.1em + var(--badge-dy,0em)));transform-origin:50% 100%}
+  #startBadge.below{transform:translate(calc(-50% + var(--badge-dx,0em)),calc(3.9em + var(--badge-dy,0em)));transform-origin:50% 0}
   #mirrorGuide{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
   #mirrorGuide::before,#mirrorGuide::after{content:"";position:absolute;background:rgba(155,114,255,.35)}
   #mirrorGuide::before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
   #mirrorGuide::after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
+  /* 도구 자동 전환 안내 토스트 (1.8초) */
+  #modeToast{position:fixed;left:50%;top:44%;z-index:60;pointer-events:none;
+    transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .18s ease,transform .22s cubic-bezier(.34,1.56,.64,1);
+    background:var(--ink);color:#fff;font-size:15.5px;font-weight:900;white-space:nowrap;
+    padding:12px 20px;border-radius:999px;box-shadow:0 10px 22px rgba(74,55,40,.32)}
+  #modeToast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
   .dock{width:100%;max-width:920px;background:#fff;border:3.5px solid var(--ink);border-radius:28px;
     padding:8px 10px;box-shadow:0 8px 0 rgba(74,55,40,.14),0 14px 28px rgba(122,86,54,.12);
@@ -141,7 +157,8 @@
     padding:4px 2px;font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap;
     transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .15s}
   .tool-btn svg{width:26px;height:26px;flex:0 0 auto}
-  .tool-btn.active{background:#FFE58A;transform:translateY(-4px) scale(1.05);box-shadow:0 8px 0 rgba(74,55,40,.22)}
+  .tool-btn.active{background:#FFE58A;transform:translateY(-4px) scale(1.05);
+    outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 4px #fff,0 8px 0 rgba(74,55,40,.22)}
   .tool-btn:active{transform:scale(.92)}
   .stamp-row{display:none;gap:8px;justify-content:center}
   .stamp-row.open{display:flex}
@@ -175,11 +192,31 @@
     font-size:16px;font-weight:900;background:#F4EAE0;box-shadow:0 4px 0 rgba(74,55,40,.18);white-space:nowrap}
   .m-btn.ok{background:#C8F4DF}.m-btn.pink{background:#FFD6E4}.m-btn.butter{background:#FFF0AE}
   .m-btn:active{transform:scale(.94) translateY(2px)}
+  /* 완성 모달 — CTA 위계(주 버튼 58px > 보조 56px)와 간격 12px */
+  #winModal .modal{padding:20px 18px 18px}
+  #winModal .modal-row{gap:12px;margin-top:12px}
+  #winModal .m-btn{min-height:56px;font-size:16.5px}
+  #winModal .win-cta{min-height:58px;flex:1;font-size:18px;font-weight:900;background:#FFE58A;
+    box-shadow:0 5px 0 rgba(74,55,40,.22)}
+  #winModal .win-cta[hidden],#winModal .win-primary-row[hidden]{display:none}
+  #winModal p.win-sub{margin:0 2px 2px;font-size:14px;font-weight:800;opacity:.72;line-height:1.35}
   @media(max-width:430px){
-    .top-bar{gap:4px}.top-group{gap:4px}
-    .icon-btn{width:40px;height:46px}
-    .progress-pill{padding:4px 7px;gap:3px;min-height:46px;font-size:14px}
-    .star-slot{width:21px;height:21px}.star-slot svg{width:20px;height:20px}
+    .top-bar{gap:4px}.top-group{gap:3px}
+    /* 터치 영역 48dp 이상 보강 */
+    .icon-btn{width:48px;height:48px}
+    .progress-pill{padding:4px 6px;gap:2px;min-height:48px;font-size:13.5px}
+    .star-slot{width:19px;height:19px}.star-slot svg{width:19px;height:19px}
+    .tool-btn{min-height:52px}
+    /* .swatch::after는 하이라이트 장식이므로 히트 영역 확장은 ::before로 (44px → 48px).
+       절대위치의 기준은 padding-box라 3px 테두리까지 더해 inset:-5px (테두리 안쪽 -2px = 버튼 밖 2px) */
+    .swatch::before{content:"";position:absolute;inset:-5px;border-radius:50%}
+  }
+  @media(max-width:340px){
+    /* 320px대 아주 좁은 화면: 상단 바가 넘치지 않게 간격·가로 폭만 줄임(높이 48px·터치 영역은 유지) */
+    .top-bar{gap:2px}.top-group{gap:2px}
+    .icon-btn{width:44px}
+    .progress-pill{padding:4px 5px;gap:1px;font-size:13px}
+    .star-slot{width:17px;height:17px}.star-slot svg{width:17px;height:17px}
   }
   @media(min-width:700px){
     .tool-grid{grid-template-columns:repeat(8,1fr)}
@@ -199,6 +236,7 @@
   @media(prefers-reduced-motion:reduce){
     .star-slot.active,#fingerGuide.bounce,.is-celebrating #picRig,
     .is-celebrating #earL,.is-celebrating #earR,.is-celebrating #tailG{animation:none}
+    #modeToast{transition:none}
   }
 </style>
 </head>
@@ -273,6 +311,7 @@
                 fill="#FFFFFF" stroke="#4A3728" stroke-width="4" stroke-linejoin="round"/>
           <circle cx="26" cy="10" r="8" fill="#FFE07A" opacity="0.75"/>
         </svg>
+        <div id="startBadge" aria-hidden="true">여기서 시작</div>
       </div>
       <div class="step-label" id="stepLabel" aria-live="polite"></div>
       <div class="mini-map" id="miniMap" aria-hidden="true">
@@ -297,6 +336,7 @@
     <div class="stamp-row" id="stampRow" aria-label="도장 고르기"></div>
     <div class="palette" id="paletteRow" aria-label="색 고르기"></div>
   </footer>
+  <div id="modeToast" role="status" aria-live="polite"></div>
 </section>
 
 <!-- 지우기 확인 -->
@@ -321,6 +361,10 @@
     </svg>
     <h2>참 잘했어요!</h2>
     <p id="winText">그림을 완성했어요</p>
+    <p class="win-sub" id="winSub"></p>
+    <div class="modal-row win-primary-row" id="winBucketRow">
+      <button class="m-btn win-cta" id="btnWinBucket">🎨 색칠하러 가기</button>
+    </div>
     <div class="modal-row">
       <button class="m-btn" id="btnWinKeep">계속 칠하기</button>
       <button class="m-btn butter" id="btnWinSave">그림 저장</button>
@@ -704,6 +748,22 @@ PICTURES.forEach(p => {
   p.regionPaths.forEach(rp => p.whole.addPath(rp));
 });
 
+/* 고양이(cat) 전용 — 겹친 영역 제외(색 넘침 차단) 클립 경로.
+   regions 배열 순서(앞 = 작은 영역 우선)대로 앞선 영역을 뺀 "실제 주인" 영역의 다각형(7개).
+   even-odd 규칙으로 clip/fill 하면 머리를 칠해도 귀 안쪽·방울·배를 침범하지 않는다.
+   원본 곡선·타원을 4배 해상도로 래스터화 → 경계 추출·단순화한 경계라 768 좌표계 기준 오차 < 0.5px (외곽선 두께 14px 안에 묻힘).
+   순서: 0 방울, 1 왼쪽 귀 안쪽, 2 오른쪽 귀 안쪽, 3 배, 4 머리, 5 몸, 6 꼬리 */
+const CAT_EXCL_D = [
+  "M 381.25 463 L 373.25 466 L 368 471.25 L 365.50 476.50 L 365 484.75 L 368 492.50 L 373.25 497.75 L 378.75 500.25 L 386.50 500.75 L 394.50 497.75 L 399.75 492.50 L 402.25 487.25 L 402.75 479 L 399.75 471.25 L 394.50 466 L 389 463.50 Z",
+  "M 293 179.75 L 286 181 L 281.75 184.75 L 277 193.25 L 274.50 202.25 L 272.25 229.25 L 273.50 250.25 L 276 266 L 330 222 L 320.75 204.50 L 310.25 190.75 L 300 182.25 Z",
+  "M 474.75 179.75 L 467.75 182.25 L 457.50 190.75 L 447 204.50 L 438 222 L 492 266 L 495.50 229.25 L 493.25 202.25 L 490.75 193.25 L 486 184.75 L 481.75 181 Z",
+  "M 332 478 L 326 492.50 L 321 512.25 L 318.75 532 L 318.75 543.25 L 320 557 L 323.50 572.25 L 332.25 591.75 L 339.50 601.50 L 348.25 609.50 L 361.25 616.75 L 369.50 619.25 L 384 621 L 394.75 620 L 405.25 617.25 L 415 612.50 L 424.75 605.25 L 435.50 591.75 L 443.25 575.50 L 447.75 557 L 449 532 L 447.25 515 L 441.75 492.50 L 436 478 L 402.75 478 L 403 484.75 L 400 492.50 L 392.75 499 L 384 501.25 L 375 499 L 367.75 492.50 L 364.75 484.75 L 365 478 Z",
+  "M 278.25 157 L 271.50 163.75 L 266.50 173 L 260.50 194.50 L 258.25 217 L 258.50 244 L 261 268.75 L 266 296 L 260.75 305 L 254.25 321.75 L 249.25 350 L 249.50 369.25 L 253 389 L 259.25 406.50 L 266.75 420 L 282.75 438 L 294 446.25 L 310 455 L 325.75 461.25 L 336.75 464.25 L 369.50 469.25 L 375.50 464.50 L 381.25 462.75 L 389.75 463.50 L 394.50 465.75 L 398.25 469.25 L 413.75 467.75 L 437.25 462.75 L 457.75 455 L 480 442 L 493.25 429.75 L 506.25 411.25 L 514 392 L 518.50 366.50 L 518.50 350 L 516 331.25 L 511.50 315.50 L 502 296 L 508.25 256 L 509.50 217 L 506 188.50 L 502.25 175.25 L 496.25 163.75 L 488 156 L 480.25 153.75 L 470.25 155.25 L 462 159.25 L 450.75 168 L 437.75 182.25 L 415.75 214 L 390.75 209.50 L 368.75 210.25 L 352 214 L 330 182.25 L 318 169 L 310.50 162.50 L 301.25 156.75 L 294 154.25 L 284.25 154.25 Z M 474.75 179.50 L 481.75 180.75 L 486.25 184.75 L 491 193.25 L 493.50 202.25 L 495.75 229.25 L 494.50 250.25 L 492 266.25 L 437.75 222 L 446.75 204.50 L 457.25 190.75 L 467.75 182 Z M 293 179.50 L 300 182 L 310.50 190.75 L 321 204.50 L 330.25 222 L 276 266.25 L 273.25 250.25 L 272 229.25 L 274.25 202.25 L 276.75 193.25 L 281.50 184.75 L 286 180.75 Z",
+  "M 298.75 449.50 L 287.75 465.25 L 279.25 481.25 L 269.75 504.50 L 264.25 524.50 L 261.25 540.75 L 259.25 561.50 L 259.50 584 L 263.25 610 L 268.50 628 L 272 634.50 L 279 642.75 L 288.50 649.75 L 299.75 655 L 316.25 659.25 L 335 660.50 L 351 658.50 L 363 654.50 L 369.75 648.25 L 375.75 636.25 L 379.75 621 L 362.50 617.50 L 352.75 612.75 L 339.25 601.50 L 332 591.75 L 324.25 575.50 L 321 564 L 318.50 543.25 L 319.25 523.25 L 324.25 497.50 L 331.75 478 L 365 477.75 L 369.25 469.50 L 349.50 467.25 L 330.75 463 L 315.50 457.75 Z M 469 449.25 L 452.25 457.75 L 437.25 463 L 418.25 467.25 L 398.50 469.50 L 402.75 477.75 L 436.25 478 L 443.50 497.50 L 448.50 523.25 L 449.25 543.25 L 446.75 564 L 443.50 575.50 L 435.75 591.75 L 425 605.25 L 415 612.75 L 405.25 617.50 L 388 621 L 392 636.25 L 398 648.25 L 404.75 654.50 L 416.75 658.50 L 432.75 660.50 L 451.50 659.25 L 463.75 656.50 L 479.25 649.75 L 488.75 642.75 L 495.75 634.50 L 500 626.25 L 504.50 610 L 508.50 581 L 508.50 561.50 L 506.50 540.75 L 503.50 524.50 L 498.25 505.25 L 491.75 488.25 L 480.75 466.50 Z",
+  "M 589.25 364.50 L 576 361.50 L 564 363.50 L 558.50 366.50 L 553.25 371.25 L 548.25 379.50 L 545 392 L 545 403.50 L 547.75 417.50 L 553.25 431.25 L 555.50 440.50 L 555.75 454.25 L 554.25 464.50 L 548.75 481 L 536 501.25 L 521.50 514.50 L 512.25 520 L 503.25 523.25 L 506.50 539 L 508.50 558.50 L 519.75 557 L 535.75 552.50 L 548.50 547 L 565 536.75 L 577.25 526.25 L 590.25 511.50 L 598.25 499.50 L 607.50 479.50 L 612.50 462.50 L 616 443.50 L 617 426 L 615.75 409 L 613.25 396.75 L 606.50 380.75 L 596.50 368.75 Z",
+];
+PICTURES.forEach(p => { if(p.id === "cat") p.exclPaths = CAT_EXCL_D.map(d => new Path2D(d)); });
+
 /* 단계 안 부분 이름 — 정해진 순서대로 하나씩 확대해서 그린다 */
 const STEP_LABELS = {
   cat:[["머리"],["몸통"],["꼬리"]],
@@ -745,14 +805,23 @@ const COLOR_NAMES = ["빨강","주황","노랑","연두","청록","하늘","보�
 const $ = id => document.getElementById(id);
 const stageWrap=$("stageWrap"), paintCanvas=$("paintCanvas"), traceCanvas=$("traceCanvas"),
       guideCanvas=$("guideCanvas"), fxCanvas=$("fxCanvas"), picSvg=$("picSvg"),
-      fingerGuide=$("fingerGuide"), mirrorGuide=$("mirrorGuide"),
+      fingerGuide=$("fingerGuide"), startBadge=$("startBadge"), mirrorGuide=$("mirrorGuide"),
       cameraEl=$("camera"), stepLabel=$("stepLabel"), miniMap=$("miniMap"),
-      miniSvg=$("miniSvg"), miniView=$("miniView"),
+      miniSvg=$("miniSvg"), miniView=$("miniView"), modeToast=$("modeToast"),
       btnZoom=$("btnZoom"), btnSkip=$("btnSkip");
 const pCtx=paintCanvas.getContext("2d"), tCtx=traceCanvas.getContext("2d"),
       gCtx=guideCanvas.getContext("2d"), fCtx=fxCanvas.getContext("2d");
 
 let curPic=null, freeMode=null;          // freeMode: free|mirror|glitter|stamp
+/* Phase 1: 고양이(cat) 한정 가드 — Phase 1 UI/엔진 개선은 cat에서만 적용한다 */
+const isCat=()=>!!(curPic&&curPic.id==="cat");
+let toastTimer=0;
+function showModeToast(msg,ms=1800){
+  modeToast.textContent=msg;
+  modeToast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>modeToast.classList.remove("show"),ms);
+}
 let tool="trace", color=COLORS[1], stampKind="star", hue=0;
 let stepIdx=0, subIdx=0, stepDone=[], covered=[], dense=[], stepRanges=[], allTraceDone=false;
 let zoomOn=true, cam={cx:384,cy:384,s:1}, camTarget={cx:384,cy:384,s:1};
@@ -784,6 +853,11 @@ const sfxPop=()=>playTone(520+Math.random()*110,0.08,"triangle",0.08);
 const sfxStamp=()=>{playTone(300,0.1,"triangle",0.14);playTone(660,0.12,"triangle",0.1,0.06);};
 const sfxStepOk=()=>[523,659,784,1046].forEach((f,i)=>playTone(f,0.14,"triangle",0.12,i*0.075));
 const sfxAllWin=()=>[523,659,784,1046,988,1046,1318].forEach((f,i)=>playTone(f,0.17,"triangle",0.13,i*0.085));
+/* 고양이(cat) 1~3단계 축하 강도 분리 — 단계가 올라갈수록 음이 길고 높아진다 */
+const sfxCatStage=(stage)=>{
+  const seq=[[659,880],[587,784,988],[523,659,784,1046,1318]][Math.max(0,Math.min(2,stage-1))];
+  seq.forEach((f,i)=>playTone(f,0.15,"triangle",0.13,i*0.08));
+};
 function speakPraise(){
   try{
     if(!sfxOn || !("speechSynthesis" in window)) return;
@@ -912,8 +986,11 @@ function updateCameraTarget(){
 function applyCamera(){
   const tx=(0.5-cam.s*cam.cx/SIZE)*100, ty=(0.5-cam.s*cam.cy/SIZE)*100;
   cameraEl.style.transform=`translate(${tx}%,${ty}%) scale(${cam.s})`;
-  const fs=Math.round(54/cam.s);
+  /* fingerGuide·startBadge는 #camera의 scale(cam.s) 안에 있으므로 CSS 크기를 1/cam.s로 역보정한다.
+     → 확대 5.5배에서도 화면에서 손가락 ~54px(내부 최소 10px 보장), 배지 글자 14px 유지 */
+  const fs=Math.round(Math.max(10,Math.min(54,54/cam.s)));
   fingerGuide.style.width=fs+"px"; fingerGuide.style.height=fs+"px";
+  startBadge.style.fontSize=(14/cam.s)+"px";
   const half=SIZE/2/cam.s;
   const vx=Math.max(0,cam.cx-half), vy=Math.max(0,cam.cy-half);
   const vw=Math.min(SIZE,cam.cx+half)-vx, vh=Math.min(SIZE,cam.cy+half)-vy;
@@ -933,9 +1010,10 @@ function updateGuideUI(){
   else stepLabel.style.display="none";
 }
 function resetCanvasState(){
+  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
   pCtx.clearRect(0,0,SIZE,SIZE); tCtx.clearRect(0,0,SIZE,SIZE);
   undoStack=[]; particles=[]; hearts=[]; filled=new Set();
-  celebrated=false; winShown=false; activePtr=null;
+  celebrated=false; winShown=false;
   stopCelebrate();
 }
 function openPicture(id){
@@ -1155,7 +1233,7 @@ function renderProgress(){
 }
 function buildDock(){
   $("toolGrid").innerHTML=TOOLS.map(t=>
-    `<button class="tool-btn" data-tool="${t.id}" aria-label="${t.name}">
+    `<button class="tool-btn" data-tool="${t.id}" aria-label="${t.name}" aria-pressed="false">
        <svg viewBox="0 0 44 44" aria-hidden="true">${t.icon}</svg>${t.name}</button>`).join("");
   document.querySelectorAll(".tool-btn").forEach(b=>b.onclick=()=>{selectTool(b.dataset.tool);sfxPop();});
 
@@ -1194,7 +1272,11 @@ function selectTool(t){
   if(!curPic&&t==="trace") t="crayon";
   if(!curPic&&t==="bucket") t="crayon";
   tool=t;
-  document.querySelectorAll(".tool-btn").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
+  document.querySelectorAll(".tool-btn").forEach(b=>{
+    const on=b.dataset.tool===t;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
   $("stampRow").classList.toggle("open",t==="stamp");
   $("drawScreen").classList.toggle("stamp-open",t==="stamp");
   mirrorGuide.style.display=(t==="mirror")?"block":"none";
@@ -1226,6 +1308,7 @@ function pushUndo(){
 }
 function doUndo(){
   const s=undoStack.pop(); if(!s) return;
+  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
   pCtx.putImageData(s.paint,0,0); tCtx.putImageData(s.trace,0,0);
   stepIdx=s.stepIdx; subIdx=s.subIdx|0; allTraceDone=s.allTraceDone; stepDone=s.stepDone;
   covered=s.covered; filled=s.filled; winShown=false;
@@ -1235,6 +1318,7 @@ function doUndo(){
 }
 function clearAll(){
   pushUndo();
+  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
   pCtx.clearRect(0,0,SIZE,SIZE); tCtx.clearRect(0,0,SIZE,SIZE);
   filled=new Set(); winShown=false;
   if(curPic){
@@ -1270,7 +1354,7 @@ function spawnHeart(){
     size:16+Math.random()*16,
     color:["#FF94B4","#FF7AA2","#FFB3C6","#FFE07A"][(Math.random()*4)|0],life:1});
 }
-function startCelebrate(withModal){
+function startCelebrate(withModal,opts){
   celebrated=true;
   camTarget={cx:384,cy:384,s:1};
   miniMap.style.display="none";
@@ -1281,16 +1365,29 @@ function startCelebrate(withModal){
   if(eo&&eh){eo.style.display="none";eh.style.display="block";}
   spawnFirework(384,300,34); spawnFirework(230,420,18); spawnFirework(540,420,18);
   for(let i=0;i<6;i++) spawnHeart();
-  sfxAllWin(); speakPraise();
+  if(!(opts&&opts.skipSfx)) sfxAllWin();   // cat 3단계 완료는 sfxCatStage(3)로 대신 재생
+  speakPraise();
   if(curPic) completedIds.add(curPic.id);
   saveCurrentState();
   persist();
   saveToGallery();
   if(withModal&&!winShown){
     winShown=true;
-    $("winText").textContent=curPic?`${curPic.name} 그림을 완성했어요`:"멋진 그림을 완성했어요";
+    fillWinModal();
     setTimeout(()=>$("winModal").classList.add("open"),650);
   }
+}
+/* 완성 모달 문구·CTA — 고양이(cat)는 따라 그리기를 마쳤는데 색칠이 남았으면 "색칠하러 가기"를 주 버튼으로 */
+function fillWinModal(){
+  const cat=isCat();
+  const leftTrace=cat&&!allTraceDone;
+  const needColor=cat&&allTraceDone&&!!curPic&&filled.size<curPic.regions.length;
+  $("winText").textContent=curPic?`${curPic.name} 그림을 완성했어요`:"멋진 그림을 완성했어요";
+  $("winSub").textContent=needColor?"색칠할 곳이 남았어요! 콕 눌러 볼까요?"
+                        :leftTrace?"아직 따라 그릴 부분이 남았어요"
+                        :"저장하거나 다음 그림을 골라요";
+  $("winBucketRow").hidden=!needColor;
+  $("btnWinBucket").hidden=!needColor;
 }
 function stopCelebrate(){
   celebrated=false;
@@ -1350,8 +1447,10 @@ const crayonNoise=(()=>{
   return c;
 })();
 
+let viewK=1;   // 화면 1px = 768 좌표 단위 (getPt에서 갱신) — 화면 기준 허용 반경 계산용
 function getPt(e){
   const r=paintCanvas.getBoundingClientRect();
+  viewK=SIZE/Math.max(1,r.width);
   return [((e.clientX-r.left)/r.width)*SIZE, ((e.clientY-r.top)/r.height)*SIZE];
 }
 function hitRegion(pt){
@@ -1366,20 +1465,51 @@ function strokePath(ctx,p0,p1,p2){
   ctx.quadraticCurveTo(p1[0],p1[1],(p1[0]+p2[0])/2,(p1[1]+p2[1])/2);
   ctx.stroke();
 }
+/* ==== 획 단위 클립 (클로드 기술 개선) ====
+   원본은 세그먼트마다 drawSegment 안에서 ctx.save()+ctx.clip()을 걸었다(pointermove 한 번에 수십 번).
+   → 크레파스·붓은 획(pointerdown~pointerup)당 1번만 클립을 걸고, drawSegment는 그대로 긋기만 한다.
+   고양이(cat)는 겹친 영역을 뺀 exclPaths를 even-odd 규칙으로 클립해 귀 안쪽·방울 등을 침범하지 않는다. */
+let strokeClipOn=false, crayonPattern=null;
+const CRAYON_TEX_ALPHA=0.7;   // 반복 drawImage(steps회 × alpha .26) 대신 패턴 1회 stroke — 질감 밀도 보정값(원본 대비 실측)
+function beginStrokeClip(regionIdx){
+  if(strokeClipOn) return;
+  pCtx.save();
+  if(curPic){
+    if(isCat()&&curPic.exclPaths) pCtx.clip(curPic.exclPaths[regionIdx],"evenodd");
+    else pCtx.clip(regionIdx!==null&&regionIdx!==undefined?curPic.regionPaths[regionIdx]:curPic.whole);
+  }
+  strokeClipOn=true;
+}
+function endStrokeClip(){
+  if(!strokeClipOn) return;
+  try{pCtx.restore();}catch(_){}
+  strokeClipOn=false;
+}
 function drawSegment(ctx,p0,p1,p2,w,kind){
+  if(kind==="crayon"||kind==="brush"){
+    /* 클립은 beginStrokeClip()이 이미 걸어 두었으므로 여기선 save/clip 없이 바로 긋는다 */
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    const col=curColor();
+    if(kind==="brush"){
+      ctx.strokeStyle=col; ctx.globalAlpha=0.28; ctx.lineWidth=w*1.45; strokePath(ctx,p0,p1,p2);
+      ctx.globalAlpha=0.62; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
+    }else{
+      ctx.strokeStyle=col; ctx.globalAlpha=0.88; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
+      /* 크레파스 질감: 7px 간격 drawImage 반복 → crayonNoise 패턴을 같은 획에 1번 더 긋는 방식으로 */
+      if(!crayonPattern) crayonPattern=pCtx.createPattern(crayonNoise,"repeat");
+      ctx.strokeStyle=crayonPattern; ctx.globalAlpha=CRAYON_TEX_ALPHA; strokePath(ctx,p0,p1,p2);
+    }
+    ctx.globalAlpha=1;
+    return;
+  }
   ctx.save();
   ctx.lineCap="round"; ctx.lineJoin="round";
   if(kind==="eraser"){
     ctx.globalCompositeOperation="destination-out";
     ctx.lineWidth=w*1.5; strokePath(ctx,p0,p1,p2); ctx.restore(); return;
   }
-  if(curPic&&(kind==="crayon"||kind==="brush"))
-    ctx.clip(activeRegion!==null?curPic.regionPaths[activeRegion]:curPic.whole);
   const col=curColor();
-  if(kind==="brush"){
-    ctx.strokeStyle=col; ctx.globalAlpha=0.28; ctx.lineWidth=w*1.45; strokePath(ctx,p0,p1,p2);
-    ctx.globalAlpha=0.62; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
-  }else if(kind==="glitter"){
+  if(kind==="glitter"){
     ctx.strokeStyle=col; ctx.lineWidth=20;
     ctx.shadowColor=col; ctx.shadowBlur=16; strokePath(ctx,p0,p1,p2);
     ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,255,255,0.75)"; ctx.lineWidth=6; strokePath(ctx,p0,p1,p2);
@@ -1389,13 +1519,6 @@ function drawSegment(ctx,p0,p1,p2,w,kind){
     const mir=pt=>[[pt[0],pt[1]],[SIZE-pt[0],pt[1]],[pt[0],SIZE-pt[1]],[SIZE-pt[0],SIZE-pt[1]]];
     const A=mir(p0),B=mir(p1),C=mir(p2);
     for(let i=0;i<4;i++) strokePath(ctx,A[i],B[i],C[i]);
-  }else if(kind==="crayon"){
-    ctx.strokeStyle=col; ctx.globalAlpha=0.88; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
-    ctx.globalAlpha=0.26;
-    const dx=p2[0]-p0[0], dy=p2[1]-p0[1];
-    const steps=Math.max(1,Math.round(Math.hypot(dx,dy)/7));
-    for(let i=0;i<=steps;i++)
-      ctx.drawImage(crayonNoise,p0[0]+dx*i/steps-20,p0[1]+dy*i/steps-20);
   }else{ /* trace */
     ctx.strokeStyle=INK; ctx.lineWidth=14; strokePath(ctx,p0,p1,p2);
   }
@@ -1461,8 +1584,44 @@ function markBetween(a,b){
 }
 /* 확대 배율과 무관하게 화면에서 비슷한 굵기로 보이도록 */
 function traceWidth(){ return Math.max(7,Math.min(15,36/cam.s)); }
+/* 고양이(cat) 판정 — 덮개율 75% + 빈틈(연속 미커버 구간) 상한 6점 ≈ 54px 병행.
+   비율만 낮추면 귀처럼 짧은 구간을 통째로 빼먹어도 통과하므로(클로드 1차 검토) 두 조건을 같이 본다.
+   빈틈은 “처음~마지막으로 덮은 점 사이”의 미커버 구간만 센다 — 아직 그리지 않고 남긴 뒷부분은
+   비율(75%)이 막고, 통과하면 fillPartGaps()가 빈틈을 자동으로 메운다. */
+const CAT_ADVANCE_RATIO=0.75, CAT_GAP_MAX=6;
+function catPartDone(range){
+  const c=covered[stepIdx], total=range.end-range.start+1;
+  let hit=0, first=-1, last=-1;
+  for(let i=range.start;i<=range.end;i++) if(c[i]){ hit++; if(first<0) first=i; last=i; }
+  if(hit/total<CAT_ADVANCE_RATIO) return false;
+  let run=0;
+  for(let i=first;i<=last;i++){
+    if(c[i]) run=0;
+    else { run++; if(run>CAT_GAP_MAX) return false; }
+  }
+  return true;
+}
+function fillPartGaps(range){
+  const c=covered[stepIdx];
+  let gap=false;
+  for(let i=range.start;i<=range.end;i++) if(!c[i]){ gap=true; break; }
+  for(let i=range.start;i<=range.end;i++) c[i]=1;
+  if(!gap) return;
+  /* 통과 시 빈틈 자동 채움 — 가이드 선을 따라 이어 마무리 */
+  tCtx.save();
+  tCtx.strokeStyle=INK; tCtx.lineWidth=traceWidth(); tCtx.lineCap="round"; tCtx.lineJoin="round";
+  tCtx.beginPath();
+  range.path.forEach((q,i)=>i?tCtx.lineTo(q[0],q[1]):tCtx.moveTo(q[0],q[1]));
+  tCtx.stroke(); tCtx.restore();
+}
 function checkAdvance(){
   const c=covered[stepIdx], range=curRange();
+  if(isCat()){
+    if(!catPartDone(range)) return;
+    fillPartGaps(range);
+    advanceAfterPart();
+    return;
+  }
   let hit=0; for(let i=range.start;i<=range.end;i++) hit+=c[i];
   /* 지금 부분 가이드를 약 95% 그렸을 때 다음 부분으로 이동 */
   if(hit/(range.end-range.start+1)<0.95) return;
@@ -1470,22 +1629,25 @@ function checkAdvance(){
 }
 function advanceAfterPart(){
   const range=curRange(), b=range.bbox;
-  activePtr=null; lastSnap=null; lastBestIdx=-1;
-  spawnFirework((b.x0+b.x1)/2,(b.y0+b.y1)/2,24);
+  const cat=isCat(), stageDone=stepIdx+1;
+  activePtr=null; lastSnap=null; lastBestIdx=-1; endStrokeClip();
+  /* 고양이(cat)는 1→2→3단계로 갈수록 축하를 키운다: 폭죽 12 → 18 → 26, 단계별 상승 음계 */
+  spawnFirework((b.x0+b.x1)/2,(b.y0+b.y1)/2, cat?[12,18,26][Math.min(2,stageDone-1)]:24);
   if(subIdx<stepRanges[stepIdx].length-1){
-    subIdx++; sfxStepOk(); renderProgress(); updateGuideUI();
+    subIdx++; cat?sfxCatStage(stageDone):sfxStepOk(); renderProgress(); updateGuideUI();
     saveCurrentState(); persist();
     return;
   }
   stepDone[stepIdx]=true;
   if(stepIdx<curPic.steps.length-1){
-    stepIdx++; subIdx=0; sfxStepOk(); renderProgress(); updateGuideUI();
+    stepIdx++; subIdx=0; cat?sfxCatStage(stageDone):sfxStepOk(); renderProgress(); updateGuideUI();
     saveCurrentState(); persist();
   }else{
     allTraceDone=true; subIdx=0;
     tCtx.clearRect(0,0,SIZE,SIZE);
     selectTool("bucket"); renderProgress();
-    startCelebrate(false);
+    startCelebrate(false, cat?{skipSfx:true}:null);
+    if(cat){ sfxCatStage(3); showModeToast("이제 색칠해요! 콕 눌러 칠해요"); }
   }
 }
 function skipPart(){
@@ -1507,7 +1669,9 @@ paintCanvas.addEventListener("pointerdown",e=>{
   if(tool==="trace"&&curPic&&!allTraceDone){
     if(activePtr!==null) return;
     const {best,bd,arr}=nearestOnStep(pt);
-    if(bd<=Math.max(16,92/cam.s)){
+    /* 고양이(cat): 시작 허용 반경을 화면 기준 52px로 보정 — viewK(화면 1px당 768단위)를 곱해 768 좌표로 환산 */
+    const startR=isCat()?52*viewK:Math.max(16,92/cam.s);
+    if(bd<=startR){
       pushUndo();
       activePtr=e.pointerId;
       try{paintCanvas.setPointerCapture(e.pointerId);}catch(_){}
@@ -1520,11 +1684,14 @@ paintCanvas.addEventListener("pointerdown",e=>{
     return;
   }
   if(tool==="bucket"&&curPic){
+    if(activePtr!==null) return;   // 다른 손가락으로 획 긋는 중에는 채우기 차단(멀티터치 오작동 방지)
     const idx=hitRegion(pt);
     if(idx===null) return;
     pushUndo();
     pCtx.save();
-    pCtx.clip(curPic.regionPaths[idx]);
+    /* 고양이(cat): 앞선 우선순위 영역을 빼 둔 exclPaths로 클립 → 머리 칠할 때 귀 안쪽 등 침범 없음 */
+    if(isCat()&&curPic.exclPaths) pCtx.clip(curPic.exclPaths[idx],"evenodd");
+    else pCtx.clip(curPic.regionPaths[idx]);
     pCtx.fillStyle=fillStyleFor(pCtx);
     pCtx.fillRect(0,0,SIZE,SIZE);
     pCtx.restore();
@@ -1535,6 +1702,7 @@ paintCanvas.addEventListener("pointerdown",e=>{
     return;
   }
   if(tool==="stamp"){
+    if(activePtr!==null) return;   // 획 도중 도장 차단(멀티터치 오작동 방지)
     pushUndo();
     drawStampShape(pCtx,pt[0],pt[1],stampKind,curColor());
     spawnSparkles(pt[0],pt[1],8); sfxStamp();
@@ -1550,6 +1718,7 @@ paintCanvas.addEventListener("pointerdown",e=>{
   pushUndo();
   activePtr=e.pointerId;
   try{paintCanvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(tool==="crayon"||tool==="brush") beginStrokeClip(activeRegion);  /* 클립은 획당 1번만 */
   strokePts=[pt,pt,pt];
   lastTime=performance.now();
   lastWidth=tool==="brush"?38:28;
@@ -1560,7 +1729,9 @@ paintCanvas.addEventListener("pointermove",e=>{
   const pt=getPt(e);
   if(tool==="trace"&&curPic&&!allTraceDone){
     const {best,bd,arr}=nearestOnStep(pt);
-    if(bd<=Math.max(13,64/cam.s)){
+    /* 고양이(cat): 이동 허용 반경을 화면 기준 40px로 보정(768 좌표로 환산 = 40 × viewK) */
+    const moveR=isCat()?40*viewK:Math.max(13,64/cam.s);
+    if(bd<=moveR){
       const sp=arr[best];
       markBetween(lastBestIdx,best); markNear(best); lastBestIdx=best;
       strokePts.push(sp); if(strokePts.length>3) strokePts.shift();
@@ -1583,10 +1754,33 @@ paintCanvas.addEventListener("pointermove",e=>{
 function onUp(e){
   if(activePtr!==e.pointerId) return;
   activePtr=null;activeRegion=null;lastSnap=null;lastBestIdx=-1;strokePts=[];
+  endStrokeClip();
   saveCurrentState(); persist();
 }
 paintCanvas.addEventListener("pointerup",onUp);
 paintCanvas.addEventListener("pointercancel",onUp);
+
+/* 획 긋는 중 두 번째 손가락의 UI 버튼 탭 차단: activePtr 가드가 캔버스에만 있어
+   도구/팔레트/상단 버튼이 획 도중에도 전환되던 문제. 캡처 단계에서 버튼 pointerdown을 막고,
+   뒤이어 오는 click도 같은 포인터면 막는다(획이 먼저 끝나도 그 탭은 무시).
+   키보드/접근성 클릭(detail=0, 포인터 없음)은 막지 않으며, 획이 끝난 뒤의 정상 탭·모달·홈 버튼은 영향 없다. */
+const blockedPtrs=new Set();
+document.addEventListener("pointerdown",e=>{
+  if(activePtr===null||e.pointerId===activePtr) return;
+  if(!e.target.closest||!e.target.closest("button")) return;
+  blockedPtrs.add(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+},true);
+document.addEventListener("click",e=>{
+  if(e.detail===0) return; /* 키보드 Enter/Space·프로그램 클릭은 그대로 통과 */
+  if(!e.target.closest||!e.target.closest("button")) return;
+  if(activePtr===null&&!blockedPtrs.has(e.pointerId)) return;
+  blockedPtrs.delete(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+},true);
+["pointerup","pointercancel"].forEach(type=>document.addEventListener(type,e=>{
+  if(blockedPtrs.has(e.pointerId)) setTimeout(()=>blockedPtrs.delete(e.pointerId),1000);
+},true));
 
 /* ================= 렌더 루프 ================= */
 function drawStarFx(ctx,x,y,r,col,rot){
@@ -1608,6 +1802,35 @@ function drawHeartFx(ctx,x,y,s,col){
   ctx.fill(); ctx.restore();
 }
 let heartTimer=0;
+/* 시작점 배지 배치(cat 전용): 시작점의 화면 좌표를 구해 배지가 무대 안에 완전히 들어오게 한다.
+   위에 둘 공간(간격 2.1em+배지 높이)이 모자라면 .below로 손가락 가이드 아래에 표시하고,
+   좌우/아래로 넘치면 --badge-dx/--badge-dy로 밀어 넣는다. 배지는 #camera 안이라
+   font-size가 14/cam.s로 역보정돼 화면에서 1em=14px로 고정되므로 em 단위 계산이 그대로 화면 기준이다. */
+let badgeEmW=0, stageW=0, stageH=0;
+function measureStage(){ stageW=stageWrap.clientWidth; stageH=stageWrap.clientHeight; }
+if(window.ResizeObserver) new ResizeObserver(measureStage).observe(stageWrap);
+window.addEventListener("resize",measureStage);
+function placeStartBadge(sp){
+  startBadge.style.left=`${(sp[0]/SIZE)*100}%`;
+  startBadge.style.top=`${(sp[1]/SIZE)*100}%`;
+  startBadge.style.display="block";
+  if(!stageW||!stageH) measureStage();
+  if(!badgeEmW){ /* 배지 너비(em)는 글자가 고정이라 한 번만 재서 캐시 — 매 프레임 강제 레이아웃 방지 */
+    const fs=parseFloat(startBadge.style.fontSize)||14;
+    badgeEmW=startBadge.offsetWidth/fs;
+  }
+  const EM=14, bw=badgeEmW*EM, bh=2.25*EM, margin=8; /* 높이=줄높이1.05+패딩.8+테두리.4=2.25em */
+  const sx=(0.5+cam.s*(sp[0]-cam.cx)/SIZE)*stageW;
+  const sy=(0.5+cam.s*(sp[1]-cam.cy)/SIZE)*stageH;
+  const below=sy-2.1*EM-bh<margin;
+  startBadge.classList.toggle("below",below);
+  let dx=0, dy=0;
+  if(sx-bw/2<margin) dx=margin-(sx-bw/2);
+  else if(sx+bw/2>stageW-margin) dx=(stageW-margin)-(sx+bw/2);
+  if(below&&sy+3.9*EM+bh>stageH-margin) dy=(stageH-margin)-(sy+3.9*EM+bh);
+  startBadge.style.setProperty("--badge-dx",(dx/EM)+"em");
+  startBadge.style.setProperty("--badge-dy",(dy/EM)+"em");
+}
 function tick(ts){
   const t=ts*0.001;
   if(reduceMotion) cam={...camTarget};
@@ -1629,26 +1852,30 @@ function tick(ts){
   if(isTracing()){
     const range=curRange();
     const others=curPic.steps[stepIdx].paths.filter(q=>q!==range.path);
+    const cat=isCat();
+    /* 고양이(cat) 가이드: 미진행 점선은 연회색, 현재 점선은 고대비 주황(#FF6B4A).
+       점선 흐름 42→24, 화살표 28→17로 완화하고 prefers-reduced-motion이면 흐름을 멈춘다. */
+    const dashSpeed=cat?24:42, arrowSpeed=cat?17:28, flowT=reduceMotion?0:t;
     guideBoost=Math.max(0,guideBoost-0.03);
     gCtx.save();
     gCtx.lineCap="round"; gCtx.lineJoin="round";
-    gCtx.strokeStyle="rgba(155,114,255,0.16)"; gCtx.lineWidth=9;
+    gCtx.strokeStyle=cat?"rgba(148,163,184,0.24)":"rgba(155,114,255,0.16)"; gCtx.lineWidth=9;
     gCtx.setLineDash([10,16]);
     others.forEach(pts=>{gCtx.beginPath();pts.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();});
     gCtx.setLineDash([]);
-    gCtx.strokeStyle=`rgba(155,114,255,${0.30+guideBoost*0.28})`;
+    gCtx.strokeStyle=cat?`rgba(255,107,74,${0.20+guideBoost*0.30})`:`rgba(155,114,255,${0.30+guideBoost*0.28})`;
     gCtx.lineWidth=26/cam.s+4;
     gCtx.beginPath();range.path.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();
-    gCtx.strokeStyle="#9B72FF"; gCtx.lineWidth=9/cam.s+1.6;
-    gCtx.setLineDash([12,18]); gCtx.lineDashOffset=-t*42;
+    gCtx.strokeStyle=cat?"#FF6B4A":"#9B72FF"; gCtx.lineWidth=9/cam.s+1.6;
+    gCtx.setLineDash([12,18]); gCtx.lineDashOffset=-flowT*dashSpeed;
     gCtx.beginPath();range.path.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();
     gCtx.setLineDash([]);
     const arr=dense[stepIdx], len=range.end-range.start;
-    const idx=range.start+Math.floor((t*28)%Math.max(1,len-1));
+    const idx=range.start+Math.floor((flowT*arrowSpeed)%Math.max(1,len-1));
     const a=arr[idx], b=arr[idx+1];
     gCtx.translate(a[0],a[1]); gCtx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
     const as=1.5/cam.s+0.15; gCtx.scale(as,as);
-    gCtx.fillStyle="#FF94B4"; gCtx.strokeStyle=INK; gCtx.lineWidth=3;
+    gCtx.fillStyle=cat?"#FFE07A":"#FF94B4"; gCtx.strokeStyle=INK; gCtx.lineWidth=3;
     gCtx.beginPath(); gCtx.moveTo(14,0); gCtx.lineTo(-10,-10); gCtx.lineTo(-5,0); gCtx.lineTo(-10,10);
     gCtx.closePath(); gCtx.fill(); gCtx.stroke();
     gCtx.restore();
@@ -1656,7 +1883,13 @@ function tick(ts){
     fingerGuide.style.left=`${(sp[0]/SIZE)*100}%`;
     fingerGuide.style.top=`${(sp[1]/SIZE)*100}%`;
     fingerGuide.style.display="block";
-  }else fingerGuide.style.display="none";
+    /* 시작점 배지(cat 전용): 손가락 위에 "여기서 시작" (공간이 모자라면 아래로 — placeStartBadge) */
+    if(cat) placeStartBadge(sp);
+    else startBadge.style.display="none";
+  }else{
+    fingerGuide.style.display="none";
+    startBadge.style.display="none";
+  }
 
   fCtx.clearRect(0,0,SIZE,SIZE);
   for(let i=particles.length-1;i>=0;i--){
@@ -1685,8 +1918,13 @@ $("btnClear").onclick=()=>{sfxPop();$("clearModal").classList.add("open");};
 $("btnClearNo").onclick=()=>$("clearModal").classList.remove("open");
 $("btnClearYes").onclick=()=>{$("clearModal").classList.remove("open");clearAll();};
 $("btnDone").onclick=()=>{
-  if(celebrated&&winShown){$("winModal").classList.add("open");return;}
+  if(celebrated&&winShown){fillWinModal();$("winModal").classList.add("open");return;}
   startCelebrate(true);
+};
+$("btnWinBucket").onclick=()=>{
+  $("winModal").classList.remove("open");
+  if(curPic&&allTraceDone){selectTool("bucket");updateGuideUI();showModeToast("색칠할 곳을 콕 눌러요");}
+  sfxPop();
 };
 $("btnWinKeep").onclick=()=>{$("winModal").classList.remove("open");updateGuideUI();};
 btnZoom.onclick=()=>{zoomOn=!zoomOn;sfxPop();updateGuideUI();};
