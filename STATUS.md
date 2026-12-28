@@ -1,13 +1,14 @@
 # 📌 TF 공용 현황판 — 이현이 그리기 앱
 
-> 갱신 담당: 피클 · 최종 갱신: 2026-12-27
+> 갱신 담당: 피클 · 최종 갱신: 2026-12-28
 
 ## 지금 단계
 
-- **Phase 1 — 고양이(`cat`) 1종 완성** (합격 기준 3가지 충족까지 집중)
-- 합격 후: 그림 11종 확장 → 숫자 → 한글 → 영어 (자세한 순서는 [README](README.md) 로드맵)
+- **Phase 1 — 고양이(`cat`) 1종 통합 패치 머지 완료** (2026-12-28, PR #2 → `main` `6a82ab2`)
+- **남은 관문**: 안드로이드 실기 확인(터치·소리·배지 선명도·성능·C9) → 통과 시 Phase 1 합격 확정
+- **다음 단계**: 비미부 68초 녹화 기반 `docs/BIMIBOO-SPEC.md` 작성 (비미부와의 방식 차이 정리 → Phase 2 방향 결정)
 - **우선 기기**: 안드로이드 폰 (사용자 확정)
-- **기준 원본**: [`src/index.html`](src/index.html) — Kids Drawing App 3.0, 1,743줄, 90,017 bytes, sha256 `3e88d1f0…5014a4` (2026-12-27, 수정 금지)
+- **기준 원본(3.0)**: Kids Drawing App 3.0 — 1,743줄 · 90,017 bytes · sha256 `3e88d1f0…5014a4` (2026-12-27). git 이력(`32570bf`)에 보존. 현재 `main`의 [`src/index.html`](src/index.html)은 Phase 1 패치 후 1,981줄 · 108,306 bytes · sha256 `f8b300ff…5c3f5dcef7`
 - **합격 기준**(사용자 원문 `"3은 부드러운 터치감, 점섬 따라 그리기 쉬움, 색칠 안삐져나감"`): [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
 
 ## 진행 현황
@@ -15,22 +16,44 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | 초기 문서·지시서 작성 | ✅ 완료 | README · STATUS · ACCEPTANCE · PHASE1-BRIEF · reports 규칙 |
-| GitHub 원격 저장소·푸시 | ✅ 완료 | [zlaudrhks/kids-drawing-app](https://github.com/zlaudrhks/kids-drawing-app) (**private**) — `main` 브랜치 푸시 완료 (초기 세팅 커밋 `32570bf`, 2026-12-27 20:27 KST) |
-| Issue #1 생성 | ✅ 완료 | [#1 [Phase 1] 고양이 1종 완성 — 부드러운 터치 · 쉬운 따라그리기 · 안 삐져나가는 색칠](https://github.com/zlaudrhks/kids-drawing-app/issues/1) |
-| 1차 AI 검토 보고서 반영 | ✅ 완료 | 클로드(착수 전 기술 검토) · 제미나이(UI 제안서) 보고서 2건 커밋 + `PHASE1-BRIEF.md` 1-A/1-B · `ACCEPTANCE.md` 정량 기준 반영 (2026-12-27) |
-| 고양이 1종 수정 (클로드·제미나이) | ⏳ 원본 반영 수정본 대기 | 두 AI 모두 원본 HTML 미열람 상태의 1차 검토 완료 → 원본 기준 라인 매칭 패치·수정본 제출 대기 |
-| 뮤즈 QA 비교 검토 | 🔲 대기 | ACCEPTANCE 체크리스트로 원본 대비 비교 |
+| GitHub 원격 저장소·푸시 | ✅ 완료 | [zlaudrhks/kids-drawing-app](https://github.com/zlaudrhks/kids-drawing-app) (**private**) — `main` 초기 세팅 `32570bf` (2026-12-27 20:27 KST) |
+| Issue #1 생성 | ✅ 완료 | [#1 [Phase 1] 고양이 1종 완성 — 부드러운 터치 · 쉬운 따라그리기 · 안 삐져나가는 색칠](https://github.com/zlaudrhks/kids-drawing-app/issues/1) — **OPEN 유지** (실기 확인 전 닫지 않음) |
+| 1차 AI 검토 보고서 반영 | ✅ 완료 | 클로드(착수 전 기술 검토) · 제미나이(UI 제안서) 보고서 2건 커밋 + `PHASE1-BRIEF.md` 1-A/1-B · `ACCEPTANCE.md` 정량 기준 반영 (2026-12-27, `fecaec2`) |
+| 고양이 1종 수정 (클로드·제미나이) | ✅ 완료 | `phase1-cat` `88a8b40` — 제미나이 UI 패치(`isCat()` 가드) + 클로드 엔진 개선 통합. [통합 보고서](reports/2026-12-27-phase1-cat-merged.md) |
+| 뮤즈 QA 비교 검토 | ✅ 완료 (조건부 가능) | 헤드리스 Chromium 모바일 검증 — ②③ 통과, ① 부분 통과(실기 확인 필요), ④ 320px·스와치 부분 실패(선택 항목), 회귀 대체로 통과. [QA 보고서](reports/2026-12-28-muse-phase1-cat-qa.md) |
+| PR #2 (`phase1-cat` → `main`) | ✅ 머지 완료 | **머지 커밋 `6a82ab2`** (2026-12-28 10:47 KST) — https://github.com/zlaudrhks/kids-drawing-app/pull/2 · 뮤즈 수정본 2건 포함 (`22c2de6`) |
+| 안드로이드 실기 확인 | 🔲 대기 | 실기 터치·사운드·TTS·배지 선명도·`Path2D evenodd`·`createPattern` 성능·30개월 아동 C9 |
+| `docs/BIMIBOO-SPEC.md` | 🔲 다음 단계 | 비미부 68초 녹화(2026-12-27 전달) 기반 초 단위 동작 명세 |
 
 ## AI 역할별 상태
 
 | AI | 역할 | 이번 단계 할 일 | 상태 | 최근 보고서 |
 |---|---|---|---|---|
-| 🎯 **피클** | 총괄 PM | 저장소·초기 문서 세팅, 작업 지시서 작성, 제출 검토·병합, 이 현황판 갱신 | 초기 세팅·Issue #1 등록·1차 검토 보고서 2건 반영 완료 / 클로드·제미나이 원본 반영 수정본 대기 | [claude-phase1-review](reports/2026-12-27-claude-phase1-review.md) · [gemini-phase1-ui-plan](reports/2026-12-27-gemini-phase1-ui-plan.md) (반영) |
-| 🧠 **클로드** | 그리기 엔진 · 터치 · 마스킹 · 구조 개선 | `PHASE1-BRIEF.md` 1-A(부드러운 터치감) · 1-B(점선 따라 그리기 쉬움) · 1-C(색칠 안 삐져나감) | 🧠 1차 기술 검토 완료(원본 미열람) → 원본 반영 수정본 대기 | [2026-12-27-claude-phase1-review.md](reports/2026-12-27-claude-phase1-review.md) — 보완점 4가지 |
-| ✨ **제미나이** | UI/UX · 일러스트 · 애니메이션 · 사운드 | `PHASE1-BRIEF.md` 2-A(점선 가이드 시인성·유아 조작감) · 2-B(UI/UX 마감) | ✨ 1차 UI 제안서 완료(원본 미열람) → 라인 매칭 패치 대기 | [2026-12-27-gemini-phase1-ui-plan.md](reports/2026-12-27-gemini-phase1-ui-plan.md) — 제안 6건 |
-| 🔎 **뮤즈** | 기준 원본 제공 · QA 검토 | `ACCEPTANCE.md` 3기준으로 원본 vs 개선본 비교 검증 (`PHASE1-BRIEF.md` 3) | ⏳ QA 요청 대기 | 없음 |
+| 🎯 **피클** | 총괄 PM | 저장소·초기 문서 세팅, 작업 지시서 작성, 제출 검토·병합, 이 현황판 갱신 | PR #2 리뷰·머지(`6a82ab2`) 및 현황판 갱신 완료 · Issue #1 코멘트 완료 | [2026-12-27-phase1-cat-merged.md](reports/2026-12-27-phase1-cat-merged.md) |
+| 🧠 **클로드** | 그리기 엔진 · 터치 · 마스킹 · 구조 개선 | `PHASE1-BRIEF.md` 1-A(부드러운 터치감) · 1-B(점선 따라 그리기 쉬움) · 1-C(색칠 안 삐져나감) | ✅ 개선안 통합·머지 완료 — 크레파스 `createPattern`+획당 클립 1회, 겹침 제외 `CAT_EXCL_D`, 75%+빈틈 6점, 화면 기준 터치 반경, 멀티터치 가드 | [2026-12-27-claude-phase1-review.md](reports/2026-12-27-claude-phase1-review.md) → [2026-12-27-phase1-cat-merged.md](reports/2026-12-27-phase1-cat-merged.md) |
+| ✨ **제미나이** | UI/UX · 일러스트 · 애니메이션 · 사운드 | `PHASE1-BRIEF.md` 2-A(점선 가이드 시인성·유아 조작감) · 2-B(UI/UX 마감) | ✅ UI 패치 반영·머지 완료 — `.tool-btn.active`, `#startBadge`, `#modeToast`, ≤430px 48dp, `#winModal`, 단계별 사운드·폭죽 | [2026-12-27-gemini-phase1-ui-plan.md](reports/2026-12-27-gemini-phase1-ui-plan.md) → [2026-12-27-phase1-cat-merged.md](reports/2026-12-27-phase1-cat-merged.md) |
+| 🔎 **뮤즈** | 기준 원본 제공 · QA 검토 | `ACCEPTANCE.md` 3기준으로 원본 vs 개선본 비교 검증 (`PHASE1-BRIEF.md` 3) | ✅ QA 완료(조건부 가능) + 수정본 2건 반영 — 배지 가림(`placeStartBadge` `.below`·클램프), 획 중 두 번째 손가락 UI 버튼 탭 차단(`blockedPtrs`) | [2026-12-28-muse-phase1-cat-qa.md](reports/2026-12-28-muse-phase1-cat-qa.md) |
 
-## 최근 코드 분석 요약 (`src/index.html` 원본 기준)
+## Phase 1 머지 결과 요약 (`6a82ab2`)
+
+- **머지**: PR #2 `phase1-cat` (`22c2de6`) → `main` `6a82ab2` (2026-12-28). 바뀐 파일 4개(+497 / −43): `src/index.html`, `reports/2026-12-27-phase1-cat-merged.md`, `reports/2026-12-28-muse-phase1-cat-qa.md`, `reports/README.md`. 충돌 없음.
+- **뮤즈 QA 반영 2건** (`22c2de6`, `src/index.html` 1,929 → 1,981줄)
+  1. 몸통 단계 "여기서 시작" 배지 가림 해결 — `placeStartBadge()` `:1813~1833`: 위 공간이 모자라면 `.below`로 손가락 아래 배치, `--badge-dx`/`--badge-dy`로 무대 안 클램프, `ResizeObserver` 크기 캐시 `:1810~1812`
+  2. 획 긋는 중 두 번째 손가락 UI 버튼 탭 차단 — `blockedPtrs` `:1767~1783`: 캡처 단계 `pointerdown`/`click`, 키보드(`detail===0`)는 통과
+- **QA 판정**: ① 부드러운 터치감 부분 통과·실기 확인 필요(크레파스 600회 이동 처리 원본 약 10.6초 → Phase 1 약 0.7초, `getCoalescedEvents()` 미사용) / ② 점선 따라 그리기 통과(69·74% 미통과, 75% 통과, 빈틈 6점 통과·7점 미통과) / ③ 색칠 안 삐져나감 통과(7영역 픽셀 침범 0) / ④ 모바일 레이아웃 390·430·360px 통과, 320px·스와치 부분 실패 / ⑤ 강아지 회귀 대체로 통과(80% 미진행, 약 96% 진행, 4버튼 모달 유지). 헤드리스 Chromium이라 실기 터치 아님.
+- **최종 파일**: `/workspace/downloads/kids-drawing-app-phase1-cat-final.html` (sha256 `f8b300ff…5c3f5dcef7`)
+
+## 남은 선택 항목 (머지 후)
+
+1. **320px대 레이아웃** — `.icon-btn` 가로 44px(48dp 미달), 도구 독이 무대를 16px 겹침
+2. **스와치 가장자리 탭 가로채기** — 활성 스와치 확대 시 옆 스와치 가장자리 탭을 가로챔
+3. **반짝이 펜 `shadowBlur`** — 저사양 실기에서 가장 무거움. 최적화 여부
+4. **`getCoalescedEvents()`** — 아직 미도입
+5. **안드로이드 실기 확인 (필수)** — 터치 부드러움, 소리·TTS 청음, 배지 글자 선명도, `Path2D evenodd` 클립·`createPattern` 성능, 30개월 아이 C9
+6. **전역 변경 회귀 평가** — 크레파스 질감·48dp·활성 도구 표시는 다른 그림에도 적용 (강아지 판정·모달은 회귀 없음 확인)
+7. **`#winModal` CTA 조건**(`cat && allTraceDone && 색칠 남음`)·**D5/D6 정책**(도장·반짝이·거울·지우개 무클립) — 원본 유지, 사용자/뮤즈 의견 대기
+
+## 최근 코드 분석 요약 (기준 원본 3.0 `src/index.html` 기준 — 라인은 원본)
 
 - **형태**: 외부 의존성 없는 단일 HTML. `<style>` `:9~203`, 마크업 `:204~360`, `<script>` `:362~1741`. 그림 12종 데이터 `PICTURES` `:393~700`(고양이 `cat` `:394~441` — 영역 7개 `:396~402`, 따라 그리기 3단계 `:405~407`), 단계 이름 `STEP_LABELS.cat = 머리 → 몸통 → 꼬리` `:709`.
 - **캔버스 4장** `:265~270` — `paintCanvas`(색칠) · `traceCanvas`(따라 그린 선) · `guideCanvas`(점선·화살표 가이드) · `fxCanvas`(반짝이), 모두 768×768. 카메라(`#camera` `:92`)가 현재 부분을 최대 5.5배 자동 확대(`updateCameraTarget` `:901~910`).
@@ -65,9 +88,7 @@
 
 ## 다음 액션
 
-1. ✅ **(피클·사용자)** private 저장소 [`zlaudrhks/kids-drawing-app`](https://github.com/zlaudrhks/kids-drawing-app) 연동 · `main` 원격 푸시 · [Issue #1](https://github.com/zlaudrhks/kids-drawing-app/issues/1) 등록 완료 (2026-12-27 20:27 KST).
-2. ✅ **(피클)** 클로드·제미나이 1차 검토 보고서 2건 커밋 → `docs/PHASE1-BRIEF.md`(1-A 계측·크레파스 최적화 선행, 1-B 연속 미커버 구간 상한) · `docs/ACCEPTANCE.md`(정량 기준 초안) 반영 완료 (2026-12-27).
-3. **(클로드)** 원본 `src/index.html` 기준으로 1-A·1-B·1-C 수정본 작성(수정 전/후 프레임 시간 포함) → 브랜치/PR + `reports/YYYY-MM-DD-claude-*.md`. — 원본 HTML을 클로드에 전달 필요.
-4. **(제미나이)** 원본 `src/index.html` 라인 매칭 패치(2-A·2-B) → 브랜치/PR + `reports/YYYY-MM-DD-gemini-*.md`. — 원본 HTML을 제미나이에 전달 필요.
-5. **(뮤즈)** `docs/ACCEPTANCE.md` 체크리스트로 원본 vs 개선본 QA → `reports/YYYY-MM-DD-muse-*.md`.
-6. **(피클)** 제출 검토·병합 → 이 문서와 Issue #1 갱신 → 사용자에게 Phase 1 결과 보고.
+1. ✅ **(피클)** PR #2 리뷰·머지 (`6a82ab2`, 2026-12-28) · 뮤즈 QA 보고서 커밋 · Issue #1 코멘트 · 현황판 갱신 · 최종 HTML `downloads/kids-drawing-app-phase1-cat-final.html` 전달.
+2. **(사용자)** 안드로이드 폰 실기 확인 — `downloads/kids-drawing-app-phase1-cat-final.html`을 폰에서 열어 ACCEPTANCE §A·⑥(터치·소리·TTS·배지 선명도·성능·아이 1단계 3회 중 2회) 확인 결과를 알려 주면 통과 시 Phase 1 합격 확정·Issue #1 닫기.
+3. **(피클)** 비미부 68초 녹화(2026-12-27, `1280×590` 가로 녹화) 기반 **`docs/BIMIBOO-SPEC.md`** 작성 — 가로 풀스크린 고정, 2줄 타일 허브 → 팩 → 선화, 글자 0개·접힘형 도구 2개, 숫자로 색칠하기, 별 반짝이 파티클, 자동 빈틈 채움 → Phase 1 재설계 / 클로드·제미나이 2차 지시서 / Phase 2 방향 결정.
+4. **(선택)** 남은 항목(320px·스와치·`shadowBlur`·`getCoalescedEvents`)은 사용자·아이 반응과 함께 우선순위 결정 후 다음 브랜치에서 처리.
