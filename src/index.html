@@ -327,6 +327,66 @@
     #btnDone,.win-card,.panel.open,#lineSvg.celebrating #eyesHappy{animation:none}
   }
 </style>
+
+<style id="phase4-style">
+  /* ================= Phase 4: 굵기 3단계 · 고대비 따라그리기 · 4분할 숫자 색칠 · 마스코트 ================= */
+  /* ---------- 1. 브러시 굵기 3단계 (글자 없는 젤리 버튼) ---------- */
+  #toolPanel{justify-items:center}
+  .thick-row{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:1.05dvh;padding-top:.5dvh}
+  .thick-btn{position:relative;width:calc(var(--btn)*.98);height:calc(var(--btn)*.72);border-radius:1.5dvh;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(#FFFFFF 0%,#F4EFFF 55%,#E0D2FF 100%);border:.36dvh solid #fff;
+    box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.95),inset 0 -.4dvh 0 rgba(90,60,150,.16),0 .36dvh 0 rgba(96,64,170,.32),0 .6dvh .9dvh rgba(60,40,120,.14);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .14s,background .16s}
+  .thick-btn svg{width:calc(var(--btn)*.62);height:calc(var(--btn)*.62);display:block;overflow:visible}
+  .thick-btn:active{transform:scale(.88)}
+  .thick-btn.active{background:linear-gradient(#FFFCE4 0%,#FFE886 52%,#FFD23F 100%);transform:scale(1.12);
+    box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .34dvh #fff,0 0 0 .72dvh var(--ink),0 .38dvh 0 #C88A00,0 .7dvh 1dvh rgba(120,80,0,.24)}
+  .thick-btn.active .thick-dot{fill:#4A3728}
+
+  /* ---------- 2. 따라 그리기 시작점 배지 · 손가락 힌트 강화 ---------- */
+  #startRing{border:6px solid #FF7A00;
+    background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.99) 0%,rgba(255,248,224,.96) 52%,rgba(255,226,130,.94) 100%);
+    box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 9px rgba(255,122,0,.26),0 0 22px rgba(255,140,0,.72)}
+  #startRing::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;border-radius:50%;background:#FF7A00;
+    transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+  #fingerGuide{filter:drop-shadow(0 .35dvh .5dvh rgba(0,0,0,.3))}
+  #fingerGuide svg path{stroke-width:4.2}
+
+  /* ---------- 4. 숫자 색칠 완성: 보라 젤리 다시하기(↻) + 오리지널 마스코트(병아리) ---------- */
+  #btnNumReplay{position:absolute;right:1.9dvh;top:1.9dvh;width:calc(var(--btn)*1.16);height:calc(var(--btn)*1.16);border-radius:1.9dvh;z-index:34;display:none;place-items:center;
+    background:radial-gradient(circle at 34% 26%,#F6EEFF 0%,#CFB0FF 36%,#9E70FF 68%,#7B4CE8 100%);border:.42dvh solid #fff;
+    box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(60,20,140,.3),0 .5dvh 0 #5B33C0,0 1dvh 1.7dvh rgba(50,20,120,.3);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+  #btnNumReplay.show{display:grid;animation:replayPop .55s cubic-bezier(.34,1.56,.64,1) both}
+  #btnNumReplay:active{transform:translateY(.4dvh) scale(.88)}
+  #btnNumReplay svg{width:64%;height:64%}
+  @keyframes replayPop{0%{transform:scale(.2) rotate(-120deg);opacity:0}70%{transform:scale(1.14) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+
+  #numMascot{position:absolute;left:2.6dvh;bottom:1.4dvh;width:clamp(92px,25dvh,200px);height:clamp(92px,25dvh,200px);z-index:33;display:none;pointer-events:none}
+  #numMascot.show{display:block;animation:mascotIn .62s cubic-bezier(.34,1.56,.64,1) both}
+  #numMascot svg{width:100%;height:100%;display:block;overflow:visible}
+  @keyframes mascotIn{0%{transform:translateY(36%) scale(.15);opacity:0}70%{transform:translateY(-6%) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1)}}
+  #numMascot .ms-body{transform-box:view-box;transform-origin:100px 196px;animation:mascotSway 1.45s ease-in-out infinite}
+  @keyframes mascotSway{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-6px)}}
+  #numMascot .ms-blink{transform-box:fill-box;transform-origin:center;animation:mascotBlink 1.75s infinite}
+  @keyframes mascotBlink{0%,84%,100%{transform:scaleY(1)}88%,93%{transform:scaleY(.08)}}
+  #numMascot .ms-wing-l{transform-box:fill-box;transform-origin:80% 30%;animation:mascotWingL .42s ease-in-out infinite alternate}
+  #numMascot .ms-wing-r{transform-box:fill-box;transform-origin:20% 30%;animation:mascotWingR .42s ease-in-out infinite alternate}
+  @keyframes mascotWingL{from{transform:rotate(4deg)}to{transform:rotate(-24deg)}}
+  @keyframes mascotWingR{from{transform:rotate(-4deg)}to{transform:rotate(24deg)}}
+  #numMascot .ms-heart{opacity:0;animation:mascotHeart 1.9s ease-out infinite}
+  #numMascot .ms-heart.h2{animation-delay:.55s}
+  #numMascot .ms-heart.h3{animation-delay:1.05s}
+  @keyframes mascotHeart{0%{opacity:0;transform:translate(0,6px) scale(.45)}22%{opacity:1;transform:translate(0,-6px) scale(1)}100%{opacity:0;transform:translate(-8px,-52px) scale(1.18) rotate(-10deg)}}
+  #numMascot .ms-spark{animation:mascotSpark 1.05s ease-in-out infinite alternate}
+  #numMascot .ms-spark.s2{animation-delay:.35s}
+  #numMascot .ms-spark.s3{animation-delay:.7s}
+  #numMascot .ms-spark.s4{animation-delay:.2s}
+  @keyframes mascotSpark{from{opacity:.25;transform:scale(.65) rotate(-10deg)}to{opacity:1;transform:scale(1.2) rotate(14deg)}}
+  @media(prefers-reduced-motion:reduce){
+    #btnNumReplay.show,#numMascot.show,#numMascot .ms-body,#numMascot .ms-blink,#numMascot .ms-wing-l,#numMascot .ms-wing-r,#numMascot .ms-heart,#numMascot .ms-spark{animation:none}
+  }
+</style>
 </head>
 <body>
 <div id="app">
@@ -438,6 +498,62 @@
       </svg>
     </button>
     <div id="chipTray" aria-label="번호 고르기"></div>
+    <!-- Phase 4: 숫자 색칠 완성 — 보라 젤리 다시 하기(↻) + 오리지널 마스코트(병아리) -->
+    <button id="btnNumReplay" aria-label="다시 하기">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M35 22a13 13 0 1 1-3.9-9.3" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+        <path d="M32 6.5v8.2h-8.2" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div id="numMascot" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="msGlow" cx="50%" cy="46%" r="55%">
+            <stop offset="0%" stop-color="#FFF7C4" stop-opacity=".95"/>
+            <stop offset="70%" stop-color="#FFE98A" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="#FFE98A" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="msBody" cx="38%" cy="30%" r="78%">
+            <stop offset="0%" stop-color="#FFF6A8"/>
+            <stop offset="55%" stop-color="#FFE05C"/>
+            <stop offset="100%" stop-color="#F7C22E"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="108" r="94" fill="url(#msGlow)"/>
+        <!-- 반짝이 -->
+        <g class="ms-spark s1"><path d="M30 46 l3.4 8.6 8.6 3.4 -8.6 3.4 -3.4 8.6 -3.4 -8.6 -8.6 -3.4 8.6 -3.4z" fill="#FFD84D" stroke="#fff" stroke-width="2" transform="translate(0 -12)"/></g>
+        <g class="ms-spark s2"><path d="M168 38 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8z" fill="#FF94B4" stroke="#fff" stroke-width="2"/></g>
+        <g class="ms-spark s3"><path d="M176 112 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4z" fill="#8AC8FF" stroke="#fff" stroke-width="2"/></g>
+        <g class="ms-spark s4"><path d="M22 118 l2.2 5.6 5.6 2.2 -5.6 2.2 -2.2 5.6 -2.2 -5.6 -5.6 -2.2 5.6 -2.2z" fill="#B9F5D8" stroke="#fff" stroke-width="2"/></g>
+        <!-- 하트 -->
+        <g class="ms-heart h1"><path d="M52 74 c-6-8-18-4-18 5 c0 8 10 13 18 19 c8-6 18-11 18-19 c0-9-12-13-18-5z" fill="#FF7FA8" stroke="#fff" stroke-width="3" transform="scale(.62) translate(30 30)"/></g>
+        <g class="ms-heart h2"><path d="M142 64 c-5-7-15-3-15 4 c0 7 8 11 15 16 c7-5 15-9 15-16 c0-7-10-11-15-4z" fill="#FF94B4" stroke="#fff" stroke-width="3" transform="scale(.55) translate(116 22)"/></g>
+        <g class="ms-heart h3"><path d="M40 142 c-5-7-15-3-15 4 c0 7 8 11 15 16 c7-5 15-9 15-16 c0-7-10-11-15-4z" fill="#FFB3CC" stroke="#fff" stroke-width="3" transform="scale(.5) translate(20 120)"/></g>
+        <g class="ms-body">
+          <!-- 발 -->
+          <ellipse cx="78" cy="184" rx="14" ry="8" fill="#FF9F3E" stroke="#6B4A12" stroke-width="4"/>
+          <ellipse cx="122" cy="184" rx="14" ry="8" fill="#FF9F3E" stroke="#6B4A12" stroke-width="4"/>
+          <!-- 날개 -->
+          <g class="ms-wing-l"><path d="M58 122 C30 112, 22 138, 44 150 C54 155, 66 148, 70 138 Z" fill="#FFD23F" stroke="#6B4A12" stroke-width="5" stroke-linejoin="round"/></g>
+          <g class="ms-wing-r"><path d="M142 122 C170 112, 178 138, 156 150 C146 155, 134 148, 130 138 Z" fill="#FFD23F" stroke="#6B4A12" stroke-width="5" stroke-linejoin="round"/></g>
+          <!-- 몸통(둥근 달걀) -->
+          <path d="M100 58 C146 58, 166 104, 162 138 C158 170, 132 186, 100 186 C68 186, 42 170, 38 138 C34 104, 54 58, 100 58 Z" fill="url(#msBody)" stroke="#6B4A12" stroke-width="6" stroke-linejoin="round"/>
+          <!-- 머리깃 -->
+          <path d="M92 60 C88 42, 98 34, 104 44 C108 32, 120 36, 114 54" fill="#FFE05C" stroke="#6B4A12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 볼터치 -->
+          <ellipse cx="68" cy="128" rx="13" ry="8" fill="#FF8FA8" opacity=".5"/>
+          <ellipse cx="132" cy="128" rx="13" ry="8" fill="#FF8FA8" opacity=".5"/>
+          <!-- 눈 (깜빡임) -->
+          <g class="ms-blink"><ellipse cx="80" cy="108" rx="7.5" ry="10" fill="#4A3728"/><circle cx="82.6" cy="104" r="3" fill="#fff"/></g>
+          <g class="ms-blink"><ellipse cx="120" cy="108" rx="7.5" ry="10" fill="#4A3728"/><circle cx="122.6" cy="104" r="3" fill="#fff"/></g>
+          <!-- 부리 -->
+          <path d="M90 122 L110 122 L100 136 Z" fill="#FF9F3E" stroke="#6B4A12" stroke-width="4" stroke-linejoin="round"/>
+          <!-- 리본 -->
+          <path d="M100 148 L82 140 L82 158 Z M100 148 L118 140 L118 158 Z" fill="#7CC4FF" stroke="#4A3728" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="100" cy="148" r="5.5" fill="#9BD8FF" stroke="#4A3728" stroke-width="3.4"/>
+        </g>
+      </svg>
+    </div>
   </section>
 </div>
 
@@ -1119,6 +1235,17 @@ const TRACE_RATIO = 0.95;    // 점선 따라 그리기 완료 기준 95% 이상
 const TRACE_GAP_MAX = 8;     // 연속 미커버 구간 허용 상한(점 ≈ 72px)
 const AUTO_FILL_RATIO = 0.72; // 숫자 색칠 자동 완성 커버리지 기준
 const CHECKER_CELL = 20;
+/* ================= 상수 (Phase 4) ================= */
+const BRUSH_SIZES = [{v:0.6, name:"얇게"}, {v:1, name:"보통"}, {v:1.6, name:"굵게"}]; // 브러시 굵기 3단계 배율
+const TRACE_CURSOR_AHEAD = 3;   // 순차 추적: 커서 바로 앞 좁은 윈도우(점 3개 ≈ 27px)만 허용 — 멀리 점프 금지
+const NUM_QUAD_S = 2.0;         // 숫자 색칠 4분할 줌인 배율(구역 384px → 화면 가득)
+const NUM_QUADS = [             // 좌상 → 우상 → 우하 → 좌하 순서
+  {id:"lt", x0:0,   y0:0,   x1:384, y1:384, cx:192, cy:192},
+  {id:"rt", x0:384, y0:0,   x1:768, y1:384, cx:576, cy:192},
+  {id:"rb", x0:384, y0:384, x1:768, y1:768, cx:576, cy:576},
+  {id:"lb", x0:0,   y0:384, x1:384, y1:768, cx:192, cy:576}
+];
+const quadOfPoint = (x, y) => (y < 384 ? (x < 384 ? 0 : 1) : (x < 384 ? 3 : 2)); /* 0 LT · 1 RT · 2 RB · 3 LB */
 
 /* ================= DOM ================= */
 const $ = id => document.getElementById(id);
@@ -1167,7 +1294,10 @@ const S = {
   // camera/measure
   stageRect: null, camMoving: false,
   // phase 3
-  traceSteps: null, paintGen: 0, lastMoveT: 0, lastMovePt: null
+  traceSteps: null, paintGen: 0, lastMoveT: 0, lastMovePt: null,
+  // phase 4 — 브러시 굵기 · 순차 추적 커서 · 4분할 숫자 색칠
+  brushScale: 1, cursorIdx: 0, numDoneQ: [new Set(), new Set(), new Set(), new Set()],
+  quadIdx: 0, numAllDone: false, numGen: 0, numCov: null
 };
 const cam = {cx:384, cy:384, s:1};
 const camTarget = {cx:384, cy:384, s:1};
@@ -1243,14 +1373,16 @@ function startScratch(){
     scratch = { src, g, bp };
   }catch(_){ scratch = null; }
 }
+function brushAudioMul(){ return S.brushScale <= 0.6 ? 0.7 : S.brushScale >= 1.6 ? 1.32 : 1; } // 굵기→마찰음 볼륨 배율
 function updateScratch(v, kind){
   if(!scratch || !actx) return;
   try{
     const t = actx.currentTime;
-    const vol = kind === "marker" ? 0.045 : 0.1;
+    const vol = (kind === "marker" ? 0.045 : 0.1) * brushAudioMul();
     const k = Math.max(0, Math.min(1, v));
     scratch.g.gain.setTargetAtTime(vol * (0.22 + 0.78*k), t, 0.018);
-    scratch.bp.frequency.setTargetAtTime(1500 + 2300*k, t, 0.03);
+    /* 굵기가 굵을수록 종이 마찰이 살짝 더 거칠고(밴드 ↑), 얇으면 가볍고 높게 */
+    scratch.bp.frequency.setTargetAtTime(1500 + 2300*k + (S.brushScale - 1) * 420, t, 0.03);
   }catch(_){}
 }
 function stopScratch(){
@@ -1341,13 +1473,15 @@ function saveDraftNow(){
     let url = "";
     try{ url = tmp.toDataURL("image/webp", 0.72); }catch(_){}
     if(!url || url.indexOf("data:image/webp") !== 0) url = tmp.toDataURL("image/png");
-    const d = { v:1, mode:S.mode, id, tool:S.tool, color:S.color, paint:url, ts:Date.now() };
+    const d = { v:1, mode:S.mode, id, tool:S.tool, color:S.color, paint:url, ts:Date.now(), brushScale:S.brushScale };
     if(S.mode === "trace" && S.traceSteps){
       d.allTraceDone = S.allTraceDone;
       d.stepIdx = S.stepIdx; d.subIdx = S.subIdx; d.stepDone = [...S.stepDone];
       d.covered = S.coveredArr.map(encCovered);
     } else if(S.mode === "number"){
-      d.numDone = [...S.numDone]; d.activeNum = S.activeNum;
+      /* Phase 4: 4분할(구역별 완료 번호) — 구버전 numDone(전역)도 함께 남겨 호환 */
+      d.numDoneQ = S.numDoneQ.map(s => [...s]); d.quadIdx = S.quadIdx;
+      d.numDone = [...new Set(S.numDoneQ.flatMap(s => [...s]))]; d.activeNum = S.activeNum;
     }
     const ok = lsSet(DRAFT_KEY, JSON.stringify(d));
     if(!ok){
@@ -1359,6 +1493,8 @@ function restoreDraftFor(mode, id){
   const d = loadDraft(mode, id); if(!d) return false;
   const gen = S.paintGen;
   if(typeof d.color === "string" && (d.color === "rainbow" || COLORS.includes(d.color))) S.color = d.color;
+  if(typeof d.brushScale === "number" && BRUSH_SIZES.some(b => b.v === d.brushScale)) S.brushScale = d.brushScale;
+  updateThickUI();
   if(mode === "number") S.tool = "crayon";
   else if(mode === "trace" && !d.allTraceDone) S.tool = "trace";
   else if(typeof d.tool === "string" && TOOL_DEFS.some(t => t.id === d.tool)) S.tool = d.tool;
@@ -1379,6 +1515,10 @@ function restoreDraftFor(mode, id){
       S.stepIdx = si; S.subIdx = sub;
       S.stepDone = S.traceSteps.map((_, i) => !!(d.stepDone && d.stepDone[i]));
       S.coveredArr = S.ranges.map((parts, s) => decCovered(d.covered && d.covered[s], S.dense[s].length));
+      { const r0 = S.ranges[S.stepIdx][S.subIdx], c0 = S.coveredArr[S.stepIdx];
+        let cur0 = r0.start - 1;
+        for(let i = r0.start; i <= r0.end; i++){ if(c0[i]) cur0 = i; else break; }
+        S.cursorIdx = Math.max(r0.start, cur0); }
       tCtx.clearRect(0, 0, SIZE, SIZE);
       for(let s=0; s<S.ranges.length; s++){
         for(let pp=0; pp<S.ranges[s].length; pp++){
@@ -1393,17 +1533,31 @@ function restoreDraftFor(mode, id){
   }
   if(mode === "number" && S.numPic){
     const np = S.numPic;
-    S.numDone = new Set(Array.isArray(d.numDone) ? d.numDone.filter(n => np.order.includes(n)) : []);
-    for(const n of S.numDone){
-      const col = np.palette[n], u = np.unionByNum[n];
-      bCtx.save(); bCtx.clip(u, "evenodd"); bCtx.fillStyle = col; bCtx.fillRect(0, 0, SIZE, SIZE); bCtx.restore();
-      lineSvg.querySelectorAll(`.num-label[data-n="${n}"]`).forEach(t => t.classList.add("hid"));
-      const chip = chipTray.querySelector(`.chip[data-n="${n}"]`);
-      if(chip) chip.remove();
+    ensureNumSamples(np);
+    S.numDoneQ = [new Set(), new Set(), new Set(), new Set()];
+    if(Array.isArray(d.numDoneQ)){
+      for(let q=0;q<4;q++) (d.numDoneQ[q] || []).forEach(n => { if(np.order.includes(n)) S.numDoneQ[q].add(n); });
+    } else if(Array.isArray(d.numDone)){ /* Phase 3 구버전 초안: 전역 완료 번호 → 해당 번호가 있는 모든 구역 완료로 변환 */
+      d.numDone.forEach(n => { if(!np.order.includes(n)) return; for(let q=0;q<4;q++) if(np._quads.nums[q].includes(n)) S.numDoneQ[q].add(n); });
     }
-    const next = (d.activeNum != null && np.order.includes(d.activeNum) && !S.numDone.has(d.activeNum)) ? d.activeNum : np.order.find(x => !S.numDone.has(x));
-    if(next === undefined){ S.activeNum = null; S.numBusy = false; drawChecker(null); }
-    else { S.numBusy = false; activateNumber(next, true); }
+    for(let q=0;q<4;q++) for(const n of S.numDoneQ[q]) fillQuadNumber(np, q, n);
+    const pendingIn = q => np._quads.nums[q].filter(n => !S.numDoneQ[q].has(n));
+    let q = (typeof d.quadIdx === "number" && d.quadIdx >= 0 && d.quadIdx < 4 && pendingIn(d.quadIdx).length) ? (d.quadIdx | 0) : [0,1,2,3].find(x => pendingIn(x).length);
+    if(q === undefined){
+      /* 4구역 모두 완성된 저장본 → 최종 상태(전체 보기 + 마스코트 + 다시 하기)로 복원 */
+      S.numAllDone = true; S.activeNum = null; S.quadIdx = 3; S.numCov = np._quads.samples[3]; S.numBusy = false;
+      drawChecker(null); updateNumLabels();
+      camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; snapCamToTarget();
+      showNumFinale(); updateDrawChrome();
+    } else {
+      S.numAllDone = false; S.quadIdx = q; S.numCov = np._quads.samples[q]; S.numBusy = false;
+      const qt = quadCamTarget(q); camTarget.cx = qt.cx; camTarget.cy = qt.cy; camTarget.s = qt.s; snapCamToTarget();
+      renderQuadChips(); updateNumLabels();
+      const p = pendingIn(q);
+      const want = (d.activeNum != null && p.includes(d.activeNum)) ? d.activeNum : p[0];
+      activateNumber(want, true);
+      updateDrawChrome();
+    }
   }
   /* 페인트 복원 — 비동기 디코딩. 그 사이 사용자가 먼저 그렸으면(paintGen 변경) 건너뜀 */
   const img = new Image();
@@ -1443,8 +1597,10 @@ function leaveDrawCleanup(){
   S.guideDirty = true;
   fingerGuide.style.display = "none"; startRing.style.display = "none";
   closePanels(); winOverlay.classList.remove("show"); trashModal.classList.remove("open"); trashCard.classList.remove("ok-anim");
+  hideNumFinale();
   S.pic = null; S.numPic = null; S.mode = null; S.numBusy = false; S.numFinishing = false; S.activeNum = null;
-  S.camTarget = {cx:384, cy:384, s:1}; cam.cx = 384; cam.cy = 384; cam.s = 1; S.camMoving = false;
+  S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0; S.numAllDone = false; S.numCov = null; S.numGen++;
+  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; cam.cx = 384; cam.cy = 384; cam.s = 1; S.camMoving = false;
   camApplied = ""; applyCamera();
 }
 
@@ -1599,7 +1755,7 @@ function numLineMarkup(np){
   np.regions.forEach(r => { s += `<path d="${r.d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>`; });
   if(np.details) s += `<g class="detail">${np.details}</g>`;
   s += `</g>`;
-  np.labels.forEach(l => { s += `<text class="num-label" data-n="${l.n}" x="${l.x}" y="${l.y}" text-anchor="middle" dominant-baseline="central">${l.n}</text>`; });
+  np.labels.forEach(l => { s += `<text class="num-label" data-n="${l.n}" data-q="${quadOfPoint(l.x, l.y)}" x="${l.x}" y="${l.y}" text-anchor="middle" dominant-baseline="central">${l.n}</text>`; });
   return s;
 }
 function resetCanvases(){
@@ -1661,8 +1817,11 @@ function openByRef(mode, id, tileEl){
 function openPicture(pic, mode, tileEl){
   const zoomShot = captureTileRect(tileEl);
   S.mode = mode; S.pic = pic; S.numPic = null;
+  hideNumFinale();
   resetCanvases();
   celebratePic(false);
+  S.brushScale = 1; updateThickUI();
+  S.cursorIdx = 0;
   S.allTraceDone = (mode !== "trace");
   S.tool = (mode === "trace") ? "trace" : "crayon";
   S.color = "rainbow";
@@ -1676,6 +1835,7 @@ function openPicture(pic, mode, tileEl){
     S.ranges = buildRanges(pic);
     S.stepDone = tsteps.map(()=>false);
     S.coveredArr = S.dense.map(a => new Uint8Array(a.length));
+    S.cursorIdx = S.ranges[0][0].start;
   }
   lineSvg.innerHTML = lineMarkupForPic(pic);
   lineSvg.classList.remove("celebrating");
@@ -1693,10 +1853,14 @@ function openPicture(pic, mode, tileEl){
 function openNumber(np, tileEl){
   const zoomShot = captureTileRect(tileEl);
   S.mode = "number"; S.numPic = np; S.pic = null;
+  hideNumFinale();
+  winOverlay.classList.remove("show");
   resetCanvases();
   celebratePic(false);
-  S.allTraceDone = true; S.tool = "crayon"; S.color = "rainbow";
-  S.numDone = new Set(); S.numBusy = false; S.numFinishing = false; S.activeNum = null;
+  S.allTraceDone = true; S.tool = "crayon"; S.color = "rainbow"; S.brushScale = 1; updateThickUI();
+  S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0;
+  S.numAllDone = false; S.numBusy = false; S.numFinishing = false; S.activeNum = null; S.numCov = null;
+  S.numGen++;
   lineSvg.innerHTML = numLineMarkup(np);
   lineSvg.classList.remove("celebrating");
   ensureNumSamples(np);
@@ -1704,14 +1868,20 @@ function openNumber(np, tileEl){
   setScreen("draw");
   measureStage();
   closePanels();
-  closePanels();
-  // 타일→캔버스 줌인: 카메라 배율 0.56 → 1
-  cam.cx = 384; cam.cy = 384; cam.s = reduceMotion ? 1 : 0.56;
-  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
+  // Phase 4: 타일→캔버스 줌인(0.56)에서 이어서 좌상 구역(배율 2.0)으로 부드럽게 줌인
+  const q0 = quadCamTarget(0);
+  cam.cx = 384; cam.cy = 384; cam.s = reduceMotion ? q0.s : 0.56;
+  camTarget.cx = q0.cx; camTarget.cy = q0.cy; camTarget.s = q0.s;
   S.camMoving = !reduceMotion; camApplied = ""; applyCamera();
+  if(reduceMotion){ cam.cx = q0.cx; cam.cy = q0.cy; cam.s = q0.s; snapCamToTarget(); }
   recordRecent("number", np.id);
-  restoreDraftFor("number", np.id);
-  if(S.activeNum === null && S.numDone.size === 0) activateNumber(np.order[0], true);
+  const restored = restoreDraftFor("number", np.id);
+  if(!restored){
+    S.quadIdx = 0; S.numCov = np._quads.samples[0];
+    renderQuadChips(); updateNumLabels();
+    const p0 = np._quads.nums[0].filter(n => !S.numDoneQ[0].has(n));
+    if(p0.length) activateNumber(p0[0], true);
+  }
   updateDrawChrome(); updateUndoPill();
   playTileZoom(zoomShot);
 }
@@ -1757,14 +1927,52 @@ function nearestOnStep(pt){
   }
   return { best, bd, arr };
 }
-function markNear(best, rad=4){
-  const c = S.coveredArr[S.stepIdx], range = curRange();
-  for(let i=Math.max(range.start, best-rad); i<=Math.min(range.end, best+rad); i++) c[i] = 1;
+/* ---------- Phase 4: 엄격한 순차 추적 (cursorIdx) ----------
+   · 진행 커서(S.cursorIdx)는 현재 미완료 구간(range) 안에서 "앞으로만" 한 점씩 전진한다.
+   · 손가락이 커서 바로 앞 좁은 윈도우 [cursorIdx-1, cursorIdx+TRACE_CURSOR_AHEAD] 안에 있을 때만 인정 →
+     중간만 콕 찍거나 끝부분을 건너뛰어 탭해도 멀리 있는 점선은 절대 칠해지지 않고 커서가 점프하지 않는다.
+   · 한 번에 칠하는 범위도 윈도우 폭 만큼(≈27px)으로 제한, 아직 지나지 않은 앞쪽은 미리 칠해지지 않는다. */
+function nearestNearCursor(pt, ahead = TRACE_CURSOR_AHEAD){
+  const range = curRange(); if(!range) return { best:-1, bd:Infinity, arr:null };
+  const arr = S.dense[S.stepIdx];
+  const lo = Math.max(range.start, S.cursorIdx - 1), hi = Math.min(range.end, S.cursorIdx + ahead);
+  let best = -1, bd = Infinity;
+  for(let i = lo; i <= hi; i++){
+    const d = Math.hypot(pt[0] - arr[i][0], pt[1] - arr[i][1]);
+    if(d < bd){ bd = d; best = i; }
+  }
+  return { best, bd, arr };
 }
-function markBetween(a, b){
-  if(a < 0 || Math.abs(b-a) > 16) return;
-  const c = S.coveredArr[S.stepIdx], range = curRange();
-  for(let i=Math.max(range.start, Math.min(a,b)); i<=Math.min(range.end, Math.max(a,b)); i++) c[i] = 1;
+function drawTraceDot(i){
+  const arr = S.dense[S.stepIdx], p = arr && arr[i]; if(!p) return;
+  tCtx.save(); tCtx.fillStyle = INK; tCtx.beginPath();
+  tCtx.arc(p[0], p[1], traceWidth()/2, 0, 6.2832); tCtx.fill(); tCtx.restore();
+}
+function drawTraceSlice(a, b){
+  const arr = S.dense[S.stepIdx]; if(!arr || b < a) return;
+  if(b === a){ drawTraceDot(a); return; }
+  tCtx.save(); tCtx.lineCap = "round"; tCtx.lineJoin = "round"; tCtx.strokeStyle = INK; tCtx.lineWidth = traceWidth();
+  tCtx.beginPath(); tCtx.moveTo(arr[a][0], arr[a][1]);
+  for(let i = a + 1; i <= b; i++) tCtx.lineTo(arr[i][0], arr[i][1]);
+  tCtx.stroke(); tCtx.restore();
+}
+/* 커서를 idx까지 순차적으로만 전진(뒤로·앞으로 점프 불가). 새로 칠했으면 true */
+function advanceCursorTo(idx){
+  const range = curRange(); if(!range) return false;
+  const c = S.coveredArr[S.stepIdx];
+  const prev = S.cursorIdx;
+  const target = Math.max(prev, Math.min(range.end, idx));
+  if(target <= prev && c[prev]) return false;
+  for(let i = prev; i <= target; i++) c[i] = 1;
+  S.cursorIdx = target;
+  drawTraceSlice(prev, target);
+  return true;
+}
+function rangeCoveredCount(){
+  const range = curRange(); if(!range) return 0;
+  const c = S.coveredArr[S.stepIdx]; let n = 0;
+  for(let i = range.start; i <= range.end; i++) if(c[i]) n++;
+  return n;
 }
 function traceWidth(){ return Math.max(7, Math.min(15, 36/cam.s)); }
 function tracePartDone(range){
@@ -1815,6 +2023,8 @@ function fillPartGaps(range){
 }
 function checkAdvance(){
   const range = curRange(); if(!range) return;
+  /* 끝점 근처(마지막 1~2점)까지 손가락이 오면 남은 꼬리를 자연스럽게 마무리 */
+  if(S.cursorIdx >= range.end - 1 && S.cursorIdx < range.end) advanceCursorTo(range.end);
   if(!tracePartDone(range)) return;
   fillPartGaps(range);
   advanceAfterPart();
@@ -1826,19 +2036,21 @@ function advanceAfterPart(){
   if(S.mode === "trace"){ spawnFirework(cx, cy, S.subIdx < S.ranges[S.stepIdx].length-1 ? 12 : 20); scheduleDraftSave(); }
   if(S.subIdx < S.ranges[S.stepIdx].length - 1){
     S.subIdx++;
+    const nr1 = curRange(); S.cursorIdx = nr1 ? nr1.start : 0;
     sfxStep(); renderTracePips(); updateCameraTarget(); S.camMoving = true;
     return;
   }
   S.stepDone[S.stepIdx] = true;
   if(S.stepIdx < S.traceSteps.length - 1){
     S.stepIdx++; S.subIdx = 0;
+    const nr2 = curRange(); S.cursorIdx = nr2 ? nr2.start : 0;
     sfxStep(); renderTracePips(); updateDetailOpacity(); updateCameraTarget(); S.camMoving = true;
   }else{
     finishTrace();
   }
 }
 function finishTrace(){
-  S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1;
+  S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1; S.cursorIdx = 0;
   tCtx.clearRect(0,0,SIZE,SIZE);
   S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
@@ -1869,37 +2081,38 @@ function celebratePic(on){
 }
 function traceDown(e, pt){
   if(S.activePtr !== null) return;
-  const nr = nearestOnStep(pt);
+  const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s); // 화면 1px당 768 좌표 단위
-  const startR = 50*viewK;
-  if(nr.bd <= startR){
+  const startR = 46*viewK;
+  /* 커서 주변 좁은 윈도우 안에서만 시작 허용 — 중간/끝부분만 콕 찍으면 아무것도 칠해지지 않는다 */
+  const nr = nearestNearCursor(pt, TRACE_CURSOR_AHEAD);
+  if(nr.best >= 0 && nr.bd <= startR){
     e.preventDefault();
     S.activePtr = e.pointerId;
     try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
-    markNear(nr.best, 4); S.lastBestIdx = nr.best;
+    const adv = advanceCursorTo(nr.best);
+    S.lastBestIdx = nr.best;
     const sp = nr.arr[nr.best]; S.traceTail = [sp, sp, sp];
-    spawnSparkles(sp[0], sp[1], 4); sfxSparkle();
+    if(adv){ spawnSparkles(sp[0], sp[1], 4); sfxSparkle(); }
     checkAdvance();
   }else S.guideBoost = 1;
 }
 function traceMove(ev){
   if(S.activePtr === null) return;
   const pt = getPt(ev);
-  const nr = nearestOnStep(pt);
+  const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s);
-  const moveR = 42*viewK;
-  if(nr.bd <= moveR){
-    if(S.lastBestIdx >= 0) markBetween(S.lastBestIdx, nr.best);
-    markNear(nr.best, 4); S.lastBestIdx = nr.best;
-    const sp = nr.arr[nr.best];
-    const tail = S.traceTail; tail.push(sp); if(tail.length > 3) tail.shift();
-    if(tail.length === 3){
-      tCtx.lineCap = "round"; tCtx.lineJoin = "round"; tCtx.strokeStyle = INK; tCtx.lineWidth = traceWidth();
-      strokePath(tCtx, tail[0], tail[1], tail[2]);
-    }
+  const moveR = 40*viewK;
+  const nr = nearestNearCursor(pt, TRACE_CURSOR_AHEAD);
+  if(nr.best < 0 || nr.bd > moveR){ S.guideBoost = 1; return; }
+  if(nr.best <= S.cursorIdx) return; // 제자리/뒤로 — 새로 칠하지 않음(커서는 앞으로만)
+  if(advanceCursorTo(nr.best)){
+    S.lastBestIdx = S.cursorIdx;
+    const sp = nr.arr[S.cursorIdx];
+    const tail = S.traceTail; if(tail){ tail.push(sp); if(tail.length > 3) tail.shift(); }
     if(Math.random() < 0.3){ spawnSparkles(sp[0], sp[1], 1); if(Math.random() < 0.25) sfxSparkle(); }
     checkAdvance();
-  }else S.guideBoost = 1;
+  }
 }
 function skipPart(){
   if(!isTracing()) return;
@@ -1916,47 +2129,75 @@ function updateCameraTarget(){
   const cl = v => Math.max(half-slack, Math.min(SIZE-half+slack, v));
   camTarget.cx = cl((b.x0+b.x1)/2); camTarget.cy = cl((b.y0+b.y1)/2); camTarget.s = sc;
 }
+/* Phase 4: 2겹 고대비 가이드 + 진행 커서 구간 강조 + 큰 시작 배지/손가락/화살표 */
 function drawGuide(t){
   const range = curRange(); if(!range) return;
   gCtx.clearRect(0,0,SIZE,SIZE);
-  gCtx.save(); gCtx.lineCap = "round"; gCtx.lineJoin = "round";
-  S.guideBoost = Math.max(0, S.guideBoost - 0.03);
-  const others = S.traceSteps[S.stepIdx].paths.filter(q => q !== range.path);
-  gCtx.strokeStyle = "rgba(155,114,255,0.18)"; gCtx.lineWidth = 9; gCtx.setLineDash([10,16]);
-  others.forEach(pts=>{ gCtx.beginPath(); pts.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke(); });
-  gCtx.setLineDash([]);
   const flowT = reduceMotion ? 0 : t;
-  const sc = cam.s;
-  gCtx.strokeStyle = `rgba(255,107,74,${0.22 + S.guideBoost*0.30})`; gCtx.lineWidth = 24/sc + 4;
-  gCtx.beginPath(); range.path.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke();
-  gCtx.strokeStyle = "#FF6B4A"; gCtx.lineWidth = 9/sc + 1.8;
-  gCtx.setLineDash([12,18]); gCtx.lineDashOffset = -flowT*26;
-  gCtx.beginPath(); range.path.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke();
-  gCtx.setLineDash([]);
-  const arr = S.dense[S.stepIdx], len = range.end - range.start;
-  const idx = range.start + Math.floor((flowT*20) % Math.max(1, len-1));
-  const a = arr[idx], b = arr[Math.min(range.end, idx+1)];
-  gCtx.save(); gCtx.translate(a[0], a[1]); gCtx.rotate(Math.atan2(b[1]-a[1], b[0]-a[0]));
-  const as = 1.2/sc + 0.2; gCtx.scale(as, as);
-  gCtx.fillStyle = "#FFE07A"; gCtx.strokeStyle = INK; gCtx.lineWidth = 3;
-  gCtx.beginPath(); gCtx.moveTo(16,0); gCtx.lineTo(-11,-11); gCtx.lineTo(-5,0); gCtx.lineTo(-11,11); gCtx.closePath(); gCtx.fill(); gCtx.stroke();
+  const K = SIZE/((S.stageRect ? S.stageRect.width : SIZE)*cam.s); // 화면 1px = 논리 K 단위(줌에 따라 자동 보정)
+  S.guideBoost = Math.max(0, S.guideBoost - 0.03);
+  const arr = S.dense[S.stepIdx], c = S.coveredArr[S.stepIdx];
+  const slicePath = (a, b) => { gCtx.beginPath(); for(let i = a; i <= b; i++){ const p = arr[i]; i === a ? gCtx.moveTo(p[0], p[1]) : gCtx.lineTo(p[0], p[1]); } };
+  gCtx.save(); gCtx.lineCap = "round"; gCtx.lineJoin = "round";
+  /* (a) 같은 단계의 다른 선 — 아주 옅게 */
+  const others = S.traceSteps[S.stepIdx].paths.filter(q => q !== range.path);
+  if(others.length){
+    gCtx.save();
+    gCtx.strokeStyle = "rgba(110,120,145,0.20)"; gCtx.lineWidth = 6*K; gCtx.setLineDash([7*K, 11*K]);
+    others.forEach(pts=>{ gCtx.beginPath(); pts.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke(); });
+    gCtx.restore();
+  }
+  const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
+  /* (b) 남은 구간: 넓은 흰 반투명 받침선(halo) 위에 진한 파랑 굵은 점선 — 배경/그림과 확실히 분리 */
+  const remA = Math.min(range.end, cur + 1);
+  if(remA <= range.end){
+    slicePath(remA, range.end);
+    gCtx.setLineDash([]);
+    gCtx.strokeStyle = "rgba(255,255,255,0.93)"; gCtx.lineWidth = (28 + S.guideBoost*8)*K; gCtx.stroke();
+    gCtx.strokeStyle = "#1C4FD8"; gCtx.lineWidth = (12 + S.guideBoost*3)*K;
+    gCtx.setLineDash([13*K, 9*K]); gCtx.lineDashOffset = -(flowT*40)*K; gCtx.stroke();
+    gCtx.strokeStyle = "rgba(255,255,255,0.62)"; gCtx.lineWidth = 3.2*K;
+    gCtx.setLineDash([4*K, 18*K]); gCtx.lineDashOffset = -(flowT*40)*K; gCtx.stroke();
+    gCtx.setLineDash([]);
+  }
+  /* (c) 현재 진행 구간: 커서부터 앞쪽 짧은 구간을 밝은 주황으로 숨쉬듯 강조 */
+  const winEnd = Math.min(range.end, cur + 6);
+  if(cur < range.end){
+    const pulse = 0.5 + 0.5*Math.sin(flowT*5.2);
+    slicePath(cur, winEnd);
+    gCtx.setLineDash([]);
+    gCtx.strokeStyle = "rgba(255,255,255,0.97)"; gCtx.lineWidth = (23 + pulse*4)*K; gCtx.stroke();
+    gCtx.strokeStyle = "#FF7A00"; gCtx.lineWidth = (14 + pulse*2.4)*K; gCtx.stroke();
+  }
+  /* (d) 움직이는 화살표 — 커서 앞 구간을 따라 흐르며 다음 지점 안내(크게) */
+  const winLen = Math.max(1, winEnd - cur);
+  let ai = cur + Math.floor((flowT*11) % winLen);
+  if(ai >= range.end && range.end > cur) ai = Math.max(cur, range.end - 1);
+  const a = arr[ai], b = arr[Math.min(range.end, ai + 1)];
+  gCtx.save(); gCtx.translate(a[0], a[1]); gCtx.rotate(Math.atan2(b[1]-a[1], b[0]-a[0]) || 0);
+  const as = 1.18*K; gCtx.scale(as, as);
+  gCtx.beginPath(); gCtx.moveTo(19,0); gCtx.lineTo(-12,-12); gCtx.lineTo(-5,0); gCtx.lineTo(-12,12); gCtx.closePath();
+  gCtx.fillStyle = "#FFE27A"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 5; gCtx.lineJoin = "round"; gCtx.stroke();
+  gCtx.fillStyle = "#FF7A00"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 2.4; gCtx.fill(); gCtx.stroke();
   gCtx.restore();
   gCtx.restore();
-  const sp = range.path[0];
-  const key = sp[0] + "," + sp[1] + "," + cam.s.toFixed(3);
+  /* (e) 시작/현재 커서 원형 배지 + 손가락 힌트 확대 */
+  const sp = arr[cur] || range.path[0];
+  const key = sp[0].toFixed(1) + "," + sp[1].toFixed(1) + "," + cam.s.toFixed(3);
   if(key !== S.guideKey){
     S.guideKey = key;
+    const fp = arr[Math.min(range.end, cur + 1)] || sp;
     fingerGuide.style.display = "block";
-    fingerGuide.style.left = ((sp[0]/SIZE)*100) + "%";
-    fingerGuide.style.top = ((sp[1]/SIZE)*100) + "%";
-    const fg = Math.max(9, Math.min(56, 56/cam.s));
+    fingerGuide.style.left = ((fp[0]/SIZE)*100) + "%";
+    fingerGuide.style.top = ((fp[1]/SIZE)*100) + "%";
+    const fg = Math.max(14, Math.min(92, 74/cam.s));
     fingerGuide.style.width = fg + "px"; fingerGuide.style.height = fg + "px";
     startRing.style.display = "block";
     startRing.style.left = ((sp[0]/SIZE)*100) + "%";
     startRing.style.top = ((sp[1]/SIZE)*100) + "%";
-    const rs = Math.max(12, 50/cam.s);
+    const rs = Math.max(16, 62/cam.s);
     startRing.style.width = rs + "px"; startRing.style.height = rs + "px";
-    startRing.style.borderWidth = Math.max(1.2, 4/cam.s) + "px";
+    startRing.style.borderWidth = Math.max(2, 6/cam.s) + "px";
   }
 }
 
@@ -2180,7 +2421,7 @@ function onPaintDown(e){
   beginClip(S.pic.owned[reg]);
   S.paintGen++;
   S.strokeKind = S.tool;
-  S.lastWidth = S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : 54;
+  S.lastWidth = Math.round((S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : 54) * S.brushScale);
   S.hue = Math.random()*360;
   drawPaintSeg(bCtx, pt, pt, pt, S.lastWidth, S.strokeKind);
   const r = S.lastWidth*0.8 + 6;
@@ -2244,36 +2485,90 @@ function doFill(pt){
 
 /* ================= 숫자로 색칠하기 엔진 ================= */
 function ensureNumSamples(np){
-  if(np._samples){
-    S.numCov = np._samples;
-    for(const n of np.order){ np._samples[n].cov.fill(0); np._samples[n].count = 0; }
-    return;
+  /* 전역 표본(np._samples)은 1회만 생성, 4분할 구역별 표본(np._quads)도 1회만 생성 후 매번 cov만 초기화 */
+  if(!np._samples){
+    const res = {};
+    for(const n of np.order){
+      const u = np.unionByNum[n], pts = [];
+      for(let y=70; y<=716; y+=12) for(let x=60; x<=704; x+=12)
+        if(testCtx.isPointInPath(u, x, y, "evenodd")) pts.push(x, y);
+      res[n] = { pts: Float32Array.from(pts), cov: new Uint8Array(pts.length/2), total: pts.length/2, count: 0 };
+    }
+    np._samples = res;
   }
-  const res = {};
-  for(const n of np.order){
-    const u = np.unionByNum[n], pts = [];
-    for(let y=70; y<=716; y+=12) for(let x=60; x<=704; x+=12)
-      if(testCtx.isPointInPath(u, x, y, "evenodd")) pts.push(x, y);
-    res[n] = { pts: Float32Array.from(pts), cov: new Uint8Array(pts.length/2), total: pts.length/2, count: 0 };
+  if(!np._quads){
+    const qs = [0,1,2,3].map(() => ({}));
+    for(const n of np.order){
+      const s = np._samples[n], buckets = [[],[],[],[]];
+      for(let i=0;i<s.total;i++){ const x = s.pts[i*2], y = s.pts[i*2+1]; buckets[quadOfPoint(x,y)].push(x, y); }
+      for(let q=0;q<4;q++) qs[q][n] = { pts: Float32Array.from(buckets[q]), cov: new Uint8Array(buckets[q].length/2), total: buckets[q].length/2, count: 0 };
+    }
+    /* 각 구역에 속한(표본이 1개 이상 있는) 영역의 번호만 그 구역의 칩 목록으로 */
+    np._quads = { samples: qs, nums: [0,1,2,3].map(q => np.order.filter(n => qs[q][n].total > 0)) };
   }
-  np._samples = res; S.numCov = res;
+  for(const n of np.order){ np._samples[n].cov.fill(0); np._samples[n].count = 0; }
+  for(let q=0;q<4;q++) for(const n of np.order){ const s = np._quads.samples[q][n]; if(s){ s.cov.fill(0); s.count = 0; } }
 }
-function buildChips(np){
-  chipTray.innerHTML = np.order.map(n =>
+function buildChips(np){ chipTray.innerHTML = ""; }
+/* Phase 4: 현재 구역(quadIdx)에 속한 번호 칩만 트레이에 표시 */
+function renderQuadChips(){
+  const np = S.numPic; if(!np || !np._quads) return;
+  const q = S.quadIdx;
+  const list = np._quads.nums[q].filter(n => !S.numDoneQ[q].has(n));
+  chipTray.innerHTML = list.map(n =>
     `<button class="chip" data-n="${n}" style="background:${np.palette[n]}" aria-label="${n}번 색">${n}</button>`).join("");
   chipTray.querySelectorAll(".chip").forEach(c=>{
     c.onclick = ()=>{
       const n = +c.dataset.n;
-      if(S.numBusy || S.numDone.has(n) || n === S.activeNum) return;
+      if(S.numBusy || S.numDoneQ[S.quadIdx].has(n) || n === S.activeNum) return;
       sfxPop(); activateNumber(n);
     };
   });
-  chipTray.classList.add("show");
+  updateChipActive();
+}
+function updateChipActive(){
+  chipTray.querySelectorAll(".chip").forEach(c=>{
+    const m = +c.dataset.n; c.classList.toggle("active", m === S.activeNum && !S.numDoneQ[S.quadIdx].has(m));
+  });
+}
+function updateNumLabels(){
+  if(!S.numPic || !S.numDoneQ) return;
+  lineSvg.querySelectorAll(".num-label").forEach(t=>{
+    const q = +t.dataset.q, n = +t.dataset.n;
+    t.classList.toggle("hid", !!(S.numDoneQ[q] && S.numDoneQ[q].has(n)));
+  });
+}
+function labelInQuad(n, q){
+  if(!S.numPic) return null;
+  return (S.numPic.labels || []).find(l => l.n === n && quadOfPoint(l.x, l.y) === q) || null;
+}
+function quadCamTarget(q){
+  const s = NUM_QUAD_S, half = SIZE/(2*s), Q = NUM_QUADS[q];
+  const cl = v => Math.max(half, Math.min(SIZE - half, v));
+  return { cx: cl(Q.cx), cy: cl(Q.cy), s };
+}
+function fillQuadNumber(np, q, n){
+  const u = np.unionByNum[n], r = NUM_QUADS[q], col = np.palette[n];
+  bCtx.save();
+  bCtx.beginPath(); bCtx.rect(r.x0 - 0.5, r.y0 - 0.5, (r.x1 - r.x0) + 1, (r.y1 - r.y0) + 1); bCtx.clip();
+  bCtx.clip(u, "evenodd");
+  bCtx.fillStyle = col; bCtx.fillRect(0, 0, SIZE, SIZE);
+  bCtx.restore();
+}
+function beginNumClip(u){
+  if(S.clipOn) return;
+  const r = NUM_QUADS[S.quadIdx];
+  bCtx.save();
+  bCtx.beginPath(); bCtx.rect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); bCtx.clip();
+  bCtx.clip(u, "evenodd");
+  S.clipOn = true;
 }
 function drawChecker(n, radius, ax=384, ay=384){
   checkCtx.clearRect(0, 0, SIZE, SIZE);
   if(!n || !S.numPic) return;
+  const r = NUM_QUADS[S.quadIdx];
   checkCtx.save();
+  checkCtx.beginPath(); checkCtx.rect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0); checkCtx.clip();
   checkCtx.clip(S.numPic.unionByNum[n], "evenodd");
   checkCtx.fillStyle = checkerPattern; checkCtx.fillRect(0, 0, SIZE, SIZE);
   if(radius < 1000){
@@ -2293,22 +2588,22 @@ function startCheckerReveal(n, ax, ay, instant){
 function activateNumber(n, instant){
   if(n === null || n === undefined || !S.numPic) return;
   S.activeNum = n;
-  chipTray.querySelectorAll(".chip").forEach(c=>{
-    const m = +c.dataset.n; c.classList.toggle("active", m === n && !S.numDone.has(m));
-  });
-  lineSvg.querySelectorAll(".num-label").forEach(t=>{ t.classList.toggle("hid", S.numDone.has(+t.dataset.n)); });
-  const lab = (S.numPic.labels || []).find(l => l.n === n) || {x:384, y:384};
+  updateChipActive();
+  updateNumLabels();
+  const lab = labelInQuad(n, S.quadIdx) || (S.numPic.labels || []).find(l => l.n === n) || {x:384, y:384};
   startCheckerReveal(n, lab.x, lab.y, instant);
 }
 function numberDown(e, pt){
   const n = S.activeNum;
-  if(n === null || S.numDone.has(n) || S.numBusy) return;
+  if(n === null || S.numDoneQ[S.quadIdx].has(n) || S.numBusy) return;
+  const qr = NUM_QUADS[S.quadIdx];
+  if(pt[0] < qr.x0 || pt[0] > qr.x1 || pt[1] < qr.y0 || pt[1] > qr.y1) return; // 현재 구역 밖은 칠하지 않음
   const u = S.numPic.unionByNum[n];
   if(!testCtx.isPointInPath(u, pt[0], pt[1], "evenodd")) return;
   e.preventDefault();
   S.activePtr = e.pointerId;
   try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
-  beginClip(u);
+  beginNumClip(u);
   S.strokeKind = "num"; S.lastWidth = 58; S.hue = 0; S.color = S.numPic.palette[n];
   S.paintGen++;
   S.lastNumPt = pt; S.strokeTail = [pt, pt, pt];
@@ -2347,41 +2642,98 @@ function finishNumber(){
   S.strokeQueue = [];
   endStrokeClip();
   S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
-  const np = S.numPic, col = np.palette[n], u = np.unionByNum[n];
-  bCtx.save(); bCtx.clip(u, "evenodd"); bCtx.fillStyle = col; bCtx.fillRect(0, 0, SIZE, SIZE); bCtx.restore();
+  const np = S.numPic, q = S.quadIdx, gen = S.numGen;
+  fillQuadNumber(np, q, n); /* 현재 구역 안쪽만 칠한다 */
   blitAll();
-  S.numDone.add(n);
-  lineSvg.querySelectorAll(`.num-label[data-n="${n}"]`).forEach(t => t.classList.add("hid"));
+  S.numDoneQ[q].add(n);
+  updateNumLabels();
   const chip = chipTray.querySelector(`.chip[data-n="${n}"]`);
   if(chip){ chip.classList.remove("active"); chip.classList.add("done"); setTimeout(()=> chip.remove(), 420); }
   sfxFill();
   scheduleDraftSave();
-  const lab = np.labels.find(l => l.n === n) || {x:384, y:384};
+  const lab = labelInQuad(n, q) || np.labels.find(l => l.n === n) || {x:384, y:384};
   spawnBurst(lab.x, lab.y, 16);
-  const next = np.order.find(x => !S.numDone.has(x));
-  if(next === undefined){
+  const pending = np._quads.nums[q].filter(x => !S.numDoneQ[q].has(x));
+  if(!pending.length){
     S.activeNum = null; drawChecker(null);
-    setTimeout(()=> completeNumber(np), 560);
+    setTimeout(()=> completeQuadrant(np, q, gen), 560);
   }else{
     setTimeout(()=>{
-      if(S.mode !== "number" || S.numPic !== np) return;
+      if(S.mode !== "number" || S.numPic !== np || S.numGen !== gen || S.quadIdx !== q) return;
       S.numBusy = false;
-      activateNumber(next);
+      activateNumber(pending[0]);
     }, 430);
   }
 }
-function completeNumber(np){
+/* 작은 종이 꽃가루 — 현재 카메라에 보이는 구역 안에서 터뜨림 */
+function spawnViewPaperConfetti(count = 16){
+  const w = SIZE/cam.s, h = w, x0 = cam.cx - w/2, y0 = cam.cy - h/2;
+  const cols = ["#FFD23F","#FF94B4","#9BD8FF","#B692FF","#A8E6C4","#FFB366","#FFFFFF"];
+  for(let i=0;i<count;i++){
+    if(S.particles.length > 140) return;
+    const x = x0 + w*(0.12 + 0.76*Math.random()), y = y0 + h*(0.18 + 0.5*Math.random());
+    const a = -Math.PI/2 + (Math.random()-0.5)*2.2, sp = (1.8 + Math.random()*3.6) * (1/cam.s) * 1.6;
+    S.particles.push({ t:"paper", x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.2,
+      r: (6 + Math.random()*7) / Math.max(1, cam.s*0.72), c: cols[i % cols.length], life: 1, rot: Math.random()*6,
+      vr: (Math.random()-0.5)*0.34, decay: 0.012 });
+  }
+}
+/* Phase 4: 구역 완성 → 작은 종이 꽃가루 → 다음 구역으로 부드럽게 패닝 */
+function completeQuadrant(np, q, gen){
+  if(S.mode !== "number" || S.numPic !== np || S.numGen !== gen || S.quadIdx !== q) return;
+  S.numBusy = true; S.activeNum = null;
+  spawnViewPaperConfetti(18);
+  sfxStep();
+  if(q >= NUM_QUADS.length - 1){ setTimeout(()=> completeNumber(np, gen), 620); return; }
+  setTimeout(()=>{
+    if(S.mode !== "number" || S.numPic !== np || S.numGen !== gen || S.quadIdx !== q) return;
+    gotoQuadrant(q + 1, gen, true);
+  }, 700);
+}
+function gotoQuadrant(q, gen, animate){
+  const np = S.numPic; if(!np) return;
+  S.quadIdx = q;
+  S.numCov = np._quads.samples[q];
+  S.activeNum = null;
+  const t = quadCamTarget(q);
+  camTarget.cx = t.cx; camTarget.cy = t.cy; camTarget.s = t.s;
+  if(animate && !reduceMotion) S.camMoving = true; else snapCamToTarget();
+  renderQuadChips(); updateNumLabels(); drawChecker(null);
+  S.numBusy = true;
+  const enter = ()=>{
+    if(S.mode !== "number" || S.numPic !== np || S.numGen !== gen || S.quadIdx !== q) return;
+    const pending = np._quads.nums[q].filter(n => !S.numDoneQ[q].has(n));
+    if(pending.length){ S.numBusy = false; activateNumber(pending[0], true); }
+    else completeQuadrant(np, q, gen);
+  };
+  if(animate && !reduceMotion) setTimeout(enter, 560); else enter();
+}
+function completeNumber(np, gen){
   if(S.mode !== "number" || S.numPic !== np) return;
-  S.numBusy = false;
+  if(gen !== undefined && S.numGen !== gen) return;
+  S.numBusy = false; S.numAllDone = true; S.activeNum = null;
+  drawChecker(null);
+  chipTray.classList.remove("show");
+  /* 전체 그림으로 줌아웃 */
+  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
+  if(reduceMotion) snapCamToTarget(); else S.camMoving = true;
   sfxWin();
   celebratePic(true);
-  spawnFirework(384, 300, 30); spawnFirework(230, 420, 16); spawnFirework(540, 420, 16);
-  spawnPaperConfetti(32);
   markDone(np.id);
   saveGallery(np.id, np.name);
   scheduleDraftSave();
-  setTimeout(()=>{ if(S.mode === "number" && S.numPic === np) winOverlay.classList.add("show"); }, 520);
+  showNumFinale(); /* 보라 젤리 다시하기(↻) + 오리지널 마스코트 등장 */
+  updateDrawChrome();
+  const g2 = S.numGen;
+  setTimeout(()=>{
+    if(S.mode !== "number" || S.numPic !== np || S.numGen !== g2) return;
+    spawnFirework(384, 300, 30); spawnFirework(230, 420, 16); spawnFirework(540, 420, 16);
+    spawnPaperConfetti(32);
+  }, 560);
+  /* Phase 4: 숫자 색칠은 전체 그림 + 마스코트 + 보라 젤리 다시하기(↻) 화면 자체가 완성 축하(모달로 가리지 않음) */
 }
+function showNumFinale(){ $("numMascot").classList.add("show"); $("btnNumReplay").classList.add("show"); }
+function hideNumFinale(){ const m = $("numMascot"), b = $("btnNumReplay"); if(m) m.classList.remove("show"); if(b) b.classList.remove("show"); }
 
 /* ================= 파티클 (dirty-rect 클리어) ================= */
 function spawnSparkles(x, y, count=3){
@@ -2531,6 +2883,21 @@ function updateToolUI(){
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  updateThickUI();
+}
+function updateThickUI(){
+  toolPanel.querySelectorAll(".thick-btn").forEach(b=>{
+    const on = Math.abs(+b.dataset.size - S.brushScale) < 1e-6;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setBrushScale(v){
+  if(!BRUSH_SIZES.some(b => b.v === v)) return;
+  S.brushScale = v;
+  updateThickUI();
+  sfxPop();
+  /* 패널은 열어 둔 채로 즉시 반영 — 활성 젤리 상태를 바로 확인할 수 있게 */
 }
 function updateDetailOpacity(){
   lineSvg.querySelectorAll(".detail").forEach(g=>{
@@ -2556,7 +2923,7 @@ function updateDrawChrome(){
   drawScreen.classList.toggle("mode-number", S.mode === "number");
   tracePips.classList.toggle("show", tracing);
   btnSkip.classList.toggle("show", tracing);
-  chipTray.classList.toggle("show", S.mode === "number");
+  chipTray.classList.toggle("show", S.mode === "number" && !S.numAllDone);
   const canDone = (S.mode === "free") || (S.mode === "trace" && S.allTraceDone && !!S.pic);
   $("btnDone").classList.toggle("show", canDone);
   if(tracing) renderTracePips();
@@ -2589,10 +2956,19 @@ function selectTool(id){
   closePanels();
 }
 function buildPanels(){
+  const thickDefs = [
+    {v:0.6, r:5.2, name:"얇게"}, {v:1, r:8.6, name:"보통"}, {v:1.6, r:12.4, name:"굵게"}
+  ];
   toolPanel.innerHTML = TOOL_DEFS.map(t =>
     `<button class="tool-opt" data-tool="${t.id}" aria-label="${t.name}" aria-pressed="false">
-      <svg viewBox="0 0 44 44" aria-hidden="true">${t.icon}</svg></button>`).join("");
+      <svg viewBox="0 0 44 44" aria-hidden="true">${t.icon}</svg></button>`).join("")
+    + `<div class="thick-row" id="thickRow" role="group" aria-label="선 굵기 고르기">`
+    + thickDefs.map(d => `<button class="thick-btn" data-size="${d.v}" aria-label="${d.name}" aria-pressed="false">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="thick-dot" cx="22" cy="22" r="${d.r}" fill="#4A3728"/><circle cx="${22 - d.r*0.3}" cy="${22 - d.r*0.34}" r="${Math.max(1.2, d.r*0.24)}" fill="rgba(255,255,255,.55)"/></svg></button>`).join("")
+    + `</div>`;
   toolPanel.querySelectorAll(".tool-opt").forEach(b => b.onclick = ()=> selectTool(b.dataset.tool));
+  toolPanel.querySelectorAll(".thick-btn").forEach(b => b.onclick = (e)=>{ e.stopPropagation(); setBrushScale(+b.dataset.size); });
+  updateThickUI();
   let s = COLORS.map((c,i)=> `<button class="swatch" data-color="${c}" style="background:${c}" aria-label="${COLOR_NAMES[i]} 색"></button>`).join("");
   s += `<button class="swatch rainbow" data-color="rainbow" aria-label="무지개 색"></button>`;
   colorPanel.innerHTML = s;
@@ -2733,6 +3109,14 @@ btnSkip.onclick = skipPart;
 $("btnMute").onclick = ()=>{ setSfx(!sfxOn, true); if(sfxOn) sfxPop(); };
 $("btnDone").onclick = ()=>{ completeColor(); };
 
+$("btnNumReplay").onclick = ()=>{
+  if(S.mode !== "number" || !S.numPic) return;
+  sfxTap();
+  const np = S.numPic;
+  winOverlay.classList.remove("show"); hideNumFinale();
+  clearDraft();
+  openNumber(np, null);
+};
 btnWinHome.onclick = ()=>{ sfxTap(); winOverlay.classList.remove("show"); celebratePic(false); setScreen("hub"); renderHub(); flashFade(); };
 btnWinReplay.onclick = ()=>{
   sfxTap(); winOverlay.classList.remove("show"); celebratePic(false);
@@ -2770,7 +3154,7 @@ window.__kd = {
       tool: S.tool, color: S.color, allTraceDone: S.allTraceDone,
       tracing: isTracing(), stepIdx: S.stepIdx, subIdx: S.subIdx, stepDone: [...S.stepDone],
       coverage: traceCoverage(),
-      activeNum: S.activeNum, numDone: [...S.numDone], numBusy: S.numBusy,
+      activeNum: S.activeNum, numDone: [...new Set(S.numDoneQ.flatMap(set => [...set]))], numBusy: S.numBusy,
       numCoverage: s && s.total ? s.count/s.total : 0,
       undoLen: S.undoStack.length, particles: S.particles.length,
       chips: [...chipTray.querySelectorAll(".chip")].map(c => c.dataset.n + (c.classList.contains("active") ? ":active" : "")),
@@ -2790,6 +3174,13 @@ window.__kd = {
       muteShown: getComputedStyle($("btnMute")).display !== "none",
       zoomActive: !!document.getElementById("zoomClone"),
       paintGen: S.paintGen || 0,
+      brushScale: S.brushScale, cursorIdx: S.cursorIdx, rangeCovered: rangeCoveredCount(),
+      range: (()=>{ const r = curRange(); return r ? { start:r.start, end:r.end, len:r.end-r.start+1 } : null; })(),
+      quadIdx: S.quadIdx, numAllDone: S.numAllDone,
+      numDoneQ: S.numDoneQ.map(set => [...set]),
+      numQuadNums: S.numPic && S.numPic._quads ? S.numPic._quads.nums.map(a => [...a]) : null,
+      mascotShown: $("numMascot").classList.contains("show"),
+      numReplayShown: $("btnNumReplay").classList.contains("show"),
       paperReady: !!getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()
     };
   },
@@ -2799,10 +3190,15 @@ window.__kd = {
       const d = JSON.parse(raw);
       return { mode:d.mode, id:d.id, tool:d.tool, color:d.color, paintLen:(d.paint||"").length, paintPrefix:(d.paint||"").slice(0,22),
         stepIdx:d.stepIdx, subIdx:d.subIdx, stepDone:d.stepDone, allTraceDone:d.allTraceDone,
-        numDone:d.numDone, activeNum:d.activeNum, coveredLen:(d.covered||[]).length };
+        numDone:d.numDone, numDoneQ:d.numDoneQ, quadIdx:d.quadIdx, activeNum:d.activeNum, coveredLen:(d.covered||[]).length, brushScale:d.brushScale };
     }catch(_){ return null; }
   },
-  TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE,
+  TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE, TRACE_CURSOR_AHEAD, NUM_QUAD_S, NUM_QUADS,
+  quadTarget(q){ return quadCamTarget(q); },
+  quadOfPoint(x, y){ return quadOfPoint(x, y); },
+  labelInQuad(n, q){ const l = labelInQuad(n, q); return l ? { x:l.x, y:l.y } : null; },
+  covered(){ const r = curRange(); if(!r) return null; const c = S.coveredArr[S.stepIdx]; return Array.from(c.slice(r.start, r.end+1)); },
+  numSamples(n){ if(!S.numCov || !S.numCov[n]) return null; const s = S.numCov[n], out = []; for(let i=0;i<s.total;i++) out.push([s.pts[i*2], s.pts[i*2+1]]); return out; },
   dense(){ return S.dense[S.stepIdx] ? S.dense[S.stepIdx].map(p => [p[0], p[1]]) : null; },
   range(){ const r = curRange(); return r ? { start: r.start, end: r.end, path: r.path, bbox: r.bbox } : null; },
   toClient(lx, ly){ const c = logicalToClient(lx, ly); return { x: c[0], y: c[1] }; },
