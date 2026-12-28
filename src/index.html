@@ -4,403 +4,371 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#7FD4FF" />
 <link rel="icon" href="data:," />
-<title>Kids Drawing App 3.0</title>
+<title>이현이 그림놀이</title>
 <style>
   :root{
-    --bg:#FFF8EE; --bg-dot:#F4E6D0; --card:#fff; --ink:#4A3728;
+    --ink:#4A3728;
     --lav:#9B72FF; --pink:#FF94B4; --mint:#83DBB4; --butter:#FFE07A; --sky:#8AC8FF; --peach:#FFB07C;
-    --shadow:0 6px 0 rgba(74,55,40,.16),0 12px 24px rgba(122,86,54,.12);
+    --purple-title:#6C4FD8;
+    --btn:clamp(46px, 11.5dvh, 74px);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}
-  body{
-    background-color:var(--bg);
-    background-image:radial-gradient(var(--bg-dot) 2.5px,transparent 2.5px),radial-gradient(#FFE8DF 2px,transparent 2px);
-    background-size:44px 44px;background-position:0 0,22px 22px;
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-    color:var(--ink);
-  }
-  button{font-family:inherit;color:var(--ink);cursor:pointer}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#fff}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink)}
+  button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
   button:focus-visible{outline:4px solid var(--lav);outline-offset:2px}
+  #app{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#fff}
+  .screen{position:absolute;inset:0;width:100%;height:100%;display:none;overflow:hidden}
+  .screen.active{display:block}
+  .bg-svg,.pick-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .pick-bg{background:linear-gradient(#8FE8C8 0%,#BBF5DE 46%,#C8F7E2 60%,#7FE0AE 100%)}
+  #pickScreen[data-mode="number"] .pick-bg{background:linear-gradient(#FFE98A 0%,#FFF3B8 46%,#FFF6CC 60%,#FFD766 100%)}
 
-  /* ---------- 홈 ---------- */
-  #homeScreen{height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .home-inner{max-width:860px;margin:0 auto}
-  .home-head{text-align:center;margin:6px 0 4px}
-  .home-head h1{font-size:clamp(28px,7vw,44px);font-weight:900;margin:0;letter-spacing:-.02em}
-  .home-head h1 .hl{color:var(--lav)}
-  .home-head p{margin:6px 0 0;font-size:16px;font-weight:700;opacity:.75}
-  .cat-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 14px}
-  .cat-btn{min-height:52px;padding:10px 20px;border:3px solid var(--ink);border-radius:999px;background:#fff;
-    font-size:17px;font-weight:900;box-shadow:0 5px 0 rgba(74,55,40,.16);transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .15s}
-  .cat-btn:active{transform:scale(.92)}
-  .cat-btn.active{background:var(--butter);transform:translateY(-3px) scale(1.05)}
-  .pic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  @media(min-width:640px){.pic-grid{grid-template-columns:repeat(3,1fr)}}
-  @media(min-width:960px){.pic-grid{grid-template-columns:repeat(4,1fr)}}
-  .pic-card{position:relative;border:3.5px solid var(--ink);border-radius:26px;background:#fff;padding:8px 8px 6px;
-    box-shadow:var(--shadow);transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
-  .pic-card:active{transform:scale(.93)}
-  .pic-card .thumb{border-radius:18px;overflow:hidden;display:block}
-  .pic-card .thumb svg{display:block;width:100%;height:auto}
-  .pic-card .pname{display:block;font-size:16px;font-weight:900;padding:6px 0 4px;text-align:center}
-  .pic-card .done-badge{position:absolute;top:-10px;right:-6px;width:42px;height:42px;filter:drop-shadow(0 3px 4px rgba(74,55,40,.3))}
-  .section-title{font-size:21px;font-weight:900;margin:26px 2px 12px}
-  .play-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  @media(max-width:420px){.play-grid{grid-template-columns:repeat(2,1fr)}}
-  .play-card{border:3.5px solid var(--ink);border-radius:26px;padding:14px 6px 10px;box-shadow:var(--shadow);
-    display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;font-weight:900;
-    transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
-  .play-card:active{transform:scale(.93)}
-  .play-card svg{width:52px;height:52px}
-  .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  @media(min-width:640px){.gallery-grid{grid-template-columns:repeat(4,1fr)}}
-  .gallery-grid figure{margin:0;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
-  .gallery-grid img{display:block;width:100%;height:auto}
-  .gallery-grid figcaption{font-size:13px;font-weight:800;text-align:center;padding:5px 2px}
+  /* ---------- 허브 / 선택 목록 ---------- */
+  .tile-scroll{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:1.6dvh;padding:1dvh 0}
+  .tile-row{display:flex;gap:1.7dvh;padding:1.3dvh 2.2dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;flex:0 0 auto}
+  .tile-row::-webkit-scrollbar{display:none}
+  .tile{position:relative;flex:0 0 auto;height:calc(50dvh - 5.6dvh);aspect-ratio:.94;display:flex;flex-direction:column;align-items:stretch;
+    background:#fff;border:.55dvh solid #C6AEFF;border-radius:3dvh;padding:1.1dvh;scroll-snap-align:start;
+    box-shadow:0 .7dvh 0 rgba(96,64,170,.18),0 1.4dvh 2.6dvh rgba(70,50,130,.14);
+    transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
+  .tile:active{transform:scale(.94)}
+  .tile.feature{border-color:#FFD24D;box-shadow:0 0 0 .45dvh #FFF4B8,0 0 2.6dvh rgba(255,205,70,.85),0 .7dvh 0 rgba(170,120,0,.22),0 1.4dvh 2.6dvh rgba(90,70,20,.16)}
+  .tile .thumb{position:relative;flex:1 1 auto;min-height:0;border-radius:2.2dvh;overflow:hidden;background:#fff;border:.3dvh solid #EDE4FF;display:flex;align-items:center;justify-content:center}
+  .tile .thumb .thumb-svg{width:100%;height:100%;display:block}
+  .tile .tname{flex:0 0 auto;text-align:center;font-size:clamp(11px,2.75dvh,21px);font-weight:900;color:var(--purple-title);padding:.9dvh .2dvh .2dvh;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tbadge{position:absolute;right:.5dvh;top:.5dvh;width:5.4dvh;height:5.4dvh;min-width:26px;min-height:26px;border-radius:50%;display:grid;place-items:center;border:.35dvh solid #fff;box-shadow:0 .3dvh .7dvh rgba(0,0,0,.18)}
+  .tbadge svg{width:70%;height:70%}
+  .tbadge.trace{background:#EAE0FF}.tbadge.free{background:#FFE0EA}.tbadge.number{background:#D7ECFF}
+  .star-badge{position:absolute;left:.6dvh;top:.6dvh;width:5.6dvh;height:5.6dvh;min-width:26px;min-height:26px;display:grid;place-items:center;filter:drop-shadow(0 .3dvh .4dvh rgba(120,80,0,.35))}
+  .star-badge svg{width:100%;height:100%}
+  .gallery-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:900;color:#6C4FD8;opacity:.75}
 
-  /* ---------- 그리기 화면 ---------- */
-  #drawScreen{display:none;height:100dvh;flex-direction:column;align-items:center;justify-content:space-between;
-    padding:max(10px,env(safe-area-inset-top)) 6px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:8px;touch-action:none}
-  #drawScreen.open{display:flex}
-  .top-bar{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:20}
-  .top-group{display:flex;align-items:center;gap:6px}
-  .squish-btn{border:3px solid var(--ink);border-radius:20px;background:#fff;box-shadow:0 5px 0 rgba(74,55,40,.18);
-    display:grid;place-items:center;padding:0;transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
-  .squish-btn:active{transform:scale(.9) translateY(3px)}
-  .icon-btn{width:44px;height:48px}
-  .icon-btn svg{width:24px;height:24px}
-  .btn-butter{background:#FFF0AE}.btn-sky{background:#D7ECFF}.btn-pink{background:#FFE0EA}
-  .btn-mint{background:#D3F4E4}.btn-lav{background:#EAE0FF}
-  .progress-pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:5px 10px;
-    box-shadow:0 5px 0 rgba(74,55,40,.14);display:flex;align-items:center;gap:5px;min-height:48px;
-    font-size:16px;font-weight:900;white-space:nowrap}
-  .star-slot{width:26px;height:26px;display:grid;place-items:center}
-  .star-slot svg{width:24px;height:24px;overflow:visible}
-  .star-slot.active{animation:slotPulse 1.1s ease-in-out infinite alternate}
-  .star-slot.done{animation:starPop .45s cubic-bezier(.34,1.56,.64,1)}
-  @keyframes slotPulse{from{transform:scale(1)}to{transform:scale(1.2)}}
-  @keyframes starPop{0%{transform:scale(.5) rotate(-18deg)}65%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1)}}
+  /* ---------- 공통 뒤로 버튼 ---------- */
+  .back-btn{position:absolute;left:1.9dvh;top:1.9dvh;width:var(--btn);height:var(--btn);border-radius:50%;z-index:40;
+    background:radial-gradient(circle at 35% 28%,#FFF3A8,#FFD23F 68%,#F2B400);
+    border:.45dvh solid #fff;box-shadow:0 .55dvh 0 rgba(160,110,0,.38),0 1dvh 1.8dvh rgba(0,0,0,.2);
+    display:grid;place-items:center;transition:transform .1s}
+  .back-btn:active{transform:scale(.92)}
+  .back-btn svg{width:56%;height:56%}
 
-  .stage-area{flex:1 1 auto;min-height:0;width:100%;display:grid;place-items:center}
-  .stage-wrap{position:relative;width:clamp(260px,min(calc(100vw - 12px),calc(100dvh - 262px),880px),880px);aspect-ratio:1/1;
-    background:#fff;border:4px solid var(--ink);border-radius:30px;overflow:hidden;touch-action:none;
-    box-shadow:0 12px 0 rgba(74,55,40,.12),0 22px 42px rgba(122,86,54,.16)}
-  #drawScreen.stamp-open .stage-wrap{width:clamp(240px,min(calc(100vw - 12px),calc(100dvh - 326px),880px),880px)}
-  #camera{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-  .step-label{position:absolute;top:10px;left:10px;z-index:20;pointer-events:none;display:none;
-    background:rgba(255,255,255,.92);border:3px solid var(--ink);border-radius:999px;
-    padding:6px 12px;font-size:15px;font-weight:900;box-shadow:0 4px 0 rgba(74,55,40,.16);white-space:nowrap;
-    max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis}
-  .step-label b{color:var(--lav)}
-  .mini-map{position:absolute;top:10px;right:10px;width:76px;height:76px;z-index:20;display:none;
-    background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;pointer-events:none;
-    box-shadow:0 4px 0 rgba(74,55,40,.16)}
-  .mini-map svg{width:100%;height:100%;display:block}
-  #miniView{position:absolute;border:3px solid #FF5C8A;border-radius:6px;background:rgba(255,92,138,.10);box-sizing:border-box}
-  .stage-btn{position:absolute;bottom:10px;z-index:21;width:54px;height:54px;border-radius:50%;
-    border:3px solid var(--ink);background:#fff;box-shadow:0 5px 0 rgba(74,55,40,.18);
-    display:none;place-items:center;padding:0;transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
-  .stage-btn.show{display:grid}
-  .stage-btn:active{transform:scale(.9) translateY(3px)}
-  .stage-btn svg{width:29px;height:29px}
-  .stage-btn.off{opacity:.5}
-  #btnSkip{left:10px;background:#FFF0AE}
-  #btnZoom{right:10px;background:#D7ECFF}
-  .layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-  #paintCanvas{pointer-events:auto;z-index:3}
-  #picSvg{z-index:5}
-  #traceCanvas{z-index:6}
-  #guideCanvas{z-index:7}
-  #fxCanvas{z-index:9}
-  .is-celebrating #picRig{animation:picBounce .9s ease-in-out infinite alternate;transform-origin:384px 560px}
+  /* ---------- 캔버스 화면 ---------- */
+  #drawScreen{background:#fff}
+  #stageWrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:calc(100dvh - 1.4dvh);aspect-ratio:1/1;max-width:calc(100vw - 1.4dvh);
+    background:#fff;border-radius:5dvh;overflow:hidden;touch-action:none;
+    box-shadow:0 0 0 .5dvh #fff,0 .4dvh 2.4dvh rgba(90,70,130,.22)}
+  #drawScreen.mode-number #stageWrap{box-shadow:0 0 0 .45dvh #fff,0 0 0 .95dvh #E2E6EC,0 1dvh 2.4dvh rgba(90,70,130,.2)}
+  #camera{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0}
+  #camera.zooming{will-change:transform}
+  canvas.layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #checkCanvas{z-index:1}
+  #paintCanvas{z-index:2;pointer-events:auto;touch-action:none}
+  #traceCanvas{z-index:3}
+  #lineSvg{z-index:4;width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none;overflow:visible}
+  #guideCanvas{z-index:5}
+  #fxCanvas{z-index:6}
+  #fingerGuide{position:absolute;z-index:8;width:54px;height:54px;pointer-events:none;display:none;transform:translate(-18%,-12%)}
+  #fingerGuide svg{width:100%;height:100%;display:block}
+  #fingerGuide svg.bounce{animation:fingerBob .85s ease-in-out infinite alternate}
+  @keyframes fingerBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.07)}}
+  #startRing{position:absolute;z-index:7;display:none;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #FFC83D;
+    box-shadow:0 0 0 3px rgba(255,224,122,.55);animation:ringPulse .8s ease-in-out infinite alternate}
+  @keyframes ringPulse{from{transform:translate(-50%,-50%) scale(.9)}to{transform:translate(-50%,-50%) scale(1.12)}}
+
+  /* 좌상단 뒤로 버튼(캔버스) */
+  #btnBack{position:absolute}
+  /* 좌하단 되돌리기·휴지통 */
+  .left-pills{position:absolute;left:2.2dvh;bottom:2.4dvh;display:none;flex-direction:column;gap:1.5dvh;z-index:30}
+  .pill{width:calc(var(--btn)*1.66);height:var(--btn);border-radius:1.7dvh;display:grid;place-items:center;border:.42dvh solid #fff;
+    box-shadow:0 .45dvh 0 rgba(0,0,0,.16),0 .9dvh 1.5dvh rgba(0,0,0,.15);transition:transform .12s,filter .15s,background .15s}
+  .pill:active{transform:scale(.93)}
+  .pill svg{width:54%;height:54%}
+  #btnUndo.off{background:linear-gradient(#EFEBF3,#DCD6E4);filter:grayscale(.9) brightness(1.02);opacity:.72}
+  #btnUndo.on{background:linear-gradient(#FFF3AE,#FFD84D)}
+  #btnTrash{background:linear-gradient(#CDB8FF,#A27CF5)}
+  /* 우상단 접힘형 도구·색상 */
+  .top-right{position:absolute;right:1.8dvh;top:1.8dvh;display:none;flex-direction:column;gap:1.7dvh;z-index:30}
+  .rt-btn{width:var(--btn);height:var(--btn);border-radius:1.7dvh;background:#F3ECFF;border:.45dvh solid #E2D4FF;
+    box-shadow:0 .45dvh 0 rgba(90,60,150,.2),0 .9dvh 1.6dvh rgba(60,40,120,.15);display:grid;place-items:center;transition:transform .12s}
+  .rt-btn:active{transform:scale(.93)}
+  .rt-btn svg{width:74%;height:74%}
+  .rt-btn.open{background:#fff;border-color:#FFD24D;box-shadow:0 0 0 .35dvh #FFF3B0,0 .45dvh 0 rgba(170,120,0,.25),0 .9dvh 1.6dvh rgba(60,40,120,.15)}
+  .panel{position:absolute;right:calc(1.8dvh + var(--btn) + 1.7dvh);top:1.8dvh;z-index:31;display:none;
+    background:rgba(255,255,255,.97);border:.5dvh solid #FFD24D;border-radius:2.6dvh;padding:1.4dvh;
+    box-shadow:0 .6dvh 0 rgba(180,130,0,.25),0 1.2dvh 2.4dvh rgba(90,70,20,.22)}
+  .panel.open{display:grid}
+  #toolPanel{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2dvh}
+  .tool-opt{width:calc(var(--btn)*.98);height:calc(var(--btn)*.98);border-radius:1.6dvh;background:#FFF6EA;border:.38dvh solid #EBDFD2;display:grid;place-items:center;transition:transform .1s}
+  .tool-opt svg{width:66%;height:66%}
+  .tool-opt.active{background:#FFE58A;border-color:var(--ink);box-shadow:0 0 0 .3dvh #fff,0 .4dvh 0 rgba(74,55,40,.25);transform:scale(1.05)}
+  .tool-opt:active{transform:scale(.92)}
+  #colorPanel{grid-template-columns:repeat(4,1fr);gap:1.1dvh}
+  .swatch{width:calc(var(--btn)*.78);height:calc(var(--btn)*.78);border-radius:50%;border:.38dvh solid #fff;position:relative;padding:0;
+    box-shadow:0 0 0 .22dvh rgba(74,55,40,.25),0 .35dvh .6dvh rgba(0,0,0,.18),inset 0 -.45dvh 0 rgba(0,0,0,.12);transition:transform .12s}
+  .swatch::after{content:"";position:absolute;top:14%;left:20%;width:34%;height:18%;border-radius:999px;background:rgba(255,255,255,.6);transform:rotate(-22deg);pointer-events:none}
+  .swatch.rainbow{background:conic-gradient(#FF6B6B,#FFB366,#FFE07A,#7FE0B5,#7CC4FF,#B692FF,#FF94B4,#FF6B6B)}
+  .swatch.active{transform:scale(1.18);box-shadow:0 0 0 .3dvh #fff,0 0 0 .62dvh var(--ink)}
+
+  /* 따라 그리기 상단 별 진행 */
+  #tracePips{position:absolute;left:50%;top:1.8dvh;transform:translateX(-50%);display:none;gap:1.5dvh;z-index:30}
+  #tracePips.show{display:flex}
+  .pip{display:grid;place-items:center}
+  .pip svg{width:calc(var(--btn)*.8);height:calc(var(--btn)*.8);display:block}
+  .pip.active{animation:pipPulse .8s ease-in-out infinite alternate}
+  @keyframes pipPulse{from{transform:scale(1)}to{transform:scale(1.22)}}
+  /* 건너뛰기 */
+  #btnSkip{position:absolute;right:2.4dvh;bottom:2.4dvh;width:var(--btn);height:var(--btn);border-radius:50%;background:linear-gradient(#FFF3AE,#FFD84D);
+    border:.42dvh solid #fff;box-shadow:0 .45dvh 0 rgba(160,110,0,.3),0 .9dvh 1.5dvh rgba(0,0,0,.16);display:none;place-items:center;z-index:30}
+  #btnSkip.show{display:grid}
+  #btnSkip svg{width:52%;height:52%}
+  #btnSkip:active{transform:scale(.92)}
+  /* 숫자 칩 트레이 */
+  #chipTray{position:absolute;right:2.2dvh;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:1.1dvh;padding:1.4dvh 1.1dvh;border-radius:2dvh;
+    background:linear-gradient(#FFFDF2,#FFF2C4);border:.55dvh solid #FFD24D;box-shadow:0 .5dvh 0 rgba(190,140,0,.32),0 1dvh 1.8dvh rgba(120,90,0,.2);z-index:30}
+  #chipTray.show{display:flex}
+  .chip{position:relative;width:calc(var(--btn)*1.18);height:calc(var(--btn)*1.04);border-radius:1.4dvh;border:.5dvh solid #fff;display:grid;place-items:center;
+    font-size:calc(var(--btn)*.62);font-weight:900;color:#fff;text-shadow:0 .16dvh .22dvh rgba(0,0,0,.3);line-height:1;
+    box-shadow:0 .35dvh 0 rgba(0,0,0,.15),inset 0 -.5dvh 0 rgba(0,0,0,.1);transition:transform .18s cubic-bezier(.34,1.56,.64,1),opacity .3s,filter .2s}
+  .chip:not(.active){filter:saturate(.5) brightness(1.22);opacity:.86;transform:scale(.9)}
+  .chip.active{transform:scale(1.14);box-shadow:0 0 0 .34dvh #fff,0 .4dvh 0 rgba(0,0,0,.16);
+    animation:chipGlow 1s ease-in-out infinite alternate}
+  @keyframes chipGlow{from{filter:brightness(1)}to{filter:brightness(1.14)}}
+  .chip.active::before,.chip.active::after{content:"";position:absolute;top:50%;width:1.1dvh;height:1.1dvh;background:#FFE07A;border-radius:50%;box-shadow:0 0 1dvh #FFD24D;transform:translateY(-50%)}
+  .chip.active::before{left:-1.5dvh}
+  .chip.active::after{right:-1.5dvh}
+  .chip.done{animation:chipPop .4s ease-in forwards;pointer-events:none}
+  @keyframes chipPop{0%{transform:scale(1.14)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(0);opacity:0}}
+  .num-label{font:900 46px -apple-system,"Noto Sans KR",sans-serif;fill:#525B6B;pointer-events:none}
+  .num-label.hid{display:none}
+
+  /* 휴지통 확인 모달 */
+  .modal-bg{position:fixed;inset:0;background:rgba(28,23,20,.62);display:none;align-items:center;justify-content:center;z-index:100}
+  .modal-bg.open{display:flex}
+  .trash-modal{position:relative;width:clamp(230px,45dvh,430px);aspect-ratio:1.26;border-radius:3.4dvh;background:#fff;
+    border:.5dvh solid #fff;box-shadow:0 0 0 .5dvh #62DDF5,0 0 2.2dvh rgba(98,221,245,.95),0 1.4dvh 3dvh rgba(0,0,0,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4dvh;padding:1.6dvh}
+  .trash-art{width:70%;height:auto;flex:1 1 auto;min-height:0;display:block}
+  .trash-row{display:flex;justify-content:space-between;width:76%;flex:0 0 auto}
+  .tm-btn{width:clamp(48px,12.5dvh,88px);height:clamp(42px,10.4dvh,74px);border-radius:2dvh;border:.42dvh solid #fff;display:grid;place-items:center;
+    box-shadow:0 .5dvh 0 rgba(0,0,0,.2),0 .8dvh 1.2dvh rgba(0,0,0,.16);transition:transform .1s}
+  .tm-btn:active{transform:scale(.93)}
+  .tm-btn.x{background:linear-gradient(#FFA1BD,#FF6E97)}
+  .tm-btn.ok{background:linear-gradient(#A6EE9B,#5FD35A)}
+  .tm-btn svg{width:52%;height:52%}
+  .trash-modal.ok-anim .paper{animation:paperIn .42s ease-in forwards}
+  @keyframes paperIn{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}100%{transform:translate(-46px,84px) scale(.28) rotate(48deg);opacity:0}}
+
+  /* 완성 축하 */
+  #winOverlay{position:fixed;inset:0;display:none;place-items:center;z-index:90;background:rgba(255,255,255,.6)}
+  #winOverlay.show{display:grid}
+  .win-card{background:#fff;border-radius:4dvh;padding:2.6dvh 4.2dvh;box-shadow:0 0 0 .55dvh #FFE07A,0 2dvh 4dvh rgba(120,90,0,.25);
+    display:flex;flex-direction:column;align-items:center;gap:1.8dvh}
+  .win-star{width:21dvh;height:21dvh;min-width:84px;min-height:84px;animation:starPop .6s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes starPop{0%{transform:scale(.4) rotate(-18deg)}65%{transform:scale(1.22) rotate(8deg)}100%{transform:scale(1)}}
+  .win-row{display:flex;gap:2.6dvh}
+  .win-btn{width:11dvh;height:11dvh;min-width:48px;min-height:48px;border-radius:50%;display:grid;place-items:center;border:.42dvh solid #fff;
+    box-shadow:0 .5dvh 0 rgba(0,0,0,.16),0 .8dvh 1.4dvh rgba(0,0,0,.14);transition:transform .1s}
+  .win-btn:active{transform:scale(.92)}
+  .win-btn.home{background:linear-gradient(#FFEE9A,#FFD23F)}
+  .win-btn.replay{background:linear-gradient(#BFE7FF,#7CC7FF)}
+  .win-btn svg{width:56%;height:56%}
+
+  /* 흰 페이드 */
+  #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:150;transition:opacity .36s ease}
+  #fade.on{opacity:1;transition:none}
+
+  /* 세로 회전 안내 */
+  #rotateOverlay{position:fixed;inset:0;display:none;place-items:center;background:linear-gradient(#8ED8FF,#C9F2D8);z-index:200}
+  #rotateOverlay svg{width:32vw;max-width:210px;min-width:110px;animation:rotPhone 2.2s ease-in-out infinite}
+  @keyframes rotPhone{0%,18%{transform:rotate(0)}58%,100%{transform:rotate(-90deg)}}
+  @media (orientation:portrait){
+    #rotateOverlay{display:grid}
+    #app{display:none}
+  }
+
+  /* 모드별 표시 전환 */
+  #drawScreen .left-pills,#drawScreen .top-right{display:none}
+  #drawScreen.mode-color .left-pills{display:flex}
+  #drawScreen.mode-color .top-right{display:flex}
+
+  /* 고양이 축하 애니메이션 (lineSvg) */
+  #lineSvg.celebrating #picRig{animation:picBounce .9s ease-in-out infinite alternate;transform-origin:384px 560px;transform-box:view-box}
+  #lineSvg.celebrating #earL{animation:earL .65s ease-in-out infinite alternate;transform-origin:296px 265px;transform-box:view-box}
+  #lineSvg.celebrating #earR{animation:earR .65s ease-in-out infinite alternate;transform-origin:472px 265px;transform-box:view-box}
+  #lineSvg.celebrating #tailG{animation:tailWag .72s ease-in-out infinite alternate;transform-origin:486px 562px;transform-box:view-box}
   @keyframes picBounce{0%{transform:translateY(0) scale(1,1)}100%{transform:translateY(-12px) scale(1.025,.98)}}
-  .is-celebrating #earL{animation:earL .65s ease-in-out infinite alternate;transform-origin:296px 265px}
-  .is-celebrating #earR{animation:earR .65s ease-in-out infinite alternate;transform-origin:472px 265px}
-  .is-celebrating #tailG{animation:tailWag .72s ease-in-out infinite alternate;transform-origin:486px 562px}
   @keyframes earL{from{transform:rotate(0)}to{transform:rotate(-10deg)}}
   @keyframes earR{from{transform:rotate(0)}to{transform:rotate(10deg)}}
   @keyframes tailWag{from{transform:rotate(-11deg)}to{transform:rotate(13deg)}}
-  #fingerGuide{position:absolute;z-index:8;width:54px;height:54px;pointer-events:none;
-    transform:translate(-18%,-10%);filter:drop-shadow(0 6px 8px rgba(74,55,40,.22))}
-  #fingerGuide.bounce{animation:fingerBob .85s ease-in-out infinite alternate}
-  @keyframes fingerBob{from{transform:translate(-18%,-8%) scale(1)}to{transform:translate(-18%,-26%) scale(1.08)}}
-  /* 고양이(cat) 전용: 시작점 "여기서 시작" 배지 — #camera 안이라 applyCamera()가 font-size를 14/cam.s로 역보정.
-     기본은 시작점 위. 시작점이 무대 상단 근처라 위 공간이 모자라면 tick()이 .below를 붙여
-     손가락 가이드 아래쪽에 표시한다(몸통 단계에서 배지가 무대 위로 잘리고 step-label 뒤에 가려지던 문제).
-     --badge-dx/--badge-dy는 tick()이 무대 안에 완전히 들어오도록 계산해 넣는 화면 기준 클램프 보정(em). */
-  #startBadge{position:absolute;z-index:8;display:none;pointer-events:none;
-    padding:.4em .85em;border:.2em solid var(--ink);border-radius:999px;background:#FFE58A;color:var(--ink);
-    font-size:14px;font-weight:900;line-height:1.05;white-space:nowrap;letter-spacing:-.02em;
-    box-shadow:0 .22em 0 rgba(74,55,40,.2),0 .5em 1em rgba(74,55,40,.14);
-    transform:translate(calc(-50% + var(--badge-dx,0em)),calc(-100% - 2.1em + var(--badge-dy,0em)));transform-origin:50% 100%}
-  #startBadge.below{transform:translate(calc(-50% + var(--badge-dx,0em)),calc(3.9em + var(--badge-dy,0em)));transform-origin:50% 0}
-  #mirrorGuide{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
-  #mirrorGuide::before,#mirrorGuide::after{content:"";position:absolute;background:rgba(155,114,255,.35)}
-  #mirrorGuide::before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%)}
-  #mirrorGuide::after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
-  /* 도구 자동 전환 안내 토스트 (1.8초) */
-  #modeToast{position:fixed;left:50%;top:44%;z-index:60;pointer-events:none;
-    transform:translate(-50%,-50%) scale(.9);opacity:0;transition:opacity .18s ease,transform .22s cubic-bezier(.34,1.56,.64,1);
-    background:var(--ink);color:#fff;font-size:15.5px;font-weight:900;white-space:nowrap;
-    padding:12px 20px;border-radius:999px;box-shadow:0 10px 22px rgba(74,55,40,.32)}
-  #modeToast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-
-  .dock{width:100%;max-width:920px;background:#fff;border:3.5px solid var(--ink);border-radius:28px;
-    padding:8px 10px;box-shadow:0 8px 0 rgba(74,55,40,.14),0 14px 28px rgba(122,86,54,.12);
-    display:flex;flex-direction:column;gap:7px;z-index:20}
-  .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .tool-btn{min-height:50px;border-radius:20px;background:#FFF6EA;border:3px solid var(--ink);
-    box-shadow:0 4px 0 rgba(74,55,40,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    padding:4px 2px;font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap;
-    transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .15s}
-  .tool-btn svg{width:26px;height:26px;flex:0 0 auto}
-  .tool-btn.active{background:#FFE58A;transform:translateY(-4px) scale(1.05);
-    outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 4px #fff,0 8px 0 rgba(74,55,40,.22)}
-  .tool-btn:active{transform:scale(.92)}
-  .stamp-row{display:none;gap:8px;justify-content:center}
-  .stamp-row.open{display:flex}
-  .stamp-btn{width:56px;height:52px;border-radius:18px;background:#FFF6EA;border:3px solid var(--ink);
-    box-shadow:0 4px 0 rgba(74,55,40,.16);display:grid;place-items:center;padding:0}
-  .stamp-btn svg{width:34px;height:34px}
-  .stamp-btn.active{background:#FFD6E4;transform:translateY(-3px) scale(1.07)}
-  .palette{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:2px 0}
-  .swatch{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:3px solid var(--ink);position:relative;padding:0;
-    box-shadow:0 4px 0 rgba(74,55,40,.16),inset 0 -5px 0 rgba(0,0,0,.12);
-    transition:transform .14s cubic-bezier(.34,1.56,.64,1)}
-  .swatch::after{content:"";position:absolute;top:6px;left:9px;width:15px;height:8px;border-radius:999px;
-    background:rgba(255,255,255,.62);transform:rotate(-22deg);pointer-events:none}
-  .swatch.rainbow{background:conic-gradient(#FF6B6B,#FFB366,#FFE07A,#7FE0B5,#7CC4FF,#B692FF,#FF94B4,#FF6B6B)}
-  .swatch.active{transform:translateY(-5px) scale(1.16);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--ink),0 8px 12px rgba(74,55,40,.2)}
-
-  /* ---------- 모달 ---------- */
-  .modal-bg{position:fixed;inset:0;background:rgba(74,55,40,.42);backdrop-filter:blur(4px);
-    display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
-  .modal-bg.open{display:flex}
-  .modal{width:min(92vw,360px);background:#FFFDF8;border:4px solid var(--ink);border-radius:30px;
-    padding:22px;box-shadow:0 12px 0 rgba(74,55,40,.18);text-align:center}
-  .modal h2{margin:4px 0 6px;font-size:26px;font-weight:900}
-  .modal p{margin:0 0 8px;font-size:16px;font-weight:700;opacity:.8}
-  .modal .big-star{width:96px;height:96px;margin:0 auto;animation:starPop .6s cubic-bezier(.34,1.56,.64,1)}
-  .gate-q{font-size:32px;font-weight:900;color:var(--lav);margin:10px 0 14px}
-  .gate-in{width:100%;padding:12px;border:3px solid var(--ink);border-radius:18px;font-size:24px;
-    font-weight:900;text-align:center;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text}
-  .modal-row{display:flex;gap:10px;margin-top:14px}
-  .m-btn{flex:1;min-height:54px;padding:12px 6px;border-radius:20px;border:3px solid var(--ink);
-    font-size:16px;font-weight:900;background:#F4EAE0;box-shadow:0 4px 0 rgba(74,55,40,.18);white-space:nowrap}
-  .m-btn.ok{background:#C8F4DF}.m-btn.pink{background:#FFD6E4}.m-btn.butter{background:#FFF0AE}
-  .m-btn:active{transform:scale(.94) translateY(2px)}
-  /* 완성 모달 — CTA 위계(주 버튼 58px > 보조 56px)와 간격 12px */
-  #winModal .modal{padding:20px 18px 18px}
-  #winModal .modal-row{gap:12px;margin-top:12px}
-  #winModal .m-btn{min-height:56px;font-size:16.5px}
-  #winModal .win-cta{min-height:58px;flex:1;font-size:18px;font-weight:900;background:#FFE58A;
-    box-shadow:0 5px 0 rgba(74,55,40,.22)}
-  #winModal .win-cta[hidden],#winModal .win-primary-row[hidden]{display:none}
-  #winModal p.win-sub{margin:0 2px 2px;font-size:14px;font-weight:800;opacity:.72;line-height:1.35}
-  @media(max-width:430px){
-    .top-bar{gap:4px}.top-group{gap:3px}
-    /* 터치 영역 48dp 이상 보강 */
-    .icon-btn{width:48px;height:48px}
-    .progress-pill{padding:4px 6px;gap:2px;min-height:48px;font-size:13.5px}
-    .star-slot{width:19px;height:19px}.star-slot svg{width:19px;height:19px}
-    .tool-btn{min-height:52px}
-    /* .swatch::after는 하이라이트 장식이므로 히트 영역 확장은 ::before로 (44px → 48px).
-       절대위치의 기준은 padding-box라 3px 테두리까지 더해 inset:-5px (테두리 안쪽 -2px = 버튼 밖 2px) */
-    .swatch::before{content:"";position:absolute;inset:-5px;border-radius:50%}
-  }
-  @media(max-width:340px){
-    /* 320px대 아주 좁은 화면: 상단 바가 넘치지 않게 간격·가로 폭만 줄임(높이 48px·터치 영역은 유지) */
-    .top-bar{gap:2px}.top-group{gap:2px}
-    .icon-btn{width:44px}
-    .progress-pill{padding:4px 5px;gap:1px;font-size:13px}
-    .star-slot{width:17px;height:17px}.star-slot svg{width:17px;height:17px}
-  }
-  @media(min-width:700px){
-    .tool-grid{grid-template-columns:repeat(8,1fr)}
-    .stage-wrap{width:clamp(300px,min(calc(100vw - 24px),calc(100dvh - 216px),880px),880px)}
-    #drawScreen.stamp-open .stage-wrap{width:clamp(300px,min(calc(100vw - 24px),calc(100dvh - 280px),880px),880px)}
-  }
-  @media(orientation:landscape) and (min-width:760px){
-    #drawScreen.open{display:grid;grid-template-columns:minmax(0,1fr) 240px;
-      grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top dock" "stage dock";align-items:stretch}
-    .top-bar{grid-area:top;width:100%}
-    .stage-area{grid-area:stage}
-    .dock{grid-area:dock;width:240px;align-self:stretch;overflow-y:auto;justify-content:flex-start}
-    .tool-grid{grid-template-columns:repeat(2,1fr)}
-    .stamp-row{flex-wrap:wrap}
-    .stage-wrap,#drawScreen.stamp-open .stage-wrap{width:min(calc(100vw - 290px),calc(100dvh - 98px),940px)}
-  }
   @media(prefers-reduced-motion:reduce){
-    .star-slot.active,#fingerGuide.bounce,.is-celebrating #picRig,
-    .is-celebrating #earL,.is-celebrating #earR,.is-celebrating #tailG{animation:none}
-    #modeToast{transition:none}
+    #fingerGuide svg.bounce,#startRing,#tracePips .pip.active,.chip.active,
+    #lineSvg.celebrating #picRig,#lineSvg.celebrating #earL,#lineSvg.celebrating #earR,#lineSvg.celebrating #tailG,
+    .win-star,#rotateOverlay svg{animation:none}
+    .trash-modal.ok-anim .paper{animation:none;opacity:0}
   }
 </style>
 </head>
 <body>
+<div id="app">
 
-<!-- ===== 홈: 그림 고르기 ===== -->
-<section id="homeScreen" aria-label="그림 고르기">
-  <div class="home-inner">
-    <div class="home-head">
-      <h1>어떤 <span class="hl">그림</span>을 그릴까요?</h1>
-      <p>마음에 드는 그림을 콕 눌러요</p>
+  <!-- ===== 허브: 첫 시작 모드 선택 (2줄 가로 스크롤) ===== -->
+  <section id="hubScreen" class="screen active" aria-label="무엇을 할까요">
+    <svg class="bg-svg" viewBox="0 0 1280 590" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="1280" height="590" fill="#7FD4FF"/>
+      <rect y="330" width="1280" height="260" fill="#A9E4FF"/>
+      <path d="M0 430 C220 330,420 420,640 400 C860 380,1080 320,1280 420 L1280 590 L0 590 Z" fill="#8EDB9E"/>
+      <path d="M0 505 C300 445,600 525,900 485 C1080 460,1200 485,1280 505 L1280 590 L0 590 Z" fill="#6FD08A"/>
+      <g fill="#fff" opacity=".88">
+        <ellipse cx="250" cy="90" rx="70" ry="28"/><ellipse cx="310" cy="70" rx="50" ry="24"/><ellipse cx="190" cy="74" rx="44" ry="20"/>
+        <ellipse cx="760" cy="60" rx="64" ry="24"/><ellipse cx="820" cy="44" rx="44" ry="20"/><ellipse cx="700" cy="46" rx="36" ry="16"/>
+        <ellipse cx="1120" cy="130" rx="54" ry="20"/><ellipse cx="1170" cy="116" rx="36" ry="16"/>
+      </g>
+    </svg>
+    <div class="tile-scroll" id="hubScroll">
+      <div class="tile-row" id="hubRow1"></div>
+      <div class="tile-row" id="hubRow2"></div>
     </div>
-    <nav class="cat-row" id="catRow" aria-label="그림 종류"></nav>
-    <div class="pic-grid" id="picGrid"></div>
+  </section>
 
-    <h2 class="section-title">자유롭게 놀아요</h2>
-    <div class="play-grid" id="playGrid"></div>
-
-    <div id="galleryWrap" style="display:none">
-      <h2 class="section-title">내가 완성한 그림</h2>
-      <div class="gallery-grid" id="galleryGrid"></div>
+  <!-- ===== 그림 선택 (2줄 가로 스크롤) ===== -->
+  <section id="pickScreen" class="screen" data-mode="free" aria-label="그림 고르기">
+    <div class="pick-bg"></div>
+    <button class="back-btn" id="btnPickBack" aria-label="뒤로">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8 8 8"/></svg>
+    </button>
+    <div class="tile-scroll">
+      <div class="tile-row" id="pickRow1"></div>
+      <div class="tile-row" id="pickRow2"></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ===== 그리기 ===== -->
-<section id="drawScreen" aria-label="그리기">
-  <header class="top-bar">
-    <div class="top-group">
-      <button class="squish-btn icon-btn btn-sky" id="btnHome" aria-label="그림 고르기로 돌아가기">
-        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 13L14 5l9 8"/><path d="M8 11v11h12V11"/>
-        </svg>
-      </button>
-      <button class="squish-btn icon-btn btn-lav" id="btnUndo" aria-label="되돌리기">
-        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ===== 내가 완성한 그림 ===== -->
+  <section id="galleryScreen" class="screen" aria-label="내가 완성한 그림">
+    <div class="pick-bg" style="background:linear-gradient(#D9C9FF 0%,#EFE6FF 46%,#F6F0FF 60%,#C9B3FF 100%)"></div>
+    <button class="back-btn" id="btnGalleryBack" aria-label="뒤로">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8 8 8"/></svg>
+    </button>
+    <div class="tile-scroll" id="galleryScroll"></div>
+  </section>
+
+  <!-- ===== 캔버스 ===== -->
+  <section id="drawScreen" class="screen" aria-label="그리기">
+    <div id="stageWrap">
+      <div id="camera">
+        <canvas id="checkCanvas" class="layer" width="768" height="768"></canvas>
+        <canvas id="paintCanvas" class="layer" width="768" height="768"></canvas>
+        <canvas id="traceCanvas" class="layer" width="768" height="768"></canvas>
+        <svg id="lineSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        <canvas id="guideCanvas" class="layer" width="768" height="768"></canvas>
+        <canvas id="fxCanvas" class="layer" width="768" height="768"></canvas>
+        <div id="fingerGuide" aria-hidden="true">
+          <svg class="bounce" viewBox="0 0 64 64">
+            <path d="M27 8 C23 8, 21 12, 21 16 V34 L17 30 C14 27, 9 28, 8 32 C7 35, 9 38, 12 41 L24 54 C27 57, 32 59, 38 59 C47 59, 53 52, 53 43 V27 C53 23, 49 21, 46 23 C45 19, 41 18, 38 20 C37 16, 33 15, 31 17 V16 C31 11, 30 8, 27 8 Z"
+                  fill="#FFFFFF" stroke="#4A3728" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="26" cy="10" r="8" fill="#FFE07A" opacity="0.75"/>
+          </svg>
+        </div>
+        <div id="startRing" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <button class="back-btn" id="btnBack" aria-label="뒤로">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8 8 8"/></svg>
+    </button>
+
+    <div class="left-pills" id="leftPills">
+      <button class="pill off" id="btnUndo" aria-label="되돌리기">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M11 7L5 13l6 6"/><path d="M5 13h10a7 7 0 0 1 0 14" transform="translate(0 -4)"/>
         </svg>
       </button>
-      <button class="squish-btn icon-btn btn-pink" id="btnClear" aria-label="모두 지우기">
-        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <button class="pill" id="btnTrash" aria-label="모두 지우기">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M6 9h16M10 9V6h8v3M8 9l1.2 14h9.6L20 9"/><path d="M12 13v6M16 13v6"/>
         </svg>
       </button>
     </div>
-    <div class="progress-pill" id="progressPill" aria-label="진행도"></div>
-    <div class="top-group">
-      <button class="squish-btn icon-btn btn-mint" id="btnDone" aria-label="완성했어요">
-        <svg viewBox="0 0 28 28" fill="#FF79A8" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round">
-          <path d="M14 23s-8.5-5.3-8.5-11.5C5.5 8 8.2 6 11 6c1.8 0 3 .9 3 2.2C14 6.9 15.2 6 17 6c2.8 0 5.5 2 5.5 5.5C22.5 17.7 14 23 14 23z"/>
+
+    <div class="top-right" id="topRight">
+      <button class="rt-btn" id="btnToolPanel" aria-label="도구 열기" aria-pressed="false">
+        <svg viewBox="0 0 44 44" aria-hidden="true">
+          <g transform="rotate(-8 22 22)">
+            <rect x="10" y="16" width="24" height="22" rx="5" fill="#C9B5FF" stroke="#4A3728" stroke-width="2.6"/>
+            <path d="M14 16 L16 6 L22 12 L20 16 Z" fill="#FF9F5A" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M24 16 L27 5 L32 12 L30 16 Z" fill="#7CC4FF" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="10" y="24" width="24" height="6" fill="#B49CFF" opacity=".55"/>
+          </g>
         </svg>
       </button>
-      <button class="squish-btn icon-btn btn-butter" id="btnLock" aria-label="부모님">
-        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="6" y="12" width="16" height="11" rx="4" fill="#FFB07C"/><path d="M10 12V9a4 4 0 0 1 8 0v3"/>
-        </svg>
-      </button>
+      <button class="rt-btn" id="btnColorPanel" aria-label="색상 열기" aria-pressed="false"></button>
     </div>
-  </header>
+    <div class="panel" id="toolPanel" aria-label="도구 고르기"></div>
+    <div class="panel" id="colorPanel" aria-label="색 고르기"></div>
 
-  <main class="stage-area">
-    <div class="stage-wrap" id="stageWrap">
-      <div id="camera">
-        <canvas id="paintCanvas" class="layer" width="768" height="768"></canvas>
-        <div id="mirrorGuide"></div>
-        <svg id="picSvg" class="layer" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-        <canvas id="traceCanvas" class="layer" width="768" height="768"></canvas>
-        <canvas id="guideCanvas" class="layer" width="768" height="768"></canvas>
-        <canvas id="fxCanvas" class="layer" width="768" height="768"></canvas>
-        <svg id="fingerGuide" class="bounce" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M27 8 C23 8, 21 12, 21 16 V34 L17 30 C14 27, 9 28, 8 32 C7 35, 9 38, 12 41 L24 54 C27 57, 32 59, 38 59 C47 59, 53 52, 53 43 V27 C53 23, 49 21, 46 23 C45 19, 41 18, 38 20 C37 16, 33 15, 31 17 V16 C31 11, 30 8, 27 8 Z"
-                fill="#FFFFFF" stroke="#4A3728" stroke-width="4" stroke-linejoin="round"/>
-          <circle cx="26" cy="10" r="8" fill="#FFE07A" opacity="0.75"/>
-        </svg>
-        <div id="startBadge" aria-hidden="true">여기서 시작</div>
-      </div>
-      <div class="step-label" id="stepLabel" aria-live="polite"></div>
-      <div class="mini-map" id="miniMap" aria-hidden="true">
-        <svg id="miniSvg" viewBox="0 0 768 768"></svg>
-        <div id="miniView"></div>
-      </div>
-      <button class="stage-btn" id="btnSkip" aria-label="다음 부분으로 넘어가기">
-        <svg viewBox="0 0 28 28" fill="#4A3728" aria-hidden="true">
-          <path d="M6 5l9 9-9 9z"/><path d="M15 5l9 9-9 9z" opacity=".45"/>
-        </svg>
+    <div id="tracePips" aria-hidden="true"></div>
+    <button id="btnSkip" aria-label="다음 부분으로">
+      <svg viewBox="0 0 28 28" fill="#4A3728" aria-hidden="true"><path d="M6 5l9 9-9 9z"/><path d="M15 5l9 9-9 9z" opacity=".45"/></svg>
+    </button>
+    <div id="chipTray" aria-label="번호 고르기"></div>
+  </section>
+</div>
+
+<!-- 휴지통 확인 (글자 없음) -->
+<div class="modal-bg" id="trashModal" role="dialog" aria-modal="true" aria-label="모두 지우기 확인">
+  <div class="trash-modal" id="trashCard">
+    <svg class="trash-art" viewBox="0 0 240 180" aria-hidden="true">
+      <g class="paper">
+        <path d="M154 18 L180 26 L188 48 L174 68 L148 64 L136 46 L140 28 Z" fill="#FFF7D6" stroke="#E8C56A" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M148 32 L170 36 M144 46 L166 52" stroke="#E8C56A" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(-22 180 62)">
+        <rect x="120" y="48" width="100" height="18" rx="9" fill="#6ED8F2" stroke="#2FAFD4" stroke-width="4"/>
+        <rect x="178" y="44" width="20" height="12" rx="5" fill="#3EC1E3" stroke="#2FAFD4" stroke-width="4"/>
+      </g>
+      <path d="M72 66 L168 66 L156 158 Q154 170 142 170 L98 170 Q86 170 84 158 Z" fill="#7EDBF5" stroke="#2FAFD4" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M98 88 V146 M120 88 V148 M142 88 V146" stroke="#4CC8E8" stroke-width="8" stroke-linecap="round"/>
+      <rect x="62" y="60" width="116" height="14" rx="7" fill="#9BE6FA" stroke="#2FAFD4" stroke-width="5"/>
+    </svg>
+    <div class="trash-row">
+      <button class="tm-btn x" id="btnTrashNo" aria-label="취소">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M7 7l14 14M21 7L7 21"/></svg>
       </button>
-      <button class="stage-btn" id="btnZoom" aria-label="확대해서 보기 켜기 끄기" aria-pressed="true">
-        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="7" fill="rgba(255,255,255,.6)"/><path d="M17.5 17.5L24 24"/><path d="M12 8.5v7M8.5 12h7"/>
-        </svg>
+      <button class="tm-btn ok" id="btnTrashYes" aria-label="지우기">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6 6 10-12"/></svg>
       </button>
-    </div>
-  </main>
-
-  <footer class="dock">
-    <div class="tool-grid" id="toolGrid"></div>
-    <div class="stamp-row" id="stampRow" aria-label="도장 고르기"></div>
-    <div class="palette" id="paletteRow" aria-label="색 고르기"></div>
-  </footer>
-  <div id="modeToast" role="status" aria-live="polite"></div>
-</section>
-
-<!-- 지우기 확인 -->
-<div class="modal-bg" id="clearModal" role="dialog" aria-modal="true" aria-label="지우기 확인">
-  <div class="modal">
-    <div style="font-size:44px" aria-hidden="true">🧽</div>
-    <h2>모두 지울까요?</h2>
-    <p>그린 그림이 사라져요</p>
-    <div class="modal-row">
-      <button class="m-btn ok" id="btnClearNo">아니요</button>
-      <button class="m-btn pink" id="btnClearYes">지울래요</button>
     </div>
   </div>
 </div>
 
 <!-- 완성 축하 -->
-<div class="modal-bg" id="winModal" role="dialog" aria-modal="true" aria-label="완성 축하">
-  <div class="modal">
-    <svg class="big-star" viewBox="0 0 36 36" aria-hidden="true">
-      <path d="M18 3l4.3 8.9 9.7 1.3-7.1 6.8 1.8 9.7L18 25l-8.7 4.7 1.8-9.7-7.1-6.8 9.7-1.3L18 3z"
-            fill="#FFE07A" stroke="#4A3728" stroke-width="2.2" stroke-linejoin="round"/>
+<div id="winOverlay" role="dialog" aria-modal="true" aria-label="완성">
+  <div class="win-card">
+    <svg class="win-star" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 8l14.6 30.4L108 43l-24 23.4 5.8 33.2L60 83.4 30.2 99.6 36 66.4 12 43l33.4-4.6z" fill="#FFD84D" stroke="#4A3728" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M26 18l4 9 9 2-7 7 2 9-8-5-8 5 2-9-7-7 9-2z" fill="#FF94B4" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M96 22l3 7 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z" fill="#7CC4FF" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/>
     </svg>
-    <h2>참 잘했어요!</h2>
-    <p id="winText">그림을 완성했어요</p>
-    <p class="win-sub" id="winSub"></p>
-    <div class="modal-row win-primary-row" id="winBucketRow">
-      <button class="m-btn win-cta" id="btnWinBucket">🎨 색칠하러 가기</button>
-    </div>
-    <div class="modal-row">
-      <button class="m-btn" id="btnWinKeep">계속 칠하기</button>
-      <button class="m-btn butter" id="btnWinSave">그림 저장</button>
-    </div>
-    <div class="modal-row">
-      <button class="m-btn" id="btnWinHome">그림 고르기</button>
-      <button class="m-btn ok" id="btnWinNext">다음 그림 ▶</button>
+    <div class="win-row">
+      <button class="win-btn home" id="btnWinHome" aria-label="처음으로">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13L14 5l9 8"/><path d="M8 11v11h12V11"/></svg>
+      </button>
+      <button class="win-btn replay" id="btnWinReplay" aria-label="다시 하기">
+        <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 1 1-2.4-5.7"/><path d="M22 5v5h-5"/></svg>
+      </button>
     </div>
   </div>
 </div>
 
-<!-- 부모 확인 -->
-<div class="modal-bg" id="parentModal" role="dialog" aria-modal="true" aria-label="부모님 확인">
-  <div class="modal">
-    <div id="gateView">
-      <div style="font-size:38px" aria-hidden="true">🔒</div>
-      <div class="gate-q" id="gateQ">3 + 4 = ?</div>
-      <input class="gate-in" id="gateIn" type="number" inputmode="numeric" aria-label="답" />
-      <div id="gateErr" style="min-height:18px;font-size:13px;font-weight:800;color:#D6455D;margin-top:6px"></div>
-      <div class="modal-row">
-        <button class="m-btn" id="btnGateClose">닫기</button>
-        <button class="m-btn ok" id="btnGateOk">확인</button>
-      </div>
-    </div>
-    <div id="panelView" style="display:none">
-      <div style="font-size:34px;margin-bottom:8px" aria-hidden="true">⚙️</div>
-      <div class="modal-row">
-        <button class="m-btn ok" id="btnToggleSfx">소리 켜짐</button>
-        <button class="m-btn" id="btnSavePng">PNG 저장</button>
-      </div>
-      <div class="modal-row">
-        <button class="m-btn pink" id="btnResetAll">처음부터</button>
-        <button class="m-btn" id="btnPanelClose">닫기</button>
-      </div>
-    </div>
-  </div>
+<div id="fade"></div>
+<div id="rotateOverlay" aria-hidden="true">
+  <svg viewBox="0 0 120 120" fill="none">
+    <rect x="34" y="18" width="52" height="84" rx="10" fill="#fff" stroke="#4A3728" stroke-width="5"/>
+    <rect x="42" y="28" width="36" height="58" rx="4" fill="#FFE07A"/>
+    <circle cx="60" cy="94" r="4" fill="#4A3728"/>
+  </svg>
 </div>
 
 <script>
@@ -780,157 +748,515 @@ const STEP_LABELS = {
   rainbow:[["바깥 무지개","가운데 무지개","안쪽 무지개"],["왼쪽 구름","오른쪽 구름"]]
 };
 
-/* ================= 도구·색 ================= */
-const TOOLS = [
-  {id:"trace",   name:"따라 그리기", icon:'<path d="M8 32 C14 14, 28 14, 34 32" fill="none" stroke="#9B72FF" stroke-width="4.5" stroke-dasharray="5 6" stroke-linecap="round"/><circle cx="8" cy="32" r="5" fill="#9B72FF" stroke="#4A3728" stroke-width="2.5"/><circle cx="34" cy="32" r="4" fill="#FFE07A" stroke="#4A3728" stroke-width="2.5"/>'},
-  {id:"bucket",  name:"콕콕 색칠", icon:'<path d="M12 20 L24 10 L35 22 L23 34 Z" fill="#83DBB4" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 14 C18 7, 26 7, 28 14" fill="none" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round"/><path d="M10 26 C6 32, 9 37, 13 37 C17 37, 18 32, 14 26 Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2.2"/>'},
-  {id:"crayon",  name:"크레파스", icon:'<g transform="rotate(-38 22 22)"><polygon points="16,12 22,4 28,12" fill="#FF9F5A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="12" width="12" height="26" rx="3" fill="#FFD39E" stroke="#4A3728" stroke-width="2.5"/><rect x="16" y="17" width="12" height="14" fill="#FF9F5A" stroke="#4A3728" stroke-width="2"/></g>'},
-  {id:"brush",   name:"붓", icon:'<g transform="rotate(-38 22 22)"><path d="M16 14 C16 6, 22 3, 22 3 C22 3, 28 6, 28 14 Z" fill="#8AC8FF" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="17" y="14" width="10" height="6" fill="#E3EAF2" stroke="#4A3728" stroke-width="2.5"/><rect x="18" y="20" width="8" height="20" rx="4" fill="#D2A679" stroke="#4A3728" stroke-width="2.5"/></g>'},
-  {id:"glitter", name:"반짝이 펜", icon:'<path d="M22 4 l3.5 9.5L35 17l-9.5 3.5L22 30l-3.5-9.5L9 17l9.5-3.5Z" fill="#FFE07A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 28 l1.8 4.7L40.5 34.5l-4.7 1.8L34 41l-1.8-4.7L27.5 34.5l4.7-1.8Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>'},
-  {id:"mirror",  name:"거울 그리기", icon:'<path d="M22 5 V39" stroke="#9B72FF" stroke-width="3.5" stroke-dasharray="4 5" stroke-linecap="round"/><path d="M18 14 C12 10, 7 16, 10 24 C12 30, 16 32, 18 30" fill="none" stroke="#FF94B4" stroke-width="4.5" stroke-linecap="round"/><path d="M26 14 C32 10, 37 16, 34 24 C32 30, 28 32, 26 30" fill="none" stroke="#7CC4FF" stroke-width="4.5" stroke-linecap="round"/>'},
-  {id:"stamp",   name:"도장", icon:'<path d="M22 5s-9 5.6-9 12c0 3.7 2.9 5.8 5.8 5.8 1.9 0 3.2-1 3.2-2.3 0 1.3 1.3 2.3 3.2 2.3C28.1 22.8 31 20.7 31 17c0-6.4-9-12-9-12z" fill="#FF94B4" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 36 C16 32, 28 32, 34 36" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round"/>'},
-  {id:"eraser",  name:"지우개", icon:'<g transform="rotate(-24 22 22)"><rect x="10" y="14" width="24" height="16" rx="5" fill="#FFE0EA" stroke="#4A3728" stroke-width="2.8"/><rect x="10" y="14" width="10" height="16" rx="4" fill="#8AC8FF" stroke="#4A3728" stroke-width="2.8"/></g>'}
+
+/* ================= 추가 그림: 요정(자유 색칠, 오리지널) ================= */
+const starD = (cx,cy,R,r,rot=-90,n=5) => {
+  let d="";
+  for(let i=0;i<n*2;i++){
+    const a=(rot+i*180/n)*Math.PI/180, rr=(i%2)?r:R;
+    d+=(i?" L ":"M ")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1);
+  }
+  return d+" Z";
+};
+const FAIRY = {
+  id:"fairy", name:"요정", cat:"fairy",
+  regions:[
+    {name:"왕관", d:"M334 192 L350 148 L384 170 L418 148 L434 192 Z"},
+    {name:"깃", d:"M352 442 C370 456, 398 456, 416 442 C412 472, 400 488, 384 496 C368 488, 356 472, 352 442 Z"},
+    {name:"왼쪽 날개 무늬", d:"M188 396 C150 354, 102 360, 92 408 C84 450, 112 484, 150 486 C172 484, 184 464, 188 440 Z"},
+    {name:"왼쪽 날개", excl:[2], d:"M204 370 C150 318, 82 330, 68 400 C56 462, 96 512, 150 514 C178 514, 196 492, 204 458 Z"},
+    {name:"오른쪽 날개 무늬", d:"M580 396 C618 354, 666 360, 676 408 C684 450, 656 484, 618 486 C596 484, 584 464, 580 440 Z"},
+    {name:"오른쪽 날개", excl:[4], d:"M564 370 C618 318, 686 330, 700 400 C712 462, 672 512, 618 514 C590 514, 572 492, 564 458 Z"},
+    {name:"별 1", d:starD(126,214,44,20)},
+    {name:"별 2", d:starD(642,178,30,14)},
+    {name:"별 3", d:starD(636,608,32,14)},
+    {name:"얼굴", d:E(384,290,96,92)},
+    {name:"머리카락", excl:[0], d:"M 384 126 C 268 126, 216 196, 216 300 C 216 356, 198 408, 202 470 C 206 528, 236 558, 270 588 C 286 570, 280 540, 270 512 C 258 470, 280 424, 300 392 L 301 336 C 292 324, 288 308, 288 290 C 288 232, 328 198, 384 198 C 440 198, 480 232, 480 290 C 480 308, 476 324, 467 336 L 468 392 C 488 424, 510 470, 498 512 C 488 540, 482 570, 498 588 C 532 558, 562 528, 566 470 C 570 408, 552 356, 552 300 C 552 196, 500 126, 384 126 Z"},
+    {name:"드레스", excl:[1], d:"M 346 436 L 422 436 C 456 474, 492 544, 516 612 C 506 642, 470 654, 432 650 C 414 648, 398 654, 384 654 C 370 654, 354 648, 336 650 C 298 654, 262 642, 252 612 C 276 544, 312 474, 346 436 Z"}
+  ],
+  details:[
+    `<ellipse cx="348" cy="300" rx="16" ry="20" fill="${INK}"/><circle cx="354" cy="292" r="6.5" fill="#fff"/>
+     <ellipse cx="420" cy="300" rx="16" ry="20" fill="${INK}"/><circle cx="426" cy="292" r="6.5" fill="#fff"/>
+     <path d="M330 266 C338 258, 352 256, 360 260 M408 260 C416 256, 430 258, 438 266" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+     <ellipse cx="322" cy="338" rx="20" ry="11" fill="#FF94B4" opacity="0.5"/>
+     <ellipse cx="446" cy="338" rx="20" ry="11" fill="#FF94B4" opacity="0.5"/>
+     <path d="M372 342 C380 354, 396 354, 404 342" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
+     <circle cx="384" cy="452" r="7" fill="#FFE07A" stroke="${INK}" stroke-width="3"/>`
+  ],
+  steps:[]
+};
+PICTURES.push(FAIRY);
+PICTURES.forEach(p=>{
+  if(!p.regionPaths){
+    p.regionPaths = p.regions.map(r => new Path2D(r.d));
+    p.whole = new Path2D(); p.regionPaths.forEach(rp => p.whole.addPath(rp));
+  }
+  p.owned = p.exclPaths ? p.exclPaths : p.regions.map((r,i)=>{
+    if(!r.excl || !r.excl.length) return p.regionPaths[i];
+    const q = new Path2D(r.d); r.excl.forEach(j => q.addPath(p.regionPaths[j])); return q;
+  });
+});
+
+/* ================= 숫자로 색칠하기 데이터 (오리지널) ================= */
+const NUM_PICS = [
+  { id:"nfish", name:"물고기", diff:1, order:[1,2,3],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185"},
+    regions:[
+      {n:1, excl:[1,2], d:"M136 384 C240 248, 434 238, 544 384 C434 530, 240 520, 136 384 Z"},
+      {n:2, d:E(292,384,44,40)},
+      {n:3, d:E(438,372,34,30)},
+      {n:2, d:"M544 384 L664 266 C648 348, 648 420, 664 502 Z"},
+      {n:3, d:"M293 283 C300 220, 350 182, 400 184 C432 186, 452 236, 448 303 C420 293, 380 281, 338 278 C322 279, 306 281, 293 283 Z"},
+      {n:3, d:"M293 485 C306 520, 350 552, 398 556 C432 558, 452 520, 448 465 C420 472, 380 487, 338 490 C322 489, 306 487, 293 485 Z"},
+      {n:2, d:E(168,200,30,30)},
+      {n:3, d:E(240,136,22,22)}
+    ],
+    details:`<ellipse cx="214" cy="340" rx="17" ry="21" fill="${INK}"/><circle cx="220" cy="332" r="7" fill="#fff"/>
+      <path d="M164 420 C182 440, 212 440, 228 420" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`
+  },
+  { id:"nrocket", name:"로켓", diff:2, order:[1,2,3],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB923C"},
+    regions:[
+      {n:1, excl:[1], d:"M384 88 C472 180, 502 342, 482 562 C432 602, 336 602, 286 562 C266 342, 296 180, 384 88 Z"},
+      {n:2, d:E(384,332,60,60)},
+      {n:3, d:"M274 474 C224 524, 210 592, 232 644 L312 584 Z"},
+      {n:3, d:"M494 474 C544 524, 558 592, 536 644 L456 584 Z"},
+      {n:3, d:"M338 598 C348 672, 384 716, 384 716 C384 716, 420 672, 430 598 C402 626, 366 626, 338 598 Z"},
+      {n:2, d:starD(160,230,34,14)},
+      {n:2, d:starD(612,170,28,12)},
+      {n:2, d:starD(600,560,26,11)}
+    ],
+    details:`<path d="M352 300 C372 282, 398 280, 418 294" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+      <path d="M316 508 C360 530, 408 530, 452 508" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>`
+  },
+  { id:"nbutterfly", name:"나비", diff:3, order:[1,2,3,4],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185", 4:"#FACC15"},
+    regions:[
+      {n:1, d:"M366 312 L402 312 C410 350, 410 470, 402 520 C398 556, 392 572, 384 596 C376 572, 370 556, 366 520 C358 470, 358 350, 366 312 Z"},
+      {n:1, d:E(384,282,28,28)},
+      {n:2, excl:[3], d:"M358 326 C300 226, 182 182, 138 252 C104 312, 152 404, 352 398 Z"},
+      {n:4, d:E(232,296,36,34)},
+      {n:2, excl:[5], d:"M410 326 C468 226, 586 182, 630 252 C664 312, 616 404, 416 398 Z"},
+      {n:4, d:E(536,296,36,34)},
+      {n:3, excl:[7], d:"M350 410 C276 412, 160 452, 168 546 C178 622, 302 596, 350 486 Z"},
+      {n:4, d:E(244,516,26,26)},
+      {n:3, excl:[9], d:"M418 410 C492 412, 608 452, 600 546 C590 622, 466 596, 418 486 Z"},
+      {n:4, d:E(524,516,26,26)}
+    ],
+    details:`<path d="M376 256 C362 226, 340 208, 314 204 M392 256 C406 226, 428 208, 454 204" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="314" cy="204" r="9" fill="${INK}"/><circle cx="454" cy="204" r="9" fill="${INK}"/>`
+  }
 ];
-const STAMPS = [
-  {id:"star", name:"별 도장", icon:'<path d="M22 5l4.8 10.2 11.2 1.4-8.2 7.7 2.1 11.1L22 30l-9.9 5.4 2.1-11.1-8.2-7.7 11.2-1.4Z" fill="#FFE07A" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>'},
-  {id:"heart", name:"하트 도장", icon:'<path d="M22 38s-14-8.7-14-18.5C8 13.7 12.2 10.5 16.4 10.5c2.9 0 4.9 1.5 5.6 3.6.7-2.1 2.7-3.6 5.6-3.6C31.8 10.5 36 13.7 36 19.5 36 29.3 22 38 22 38z" fill="#FF94B4" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/>'},
-  {id:"flower", name:"꽃 도장", icon:'<circle cx="22" cy="12" r="7.5" fill="#FFB8C9" stroke="#4A3728" stroke-width="2.4"/><circle cx="32" cy="20" r="7.5" fill="#FFB8C9" stroke="#4A3728" stroke-width="2.4"/><circle cx="28" cy="31" r="7.5" fill="#FFB8C9" stroke="#4A3728" stroke-width="2.4"/><circle cx="16" cy="31" r="7.5" fill="#FFB8C9" stroke="#4A3728" stroke-width="2.4"/><circle cx="12" cy="20" r="7.5" fill="#FFB8C9" stroke="#4A3728" stroke-width="2.4"/><circle cx="22" cy="22" r="6.5" fill="#FFE07A" stroke="#4A3728" stroke-width="2.4"/>'},
-  {id:"note", name:"음표 도장", icon:'<path d="M18 34 V12 l16-4 v20" fill="none" stroke="#4A3728" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="13" cy="35" rx="6" ry="4.6" fill="#9B72FF" stroke="#4A3728" stroke-width="2.4"/><ellipse cx="29" cy="29" rx="6" ry="4.6" fill="#7CC4FF" stroke="#4A3728" stroke-width="2.4"/>'}
+
+const testCanvas = document.createElement("canvas"); testCanvas.width = testCanvas.height = 2;
+const testCtx = testCanvas.getContext("2d");
+NUM_PICS.forEach(p=>{
+  p.regionPaths = p.regions.map(r => new Path2D(r.d));
+  p.owned = p.regions.map((r,i)=>{
+    if(!r.excl || !r.excl.length) return p.regionPaths[i];
+    const q = new Path2D(r.d); r.excl.forEach(j => q.addPath(p.regionPaths[j])); return q;
+  });
+  p.unionByNum = {};
+  p.order.forEach(n=>{
+    const u = new Path2D();
+    p.regions.forEach((r,i)=>{ if(r.n === n) u.addPath(p.owned[i]); });
+    p.unionByNum[n] = u;
+  });
+  /* 각 영역 안쪽에 번호 라벨 위치 자동 배치 (영역 내부 표본의 무게중심 근처) */
+  p.labels = [];
+  p.regions.forEach((r,i)=>{
+    const u = p.owned[i], pts = [];
+    for(let y=60; y<=720; y+=10) for(let x=60; x<=704; x+=10) if(testCtx.isPointInPath(u,x,y,"evenodd")) pts.push(x,y);
+    if(!pts.length) return;
+    let sx=0, sy=0; for(let k=0;k<pts.length;k+=2){ sx+=pts[k]; sy+=pts[k+1]; }
+    const cx=sx/(pts.length/2), cy=sy/(pts.length/2);
+    /* 1순위: 경계·구멍에서 18px 이상 떨어진 안쪽 표본 중 무게중심에 가까운 점
+       2순위: 전체 안쪽 표본 중 무게중심에 가까운 점 */
+    const CLEAR = 16;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+    let bx=null, by=null, bd=1e9, fx=pts[0], fy=pts[1], fd=1e9;
+    for(let k=0;k<pts.length;k+=2){
+      const x=pts[k], y=pts[k+1], d=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+      if(d<fd){ fd=d; fx=x; fy=y; }
+      if(d>=bd) continue;
+      let ok=true;
+      for(const [dx,dy] of dirs){ if(!testCtx.isPointInPath(u, x+dx*CLEAR, y+dy*CLEAR, "evenodd")){ ok=false; break; } }
+      if(ok){ bd=d; bx=x; by=y; }
+    }
+    if(bx===null){ bx=fx; by=fy; }
+    r.label=[bx,by];
+    p.labels.push({n:r.n, x:bx, y:by, i});
+  });
+});
+
+/* ================= 색 · 도구 ================= */
+const COLORS = ["#FF6B6B","#FFB366","#FFE07A","#7FE0B5","#4ECDC4","#7CC4FF","#B692FF","#FF94B4","#D9A87E","#4A3728"];
+const COLOR_NAMES = ["빨강","주황","노랑","연두","청록","하늘","보라","분홍","갈색","초코"];
+const TOOL_DEFS = [
+  {id:"crayon", name:"크레파스", icon:'<g transform="rotate(-38 22 22)"><polygon points="16,12 22,4 28,12" fill="#FF9F5A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="12" width="12" height="26" rx="3" fill="#FFD39E" stroke="#4A3728" stroke-width="2.5"/><rect x="16" y="17" width="12" height="14" fill="#FF9F5A" stroke="#4A3728" stroke-width="2"/></g>'},
+  {id:"marker", name:"마커", icon:'<g transform="rotate(-38 22 22)"><path d="M16 14 C16 6, 22 3, 22 3 C22 3, 28 6, 28 14 Z" fill="#8AC8FF" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="17" y="14" width="10" height="6" fill="#E3EAF2" stroke="#4A3728" stroke-width="2.5"/><rect x="18" y="20" width="8" height="20" rx="4" fill="#D2A679" stroke="#4A3728" stroke-width="2.5"/></g>'},
+  {id:"glitter", name:"반짝이", icon:'<path d="M22 4 l3.5 9.5L35 17l-9.5 3.5L22 30l-3.5-9.5L9 17l9.5-3.5Z" fill="#FFE07A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 28 l1.8 4.7L40.5 34.5l-4.7 1.8L34 41l-1.8-4.7L27.5 34.5l4.7-1.8Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>'},
+  {id:"fill", name:"콕 채우기", icon:'<path d="M12 20 L24 10 L35 22 L23 34 Z" fill="#83DBB4" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 14 C18 7, 26 7, 28 14" fill="none" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round"/><path d="M10 26 C6 32, 9 37, 13 37 C17 37, 18 32, 14 26 Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2.2"/>'}
 ];
-const COLORS = ["#FF6B6B","#FFB366","#FFE07A","#7FE0B5","#4ECDC4","#7CC4FF",
-                "#B692FF","#FF94B4","#D9A87E","#4A3728","#FFFFFF"];
-const COLOR_NAMES = ["빨강","주황","노랑","연두","청록","하늘","보라","분홍","갈색","초코","하양"];
+const MODES = {
+  trace:{name:"따라 그리기"},
+  free:{name:"자유 색칠하기"},
+  number:{name:"숫자로 색칠하기"}
+};
+const TRACE_IDS = ["cat","dog","rabbit","fish","turtle","car","rocket","flower","icecream","train"];
+const FREE_IDS = ["fairy","cat","dog","rabbit","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow"];
+const DEFAULT_QUICK = [["trace","cat"],["free","fairy"],["number","nfish"],["free","rainbow"],["trace","dog"],["number","nbutterfly"],["free","car"],["trace","rabbit"]];
+
+/* ================= 상수 (Phase 2) ================= */
+const TRACE_RATIO = 0.95;    // 점선 따라 그리기 완료 기준 95% 이상
+const TRACE_GAP_MAX = 8;     // 연속 미커버 구간 허용 상한(점 ≈ 72px)
+const AUTO_FILL_RATIO = 0.72; // 숫자 색칠 자동 완성 커버리지 기준
+const CHECKER_CELL = 20;
+
+/* ================= DOM ================= */
+const $ = id => document.getElementById(id);
+const hubScreen=$("hubScreen"), pickScreen=$("pickScreen"), galleryScreen=$("galleryScreen"), drawScreen=$("drawScreen");
+const hubRow1=$("hubRow1"), hubRow2=$("hubRow2"), pickRow1=$("pickRow1"), pickRow2=$("pickRow2"), galleryScroll=$("galleryScroll");
+const stageWrap=$("stageWrap"), cameraEl=$("camera");
+const paintCanvas=$("paintCanvas"), pCtx=paintCanvas.getContext("2d");
+const traceCanvas=$("traceCanvas"), tCtx=traceCanvas.getContext("2d");
+const checkCanvas=$("checkCanvas"), checkCtx=checkCanvas.getContext("2d");
+const guideCanvas=$("guideCanvas"), gCtx=guideCanvas.getContext("2d");
+const fxCanvas=$("fxCanvas"), fCtx=fxCanvas.getContext("2d");
+const lineSvg=$("lineSvg"), fingerGuide=$("fingerGuide"), startRing=$("startRing");
+const btnBack=$("btnBack"), btnUndo=$("btnUndo"), btnTrash=$("btnTrash");
+const btnToolPanel=$("btnToolPanel"), btnColorPanel=$("btnColorPanel"), toolPanel=$("toolPanel"), colorPanel=$("colorPanel");
+const tracePips=$("tracePips"), btnSkip=$("btnSkip"), chipTray=$("chipTray");
+const trashModal=$("trashModal"), trashCard=$("trashCard"), btnTrashNo=$("btnTrashNo"), btnTrashYes=$("btnTrashYes");
+const winOverlay=$("winOverlay"), btnWinHome=$("btnWinHome"), btnWinReplay=$("btnWinReplay");
+const fadeEl=$("fade");
+
+/* 오프스크린 페인트 버퍼 (권위 있는 색칠 레이어) */
+const paintBuf = document.createElement("canvas"); paintBuf.width = paintBuf.height = SIZE;
+const bCtx = paintBuf.getContext("2d");
 
 /* ================= 상태 ================= */
-const $ = id => document.getElementById(id);
-const stageWrap=$("stageWrap"), paintCanvas=$("paintCanvas"), traceCanvas=$("traceCanvas"),
-      guideCanvas=$("guideCanvas"), fxCanvas=$("fxCanvas"), picSvg=$("picSvg"),
-      fingerGuide=$("fingerGuide"), startBadge=$("startBadge"), mirrorGuide=$("mirrorGuide"),
-      cameraEl=$("camera"), stepLabel=$("stepLabel"), miniMap=$("miniMap"),
-      miniSvg=$("miniSvg"), miniView=$("miniView"), modeToast=$("modeToast"),
-      btnZoom=$("btnZoom"), btnSkip=$("btnSkip");
-const pCtx=paintCanvas.getContext("2d"), tCtx=traceCanvas.getContext("2d"),
-      gCtx=guideCanvas.getContext("2d"), fCtx=fxCanvas.getContext("2d");
-
-let curPic=null, freeMode=null;          // freeMode: free|mirror|glitter|stamp
-/* Phase 1: 고양이(cat) 한정 가드 — Phase 1 UI/엔진 개선은 cat에서만 적용한다 */
-const isCat=()=>!!(curPic&&curPic.id==="cat");
-let toastTimer=0;
-function showModeToast(msg,ms=1800){
-  modeToast.textContent=msg;
-  modeToast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>modeToast.classList.remove("show"),ms);
-}
-let tool="trace", color=COLORS[1], stampKind="star", hue=0;
-let stepIdx=0, subIdx=0, stepDone=[], covered=[], dense=[], stepRanges=[], allTraceDone=false;
-let zoomOn=true, cam={cx:384,cy:384,s:1}, camTarget={cx:384,cy:384,s:1};
-const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let filled=new Set(), completedIds=new Set(), celebrated=false, winShown=false;
-let undoStack=[], particles=[], hearts=[];
-let activePtr=null, strokePts=[], lastSnap=null, lastBestIdx=-1, lastTime=0, lastWidth=28, activeRegion=null, guideBoost=0;
-const savedStates=new Map();             // 그림별 이어하기 (localStorage에 저장)
-const gallery=[];                        // 완성작 갤러리 (localStorage에 저장)
-let restoreToken=0, restorePending=0, restoreDirty=false;
+const S = {
+  screen: "hub",
+  mode: null,               // trace | free | number
+  pic: null,                // PICTURES item (trace/free)
+  numPic: null,             // NUM_PICS item (number)
+  pickMode: "free",
+  tool: "crayon",           // trace | crayon | marker | glitter | fill
+  color: "rainbow",
+  hue: 0,
+  allTraceDone: false,
+  // trace
+  dense: [], ranges: [], stepIdx: 0, subIdx: 0, stepDone: [], coveredArr: [],
+  lastBestIdx: -1, traceTail: null, guideBoost: 0, guideKey: "", guideDirty: false,
+  // paint stroke
+  activePtr: null, strokeKind: null, lastWidth: 54, strokeTail: null, lastNumPt: null,
+  strokeQueue: [], strokeRAF: 0, clipOn: false, strokeDirty: null, undoStack: [],
+  // number
+  activeNum: null, numDone: new Set(), numCov: {}, numBusy: false, numFinishing: false,
+  checkAnim: null, checkRAF: 0,
+  // particles/fx
+  particles: [], fxDirty: null,
+  // camera/measure
+  stageRect: null, camMoving: false
+};
+const cam = {cx:384, cy:384, s:1};
+const camTarget = {cx:384, cy:384, s:1};
+let camApplied = "";
+const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* ================= 소리 ================= */
-let actx=null, sfxOn=true;
-function playTone(freq,dur=0.12,type="triangle",vol=0.12,delay=0){
+let actx = null, sfxOn = true;
+function playTone(freq, dur=0.12, type="triangle", vol=0.1, delay=0){
   if(!sfxOn) return;
   try{
-    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==="suspended") actx.resume();
-    const t=actx.currentTime+delay, o=actx.createOscillator(), g=actx.createGain();
-    o.type=type; o.frequency.setValueAtTime(freq,t);
-    g.gain.setValueAtTime(0.001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+0.014);
-    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+0.03);
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.03);
   }catch(_){}
 }
-const sfxSparkle=()=>playTone(880+Math.random()*440,0.06,"sine",0.045);
-const sfxPop=()=>playTone(520+Math.random()*110,0.08,"triangle",0.08);
-const sfxStamp=()=>{playTone(300,0.1,"triangle",0.14);playTone(660,0.12,"triangle",0.1,0.06);};
-const sfxStepOk=()=>[523,659,784,1046].forEach((f,i)=>playTone(f,0.14,"triangle",0.12,i*0.075));
-const sfxAllWin=()=>[523,659,784,1046,988,1046,1318].forEach((f,i)=>playTone(f,0.17,"triangle",0.13,i*0.085));
-/* 고양이(cat) 1~3단계 축하 강도 분리 — 단계가 올라갈수록 음이 길고 높아진다 */
-const sfxCatStage=(stage)=>{
-  const seq=[[659,880],[587,784,988],[523,659,784,1046,1318]][Math.max(0,Math.min(2,stage-1))];
-  seq.forEach((f,i)=>playTone(f,0.15,"triangle",0.13,i*0.08));
-};
-function speakPraise(){
-  try{
-    if(!sfxOn || !("speechSynthesis" in window)) return;
-    const u=new SpeechSynthesisUtterance("참 잘했어요!");
-    u.lang="ko-KR"; u.rate=0.95; u.pitch=1.2;
-    const v=speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith("ko"));
-    if(v) u.voice=v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }catch(_){}
+const sfxTap = () => playTone(640, 0.05, "triangle", 0.08);
+const sfxPop = () => playTone(520 + Math.random()*90, 0.06, "triangle", 0.06);
+const sfxSparkle = () => playTone(900 + Math.random()*380, 0.045, "sine", 0.03);
+const sfxStep = () => [659, 880, 1046].forEach((f,i)=>playTone(f, 0.12, "triangle", 0.11, i*0.07));
+const sfxWin = () => [523, 659, 784, 1046, 1318].forEach((f,i)=>playTone(f, 0.16, "triangle", 0.12, i*0.08));
+const sfxFill = () => { playTone(700, 0.1, "sine", 0.1); playTone(1050, 0.14, "sine", 0.09, 0.08); };
+const sfxTrash = () => { playTone(320, 0.12, "triangle", 0.1); playTone(220, 0.14, "triangle", 0.1, 0.08); };
+const sfxStrokeTick = () => { if(Math.random() < 0.22) playTone(300 + Math.random()*150, 0.03, "sine", 0.018); };
+
+/* ================= 저장 ================= */
+const LS_KEYS = { done:"kids-drawing-app-phase2:v1:done", gallery:"kids-drawing-app-phase2:v1:gallery", recent:"kids-drawing-app-phase2:v1:recent" };
+let doneIds = new Set(), gallery = [], recent = [];
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(_){ return false; } }
+function loadSaved(){
+  try{ const a = JSON.parse(lsGet(LS_KEYS.done) || "[]"); if(Array.isArray(a)) a.forEach(id=>{ if(typeof id === "string") doneIds.add(id); }); }catch(_){}
+  try{ const g = JSON.parse(lsGet(LS_KEYS.gallery) || "[]"); if(Array.isArray(g)) g.slice(0,6).forEach(it=>{ if(it && typeof it.url === "string" && it.url.startsWith("data:image/") && typeof it.name === "string") gallery.push(it); }); }catch(_){}
+  try{ const r = JSON.parse(lsGet(LS_KEYS.recent) || "[]"); if(Array.isArray(r)) r.slice(0,8).forEach(it=>{ if(it && ["trace","free","number"].includes(it.mode) && typeof it.id === "string") recent.push(it); }); }catch(_){}
 }
-
-/* ================= 홈 렌더 ================= */
-let curCat="all";
-function picSvgMarkup(p, preview){
-  const regions=[...p.regions].reverse().map(r=>
-    `<path d="${r.d}" fill="${preview?"#FFFFFF":"none"}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>`).join("");
-  const details=p.details.map((d,i)=>`<g class="step-group" data-step="${i}">${d}</g>`).join("");
-  return `<ellipse cx="388" cy="672" rx="170" ry="20" fill="#F3E6D3" opacity="0.7"/>
-          <g id="picRig">${regions}${details}</g>`;
-}
-function renderHome(){
-  $("catRow").innerHTML=CATS.map(c=>
-    `<button class="cat-btn${c.id===curCat?" active":""}" data-cat="${c.id}">${c.name}</button>`).join("");
-  document.querySelectorAll(".cat-btn").forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;sfxPop();renderHome();});
-
-  const list=PICTURES.filter(p=>curCat==="all"||p.cat===curCat);
-  $("picGrid").innerHTML=list.map(p=>`
-    <button class="pic-card" data-pic="${p.id}" aria-label="${p.name} 그리기">
-      ${completedIds.has(p.id)?`<svg class="done-badge" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3l4.3 8.9 9.7 1.3-7.1 6.8 1.8 9.7L18 25l-8.7 4.7 1.8-9.7-7.1-6.8 9.7-1.3L18 3z" fill="#FFE07A" stroke="#4A3728" stroke-width="2.4" stroke-linejoin="round"/></svg>`:""}
-      <span class="thumb" style="background:${CAT_BG[p.cat]}">
-        <svg viewBox="0 0 768 768" aria-hidden="true">${picSvgMarkup(p,true)}</svg>
-      </span>
-      <span class="pname">${p.name}</span>
-    </button>`).join("");
-  document.querySelectorAll(".pic-card").forEach(b=>b.onclick=()=>openPicture(b.dataset.pic));
-
-  const plays=[
-    {id:"free",name:"빈 종이",bg:"#D7ECFF",icon:'<rect x="8" y="6" width="28" height="32" rx="5" fill="#fff" stroke="#4A3728" stroke-width="3"/><path d="M14 30 C20 16, 28 16, 32 28" fill="none" stroke="#FF94B4" stroke-width="4" stroke-linecap="round"/>'},
-    {id:"mirror",name:"거울 그리기",bg:"#EAE0FF",icon:TOOLS[5].icon},
-    {id:"glitter",name:"반짝이 펜",bg:"#FFF0AE",icon:TOOLS[4].icon},
-    {id:"stamp",name:"도장 놀이",bg:"#FFE0EA",icon:TOOLS[6].icon}
-  ];
-  $("playGrid").innerHTML=plays.map(m=>
-    `<button class="play-card" data-mode="${m.id}" style="background:${m.bg}">
-       <svg viewBox="0 0 44 44" aria-hidden="true">${m.icon}</svg>${m.name}</button>`).join("");
-  document.querySelectorAll(".play-card").forEach(b=>b.onclick=()=>openFree(b.dataset.mode));
-
-  $("galleryWrap").style.display=gallery.length?"block":"none";
-  $("galleryGrid").innerHTML=gallery.map(g=>
-    `<figure><img src="${g.url}" alt="완성한 ${g.name} 그림"><figcaption>${g.name}</figcaption></figure>`).join("");
+function markDone(id){ doneIds.add(id); lsSet(LS_KEYS.done, JSON.stringify([...doneIds])); }
+function recordRecent(mode, id){
+  recent = recent.filter(r => !(r.mode === mode && r.id === id));
+  recent.unshift({mode, id}); if(recent.length > 8) recent.pop();
+  lsSet(LS_KEYS.recent, JSON.stringify(recent));
 }
 
 /* ================= 화면 전환 ================= */
-function showDraw(){
-  $("homeScreen").style.display="none";
-  $("drawScreen").classList.add("open");
+function flashFade(){
+  fadeEl.classList.add("on");
+  requestAnimationFrame(()=> requestAnimationFrame(()=> fadeEl.classList.remove("on")));
 }
-function showHome(){
-  saveCurrentState();
-  persist();
-  restoreToken++; restorePending=0; restoreDirty=false;
-  stopCelebrate();
-  $("drawScreen").classList.remove("open");
-  $("homeScreen").style.display="block";
-  renderHome();
+function setScreen(name){
+  if(S.screen === "draw" && name !== "draw") leaveDrawCleanup();
+  ["hubScreen","pickScreen","galleryScreen","drawScreen"].forEach(id => $(id).classList.toggle("active", id === name + "Screen"));
+  S.screen = name;
 }
-function densifyPaths(paths,step=9){
-  const out=[];
+function leaveDrawCleanup(){
+  endStrokeClip();
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  if(S.checkRAF){ cancelAnimationFrame(S.checkRAF); S.checkRAF = 0; }
+  S.checkAnim = null; S.activePtr = null; S.strokeQueue = []; S.strokeTail = null; S.strokeKind = null;
+  S.particles = [];
+  if(S.fxDirty){ const d = S.fxDirty; fCtx.clearRect(d.x0, d.y0, d.x1-d.x0, d.y1-d.y0); S.fxDirty = null; }
+  S.guideDirty = true;
+  fingerGuide.style.display = "none"; startRing.style.display = "none";
+  closePanels(); winOverlay.classList.remove("show"); trashModal.classList.remove("open"); trashCard.classList.remove("ok-anim");
+  S.pic = null; S.numPic = null; S.mode = null; S.numBusy = false; S.numFinishing = false; S.activeNum = null;
+  S.camTarget = {cx:384, cy:384, s:1}; cam.cx = 384; cam.cy = 384; cam.s = 1; S.camMoving = false;
+  camApplied = ""; applyCamera();
+}
+
+/* ================= 썸네일·아이콘 ================= */
+const STAR_SVG = fill => `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3l4.3 8.9 9.7 1.3-7.1 6.8 1.8 9.7L18 25l-8.7 4.7 1.8-9.7-7.1-6.8 9.7-1.3L18 3z" fill="${fill}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+const BADGE_SVG = {
+  trace:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 21 C8 10, 18 10, 21 19" fill="none" stroke="#9B72FF" stroke-width="3.6" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="5" cy="21" r="3.4" fill="#9B72FF"/><path d="M21 19l4-9-2 9z" fill="#FFB366" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  free:`<svg viewBox="0 0 28 28" aria-hidden="true"><g transform="rotate(-34 14 14)"><polygon points="10,8 14,3 18,8" fill="#FF9F5A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="10" y="8" width="8" height="16" rx="2" fill="#FFD39E" stroke="${INK}" stroke-width="1.8"/><rect x="10" y="11" width="8" height="9" fill="#FF94B4"/></g></svg>`,
+  number:`<svg viewBox="0 0 28 28" aria-hidden="true"><text x="4" y="14" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#8B5CF6">1</text><text x="10" y="22" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#38BDF8">2</text><text x="17" y="15" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#FB7185">3</text></svg>`
+};
+const PASTELS = ["#D9CCFF","#FFD2DE","#CFF0FF","#FFF0B8","#CDF6DF","#FFE0C2"];
+function findPic(id){ return PICTURES.find(p => p.id === id); }
+function findNumPic(id){ return NUM_PICS.find(p => p.id === id); }
+function svgWrap(inner){ return `<svg class="thumb-svg" viewBox="0 0 768 768" aria-hidden="true">${inner}</svg>`; }
+function picThumbInner(pic, fillMode){
+  let s = "";
+  [...pic.regions].map((r,i)=>i).reverse().forEach(idx=>{
+    const r = pic.regions[idx];
+    const fill = fillMode === "pastel" ? PASTELS[idx % PASTELS.length] : "#fff";
+    s += `<path d="${r.d}" fill="${fill}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>`;
+  });
+  s += pic.details.map(d => d ? `<g>${d}</g>` : "").join("");
+  return s.replace(/ id="[^"]*"/g, "");
+}
+function numThumbInner(np, opts){
+  let s = "";
+  np.regions.forEach(r=>{
+    const fill = opts.color ? np.palette[r.n] : "#fff";
+    s += `<path d="${r.d}" fill="${fill}" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>`;
+  });
+  if(np.details) s += `<g>${np.details}</g>`;
+  if(opts.numbers) np.labels.forEach(l=>{
+    s += `<text x="${l.x}" y="${l.y+2}" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-weight="900" font-size="${opts.color ? 46 : 42}" fill="${opts.color ? "#3B2A66" : "#64748B"}">${l.n}</text>`;
+  });
+  return s;
+}
+function doneStar(id){ return doneIds.has(id) ? `<span class="star-badge">${STAR_SVG("#FFD23F")}</span>` : ""; }
+
+/* ================= 허브·선택 화면 ================= */
+function modeTileHTML(mode, inner){
+  return `<button class="tile feature" data-mode="${mode}" aria-label="${MODES[mode].name}">
+    <span class="thumb">${svgWrap(inner)}<span class="tbadge ${mode}">${BADGE_SVG[mode]}</span></span>
+    <span class="tname">${MODES[mode].name}</span></button>`;
+}
+function galleryTileHTML(){
+  const inner = gallery.length
+    ? `<img src="${gallery[0].url}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
+    : `<svg class="thumb-svg" viewBox="0 0 768 768" aria-hidden="true"><rect x="150" y="130" width="468" height="500" rx="52" fill="#fff" stroke="${INK}" stroke-width="14"/><path d="M230 470 C300 300, 400 300, 470 430 C500 360, 540 340, 560 350" fill="none" stroke="#FF94B4" stroke-width="26" stroke-linecap="round"/><circle cx="300" cy="270" r="46" fill="#FFE07A" stroke="${INK}" stroke-width="12"/></svg>`;
+  return `<button class="tile" data-mode="gallery" aria-label="내가 완성한 그림">
+    <span class="thumb">${inner}<span class="tbadge free">${STAR_SVG("#FFD23F").replace("<svg","<svg style='width:100%;height:100%'")}</span></span>
+    <span class="tname">내 그림</span></button>`;
+}
+function quickTileHTML(mode, id){
+  if(mode === "number"){
+    const np = findNumPic(id); if(!np) return "";
+    return `<button class="tile" data-mode="number" data-pic="${np.id}" aria-label="${np.name}">
+      <span class="thumb">${svgWrap(numThumbInner(np,{color:true,numbers:true}))}<span class="tbadge number">${BADGE_SVG.number}</span>${doneStar(np.id)}</span>
+      <span class="tname">${np.name}</span></button>`;
+  }
+  const p = findPic(id); if(!p) return "";
+  return `<button class="tile" data-mode="${mode}" data-pic="${p.id}" aria-label="${p.name}">
+    <span class="thumb">${svgWrap(picThumbInner(p,"pastel"))}<span class="tbadge ${mode}">${BADGE_SVG[mode]}</span>${doneStar(p.id)}</span>
+    <span class="tname">${p.name}</span></button>`;
+}
+function renderHub(){
+  hubRow1.innerHTML =
+    modeTileHTML("trace", picThumbInner(findPic("cat"), "pastel")) +
+    modeTileHTML("free", picThumbInner(FAIRY, "pastel")) +
+    modeTileHTML("number", numThumbInner(NUM_PICS[0], {color:true, numbers:true})) +
+    galleryTileHTML();
+  const quick = recent.length ? recent.slice(0,8).map(r => [r.mode, r.id]) : DEFAULT_QUICK;
+  hubRow2.innerHTML = quick.map(([m,id]) => quickTileHTML(m,id)).join("");
+}
+function openPick(mode){
+  S.pickMode = mode;
+  let list, html;
+  if(mode === "number"){
+    list = NUM_PICS;
+    html = it => `<button class="tile" data-pic="${it.id}" data-mode="number" aria-label="${it.name}">
+      <span class="thumb">${svgWrap(numThumbInner(it,{color:false,numbers:false}))}${doneStar(it.id)}</span>
+      <span class="tname">${it.name}</span></button>`;
+  }else{
+    list = (mode === "trace" ? TRACE_IDS : FREE_IDS).map(findPic).filter(Boolean);
+    html = it => `<button class="tile" data-pic="${it.id}" data-mode="${mode}" aria-label="${it.name}">
+      <span class="thumb">${svgWrap(picThumbInner(it,"white"))}${doneStar(it.id)}</span>
+      <span class="tname">${it.name}</span></button>`;
+  }
+  const half = Math.ceil(list.length / 2);
+  pickRow1.innerHTML = list.slice(0, half).map(html).join("");
+  pickRow2.innerHTML = list.slice(half).map(html).join("");
+  pickScreen.dataset.mode = mode;
+  setScreen("pick");
+  flashFade();
+}
+function openGallery(){
+  if(!gallery.length){
+    galleryScroll.innerHTML = `<div class="gallery-empty">아직 완성한 그림이 없어요</div>`;
+  }else{
+    const tiles = gallery.map(g => `<button class="tile" data-gallery="1" aria-label="${g.name}">
+        <span class="thumb" style="background:#fff"><img src="${g.url}" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></span>
+        <span class="tname">${g.name}</span></button>`).join("");
+    const arr = gallery.map(g => `<button class="tile" data-gallery="1" aria-label="${g.name}">
+        <span class="thumb" style="background:#fff"><img src="${g.url}" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></span>
+        <span class="tname">${g.name}</span></button>`);
+    const half = Math.ceil(arr.length / 2);
+    const rows = [arr.slice(0,half), arr.slice(half)];
+    galleryScroll.innerHTML = `<div class="tile-row">${rows[0].join("")}</div><div class="tile-row">${rows[1].join("")}</div>`;
+  }
+  setScreen("gallery");
+  flashFade();
+}
+
+/* ================= 카메라·좌표 ================= */
+function measureStage(){ S.stageRect = stageWrap.getBoundingClientRect(); }
+function applyCamera(){
+  const tx = (0.5 - cam.s*cam.cx/SIZE)*100, ty = (0.5 - cam.s*cam.cy/SIZE)*100;
+  const str = `translate(${tx.toFixed(3)}%,${ty.toFixed(3)}%) scale(${cam.s.toFixed(4)})`;
+  if(str === camApplied) return false;
+  camApplied = str;
+  cameraEl.style.transform = str;
+  cameraEl.classList.toggle("zooming", Math.abs(cam.s - 1) > 0.01);
+  return true;
+}
+function resetCam(){
+  cam.cx = 384; cam.cy = 384; cam.s = 1; camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
+  S.camMoving = false; camApplied = ""; applyCamera();
+}
+function snapCamToTarget(){
+  cam.cx = camTarget.cx; cam.cy = camTarget.cy; cam.s = camTarget.s; S.camMoving = false; applyCamera();
+}
+function getPt(e){
+  const r = S.stageRect || measureStage() || S.stageRect;
+  const sx = (e.clientX - r.left)/r.width, sy = (e.clientY - r.top)/r.height;
+  return [ cam.cx + (sx - 0.5)*SIZE/cam.s, cam.cy + (sy - 0.5)*SIZE/cam.s ];
+}
+function logicalToClient(lx, ly){
+  const r = S.stageRect;
+  return [ r.left + (0.5 + cam.s*(lx - cam.cx)/SIZE)*r.width, r.top + (0.5 + cam.s*(ly - cam.cy)/SIZE)*r.height ];
+}
+
+/* ================= 그림 준비 ================= */
+function lineMarkupForPic(pic){
+  const rev = [...pic.regions].map((r,i)=>i).reverse();
+  let s = `<g id="picRig">`;
+  s += rev.map(idx => `<path d="${pic.regions[idx].d}" fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>`).join("");
+  s += pic.details.map((d,i) => d ? `<g class="detail" data-step="${i}">${d}</g>` : "").join("");
+  s += `</g>`;
+  return s;
+}
+function numLineMarkup(np){
+  let s = "";
+  np.regions.forEach(r => { s += `<path d="${r.d}" fill="none" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>`; });
+  if(np.details) s += `<g class="detail">${np.details}</g>`;
+  np.labels.forEach(l => { s += `<text class="num-label" data-n="${l.n}" x="${l.x}" y="${l.y}" text-anchor="middle" dominant-baseline="central">${l.n}</text>`; });
+  return s;
+}
+function resetCanvases(){
+  endStrokeClip();
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  if(S.checkRAF){ cancelAnimationFrame(S.checkRAF); S.checkRAF = 0; }
+  S.checkAnim = null;
+  bCtx.clearRect(0,0,SIZE,SIZE); pCtx.clearRect(0,0,SIZE,SIZE);
+  tCtx.clearRect(0,0,SIZE,SIZE); checkCtx.clearRect(0,0,SIZE,SIZE); fCtx.clearRect(0,0,SIZE,SIZE);
+  S.particles = []; S.fxDirty = null; S.strokeDirty = null; S.strokeQueue = [];
+  S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
+  S.clipOn = false; S.undoStack = []; S.hue = 0;
+}
+
+/* ================= 허브→캔버스 진입 ================= */
+function openByRef(mode, id){
+  if(mode === "number"){ const np = findNumPic(id); if(np) openNumber(np); return; }
+  const p = findPic(id); if(p) openPicture(p, mode);
+}
+function openPicture(pic, mode){
+  S.mode = mode; S.pic = pic; S.numPic = null;
+  resetCanvases();
+  S.allTraceDone = (mode !== "trace");
+  S.tool = (mode === "trace") ? "trace" : "crayon";
+  S.color = "rainbow";
+  S.dense = []; S.ranges = []; S.stepIdx = 0; S.subIdx = 0; S.stepDone = []; S.coveredArr = [];
+  S.lastBestIdx = -1; S.traceTail = null; S.guideBoost = 0; S.guideKey = "";
+  if(mode === "trace"){
+    S.dense = pic.steps.map(s => densifyPaths(s.paths));
+    S.ranges = buildRanges(pic);
+    S.stepDone = pic.steps.map(()=>false);
+    S.coveredArr = S.dense.map(a => new Uint8Array(a.length));
+  }
+  lineSvg.innerHTML = lineMarkupForPic(pic);
+  lineSvg.classList.remove("celebrating");
+  setScreen("draw");
+  measureStage();
+  closePanels();
+  updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+  chipTray.classList.remove("show");
+  if(mode === "trace"){ updateCameraTarget(); snapCamToTarget(); S.guideDirty = true; }
+  else resetCam();
+  recordRecent(mode, pic.id);
+  flashFade(); sfxTap();
+}
+function openNumber(np){
+  S.mode = "number"; S.numPic = np; S.pic = null;
+  resetCanvases();
+  S.allTraceDone = true; S.tool = "crayon"; S.color = "rainbow";
+  S.numDone = new Set(); S.numBusy = false; S.numFinishing = false; S.activeNum = null;
+  lineSvg.innerHTML = numLineMarkup(np);
+  lineSvg.classList.remove("celebrating");
+  ensureNumSamples(np);
+  buildChips(np);
+  setScreen("draw");
+  measureStage();
+  closePanels();
+  updateDrawChrome(); updateUndoPill();
+  // 타일→캔버스 줌인: 카메라 배율 0.56 → 1
+  cam.cx = 384; cam.cy = 384; cam.s = reduceMotion ? 1 : 0.56;
+  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
+  S.camMoving = !reduceMotion; camApplied = ""; applyCamera();
+  recordRecent("number", np.id);
+  flashFade(); sfxTap();
+  activateNumber(np.order[0], true);
+}
+
+/* ================= 따라 그리기 엔진 ================= */
+function densifyPaths(paths, step=9){
+  const out = [];
   paths.forEach(pts=>{
     for(let i=0;i<pts.length-1;i++){
-      const a=pts[i],b=pts[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      const n=Math.max(1,Math.round(d/step));
-      for(let k=0;k<n;k++) out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n]);
+      const a = pts[i], b = pts[i+1], d = Math.hypot(b[0]-a[0], b[1]-a[1]);
+      const n = Math.max(1, Math.round(d/step));
+      for(let k=0;k<n;k++) out.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]);
     }
     out.push(pts[pts.length-1]);
   });
@@ -938,1042 +1264,935 @@ function densifyPaths(paths,step=9){
 }
 function buildRanges(pic){
   return pic.steps.map(step=>{
-    let start=0;
+    let start = 0;
     return step.paths.map(path=>{
-      const pts=densifyPaths([path]);
-      const xs=path.map(q=>q[0]), ys=path.map(q=>q[1]);
-      const r={start,end:start+pts.length-1,path,
-        bbox:{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
-      start+=pts.length;
+      const pts = densifyPaths([path]);
+      const xs = path.map(q=>q[0]), ys = path.map(q=>q[1]);
+      const r = { start, end: start + pts.length - 1, path,
+        bbox:{ x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys) } };
+      start += pts.length;
       return r;
     });
   });
 }
 function curRange(){
-  if(!curPic||!stepRanges[stepIdx]) return null;
-  return stepRanges[stepIdx][Math.min(subIdx,stepRanges[stepIdx].length-1)]||null;
+  if(!S.pic || !S.ranges[S.stepIdx]) return null;
+  return S.ranges[S.stepIdx][Math.min(S.subIdx, S.ranges[S.stepIdx].length-1)] || null;
 }
-function isTracing(){ return !!(curPic&&tool==="trace"&&!allTraceDone); }
-function partLabel(){
-  const names=STEP_LABELS[curPic.id]&&STEP_LABELS[curPic.id][stepIdx];
-  return (names&&names[subIdx])||`${subIdx+1}번째 부분`;
-}
-function stepLabelText(){
-  if(isTracing()){
-    const n=stepRanges[stepIdx]?stepRanges[stepIdx].length:1;
-    return `<b>${partLabel()}</b> 그리기${n>1?` (${subIdx+1}/${n})`:""}`;
+function isTracing(){ return S.mode === "trace" && !!S.pic && !S.allTraceDone; }
+function nearestOnStep(pt){
+  const arr = S.dense[S.stepIdx], r = curRange();
+  let best = r.start, bd = Infinity;
+  for(let i=r.start;i<=r.end;i++){
+    const d = Math.hypot(pt[0]-arr[i][0], pt[1]-arr[i][1]);
+    if(d < bd){ bd = d; best = i; }
   }
-  if(tool==="bucket") return "색칠할 곳을 <b>콕</b> 눌러요";
-  if(tool==="crayon"||tool==="brush") return "마음대로 <b>칠해요</b>";
-  if(tool==="stamp") return "도장을 <b>콕콕</b> 찍어요";
-  if(tool==="glitter") return "반짝이로 <b>그려요</b>";
-  if(tool==="mirror") return "거울처럼 <b>그려요</b>";
-  if(tool==="eraser") return "지우고 싶은 곳을 <b>문질러요</b>";
-  return "";
+  return { best, bd, arr };
 }
-/* 카메라: 지금 그릴 부분이 화면에 꽉 차도록 확대 (긴 쪽이 화면의 약 90%) */
-function updateCameraTarget(){
-  const r=isTracing()&&zoomOn?curRange():null;
-  if(!r){ camTarget={cx:384,cy:384,s:1}; return; }
-  const b=r.bbox;
-  const dim=Math.max(b.x1-b.x0,b.y1-b.y0,1);
-  const sc=Math.max(1,Math.min(5.5,SIZE*0.90/dim));
-  if(sc<=1.03){ camTarget={cx:384,cy:384,s:1}; return; }
-  const half=SIZE/2/sc, slack=72;
-  const clampC=v=>Math.max(half-slack,Math.min(SIZE-half+slack,v));
-  camTarget={cx:clampC((b.x0+b.x1)/2),cy:clampC((b.y0+b.y1)/2),s:sc};
+function markNear(best, rad=4){
+  const c = S.coveredArr[S.stepIdx], range = curRange();
+  for(let i=Math.max(range.start, best-rad); i<=Math.min(range.end, best+rad); i++) c[i] = 1;
 }
-function applyCamera(){
-  const tx=(0.5-cam.s*cam.cx/SIZE)*100, ty=(0.5-cam.s*cam.cy/SIZE)*100;
-  cameraEl.style.transform=`translate(${tx}%,${ty}%) scale(${cam.s})`;
-  /* fingerGuide·startBadge는 #camera의 scale(cam.s) 안에 있으므로 CSS 크기를 1/cam.s로 역보정한다.
-     → 확대 5.5배에서도 화면에서 손가락 ~54px(내부 최소 10px 보장), 배지 글자 14px 유지 */
-  const fs=Math.round(Math.max(10,Math.min(54,54/cam.s)));
-  fingerGuide.style.width=fs+"px"; fingerGuide.style.height=fs+"px";
-  startBadge.style.fontSize=(14/cam.s)+"px";
-  const half=SIZE/2/cam.s;
-  const vx=Math.max(0,cam.cx-half), vy=Math.max(0,cam.cy-half);
-  const vw=Math.min(SIZE,cam.cx+half)-vx, vh=Math.min(SIZE,cam.cy+half)-vy;
-  miniView.style.left=(vx/SIZE*100)+"%"; miniView.style.top=(vy/SIZE*100)+"%";
-  miniView.style.width=(vw/SIZE*100)+"%"; miniView.style.height=(vh/SIZE*100)+"%";
+function markBetween(a, b){
+  if(a < 0 || Math.abs(b-a) > 16) return;
+  const c = S.coveredArr[S.stepIdx], range = curRange();
+  for(let i=Math.max(range.start, Math.min(a,b)); i<=Math.min(range.end, Math.max(a,b)); i++) c[i] = 1;
 }
-function snapCamera(){ cam={...camTarget}; applyCamera(); }
-function updateGuideUI(){
-  updateCameraTarget();
-  const tracing=isTracing();
-  btnSkip.classList.toggle("show",tracing);
-  btnZoom.classList.toggle("show",tracing);
-  btnZoom.classList.toggle("off",!zoomOn);
-  btnZoom.setAttribute("aria-pressed",zoomOn?"true":"false");
-  miniMap.style.display=(tracing&&zoomOn&&camTarget.s>1.04)?"block":"none";
-  if(curPic){ stepLabel.style.display="block"; stepLabel.innerHTML=stepLabelText(); }
-  else stepLabel.style.display="none";
-}
-function resetCanvasState(){
-  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
-  pCtx.clearRect(0,0,SIZE,SIZE); tCtx.clearRect(0,0,SIZE,SIZE);
-  undoStack=[]; particles=[]; hearts=[]; filled=new Set();
-  celebrated=false; winShown=false;
-  stopCelebrate();
-}
-function openPicture(id){
-  saveCurrentState();
-  persist();
-  const token=++restoreToken; restorePending=0; restoreDirty=false;
-  curPic=PICTURES.find(p=>p.id===id); freeMode=null;
-  resetCanvasState();
-  dense=curPic.steps.map(s=>densifyPaths(s.paths));
-  stepRanges=buildRanges(curPic);
-  stepIdx=0; subIdx=0; zoomOn=true; stepDone=curPic.steps.map(()=>false);
-  covered=dense.map(a=>new Uint8Array(a.length));
-  allTraceDone=false;
-  picSvg.innerHTML=picSvgMarkup(curPic,false);
-  miniSvg.innerHTML=picSvgMarkup(curPic,true).replace(/ id="[^"]*"/g,"");
-  const saved=savedStates.get(id);
-  if(saved){
-    stepIdx=Math.min(saved.stepIdx,curPic.steps.length-1);
-    subIdx=Math.min(Math.max(0,saved.subIdx|0),stepRanges[stepIdx].length-1);
-    stepDone=curPic.steps.map((_,i)=>!!saved.stepDone[i]); allTraceDone=saved.allTraceDone;
-    filled=new Set(saved.filled);
-    covered=dense.map((arr,i)=>{
-      const out=new Uint8Array(arr.length), src=saved.covered&&saved.covered[i];
-      if(src) out.set(src.subarray(0,arr.length));
-      return out;
-    });
-    restoreImage(saved.paint,pCtx,token); restoreImage(saved.trace,tCtx,token);
+function traceWidth(){ return Math.max(7, Math.min(15, 36/cam.s)); }
+function tracePartDone(range){
+  const c = S.coveredArr[S.stepIdx], total = range.end - range.start + 1;
+  let hit = 0, first = -1, last = -1;
+  for(let i=range.start;i<=range.end;i++) if(c[i]){ hit++; if(first < 0) first = i; last = i; }
+  if(hit/total < TRACE_RATIO) return false;
+  let run = 0;
+  for(let i=first;i<=last;i++){
+    if(c[i]) run = 0; else { run++; if(run > TRACE_GAP_MAX) return false; }
   }
-  showDraw();
-  selectTool(allTraceDone?"bucket":"trace");
-  snapCamera();
-  sfxPop();
+  return true;
 }
-function openFree(mode){
-  saveCurrentState();
-  persist();
-  const token=++restoreToken; restorePending=0; restoreDirty=false;
-  curPic=null; freeMode=mode;
-  resetCanvasState();
-  dense=[]; stepDone=[]; covered=[]; stepRanges=[]; subIdx=0; allTraceDone=true;
-  picSvg.innerHTML=""; miniSvg.innerHTML="";
-  const saved=savedStates.get("free:"+mode);
-  if(saved) restoreImage(saved.paint,pCtx,token);
-  showDraw();
-  selectTool(mode==="free"?"crayon":mode);
-  snapCamera();
-  sfxPop();
+function traceCoverage(){
+  const range = curRange(); if(!range) return 0;
+  const c = S.coveredArr[S.stepIdx];
+  let hit = 0; for(let i=range.start;i<=range.end;i++) hit += c[i];
+  return hit/(range.end - range.start + 1);
 }
-function restoreImage(url,ctx,token){
-  if(!url) return;
-  restorePending++;
-  const img=new Image();
-  img.onload=()=>{
-    if(token!==restoreToken) return;
-    restorePending--;
-    if(restoreDirty) return;
-    ctx.clearRect(0,0,SIZE,SIZE);ctx.drawImage(img,0,0,SIZE,SIZE);
-  };
-  img.onerror=()=>{if(token===restoreToken) restorePending--;};
-  img.src=url;
+function drawFullPathOnTrace(range){
+  tCtx.save();
+  tCtx.strokeStyle = INK; tCtx.lineWidth = traceWidth(); tCtx.lineCap = "round"; tCtx.lineJoin = "round";
+  tCtx.beginPath();
+  range.path.forEach((q,i)=> i ? tCtx.lineTo(q[0], q[1]) : tCtx.moveTo(q[0], q[1]));
+  tCtx.stroke(); tCtx.restore();
 }
-function canvasDataUrl(canvas,ctx){
-  try{
-    const px=ctx.getImageData(0,0,SIZE,SIZE).data;
-    let any=false;
-    for(let i=3;i<px.length;i+=4) if(px[i]!==0){any=true;break;}
-    if(!any) return null;
-  }catch(_){}
-  const s=640,c=document.createElement("canvas");
-  c.width=s;c.height=s;
-  c.getContext("2d").drawImage(canvas,0,0,s,s);
-  return c.toDataURL("image/png");
+function fillPartGaps(range){
+  const c = S.coveredArr[S.stepIdx];
+  let gap = false;
+  for(let i=range.start;i<=range.end;i++) if(!c[i]){ gap = true; break; }
+  for(let i=range.start;i<=range.end;i++) c[i] = 1;
+  if(gap) drawFullPathOnTrace(range);
 }
-function saveCurrentState(){
-  if(!$("drawScreen").classList.contains("open")) return;
-  if(restorePending>0&&!restoreDirty) return;
-  if(curPic){
-    savedStates.delete(curPic.id);
-    savedStates.set(curPic.id,{
-      paint:canvasDataUrl(paintCanvas,pCtx), trace:canvasDataUrl(traceCanvas,tCtx),
-      stepIdx, subIdx, stepDone:[...stepDone], allTraceDone,
-      filled:[...filled], covered:covered.map(a=>new Uint8Array(a))
-    });
-  }else if(freeMode){
-    const key="free:"+freeMode;
-    savedStates.delete(key);
-    savedStates.set(key,{paint:canvasDataUrl(paintCanvas,pCtx)});
-  }
+function checkAdvance(){
+  const range = curRange(); if(!range) return;
+  if(!tracePartDone(range)) return;
+  fillPartGaps(range);
+  advanceAfterPart();
 }
-
-/* ================= 저장 (localStorage) =================
-   별 배지 > 이어하기 > 갤러리 순으로 지키고, 공간이 부족하면
-   오래된 갤러리부터 줄여서 별과 이어하기를 먼저 저장한다. */
-const LS_KEYS={
-  stars:"kids-drawing-app-3-0:v1:stars",
-  states:"kids-drawing-app-3-0:v1:states",
-  gallery:"kids-drawing-app-3-0:v1:gallery"
-};
-function lsTrySet(key,value){
-  try{localStorage.setItem(key,value);return true;}catch(_){return false;}
-}
-function lsRemove(key){try{localStorage.removeItem(key);}catch(_){}}
-function lsGet(key){try{return localStorage.getItem(key);}catch(_){return null;}}
-function serializeStates(){
-  const obj={};
-  savedStates.forEach((v,k)=>{
-    if(k.startsWith("free:")){obj[k]={paint:v.paint||null};return;}
-    obj[k]={
-      paint:v.paint||null, trace:v.trace||null,
-      stepIdx:v.stepIdx, subIdx:v.subIdx|0, stepDone:v.stepDone, allTraceDone:!!v.allTraceDone,
-      filled:v.filled,
-      covered:(v.covered||[]).map(a=>Array.from(a).join(""))
-    };
-  });
-  return JSON.stringify(obj);
-}
-function writeGallery(){
-  let shrunk=false;
-  while(gallery.length){
-    if(lsTrySet(LS_KEYS.gallery,JSON.stringify(gallery))) return shrunk;
-    gallery.pop(); shrunk=true;
-  }
-  lsRemove(LS_KEYS.gallery);
-  return shrunk;
-}
-function persist(){
-  let shrunk=false;
-  const starsJson=JSON.stringify([...completedIds]);
-  while(!lsTrySet(LS_KEYS.stars,starsJson)&&gallery.length){
-    gallery.pop(); shrunk=true;
-    if(gallery.length) lsTrySet(LS_KEYS.gallery,JSON.stringify(gallery));
-    else lsRemove(LS_KEYS.gallery);
-  }
-  let statesJson=serializeStates();
-  while(!lsTrySet(LS_KEYS.states,statesJson)&&gallery.length){
-    gallery.pop(); shrunk=true;
-    if(gallery.length) lsTrySet(LS_KEYS.gallery,JSON.stringify(gallery));
-    else lsRemove(LS_KEYS.gallery);
-  }
-  if(!lsTrySet(LS_KEYS.states,statesJson)){
-    const keepKey=curPic?curPic.id:(freeMode?"free:"+freeMode:null);
-    for(const key of [...savedStates.keys()]){
-      if(key===keepKey) continue;
-      savedStates.delete(key);
-      statesJson=serializeStates();
-      if(lsTrySet(LS_KEYS.states,statesJson)) break;
-    }
-  }
-  if(writeGallery()) shrunk=true;
-  if(shrunk&&!$("drawScreen").classList.contains("open")) renderHome();
-}
-function loadPersisted(){
-  try{
-    const stars=JSON.parse(lsGet(LS_KEYS.stars)||"[]");
-    if(Array.isArray(stars))
-      stars.forEach(id=>{if(PICTURES.some(p=>p.id===id)) completedIds.add(id);});
-  }catch(_){}
-  try{
-    const items=JSON.parse(lsGet(LS_KEYS.gallery)||"[]");
-    if(Array.isArray(items))
-      items.slice(0,12).forEach(g=>{
-        if(g&&typeof g.name==="string"&&typeof g.url==="string"&&g.url.startsWith("data:image/"))
-          gallery.push({name:g.name,url:g.url});
-      });
-  }catch(_){}
-  try{
-    const obj=JSON.parse(lsGet(LS_KEYS.states)||"{}");
-    if(!obj||typeof obj!=="object") return;
-    Object.entries(obj).forEach(([key,v])=>{
-      if(!v||typeof v!=="object") return;
-      const imgOk=u=>u===null||u===undefined||(typeof u==="string"&&u.startsWith("data:image/"));
-      if(!imgOk(v.paint)||!imgOk(v.trace)) return;
-      if(key.startsWith("free:")){
-        if(["free","mirror","glitter","stamp"].includes(key.slice(5)))
-          savedStates.set(key,{paint:v.paint||null});
-        return;
-      }
-      const pic=PICTURES.find(p=>p.id===key);
-      if(!pic) return;
-      savedStates.set(key,{
-        paint:v.paint||null, trace:v.trace||null,
-        stepIdx:Math.min(Math.max(0,v.stepIdx|0),pic.steps.length-1),
-        subIdx:Math.max(0,v.subIdx|0),
-        stepDone:pic.steps.map((_,i)=>!!(Array.isArray(v.stepDone)&&v.stepDone[i])),
-        allTraceDone:!!v.allTraceDone,
-        filled:(Array.isArray(v.filled)?v.filled:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<pic.regions.length),
-        covered:pic.steps.map((_,i)=>{
-          const str=(Array.isArray(v.covered)&&typeof v.covered[i]==="string")?v.covered[i]:"";
-          const a=new Uint8Array(str.length);
-          for(let j=0;j<str.length;j++) a[j]=str[j]==="1"?1:0;
-          return a;
-        })
-      });
-    });
-  }catch(_){}
-}
-
-/* ================= 진행도·도구·색 UI ================= */
-function renderProgress(){
-  const pill=$("progressPill");
-  if(!curPic){
-    const names={free:"빈 종이",mirror:"거울 그리기",glitter:"반짝이 펜",stamp:"도장 놀이"};
-    pill.textContent=names[freeMode]||"자유 그리기";
+function advanceAfterPart(){
+  const range = curRange(); if(!range) return;
+  const b = range.bbox, cx = (b.x0+b.x1)/2, cy = (b.y0+b.y1)/2;
+  S.activePtr = null; S.lastBestIdx = -1; S.traceTail = null;
+  spawnFirework(cx, cy, S.subIdx < S.ranges[S.stepIdx].length-1 ? 12 : 20);
+  if(S.subIdx < S.ranges[S.stepIdx].length - 1){
+    S.subIdx++;
+    sfxStep(); renderTracePips(); updateCameraTarget(); S.camMoving = true;
     return;
   }
-  pill.innerHTML=curPic.steps.map((_,i)=>{
-    const done=stepDone[i], active=!allTraceDone&&i===stepIdx&&tool==="trace";
-    return `<span class="star-slot${done?" done":active?" active":""}">
-      <svg viewBox="0 0 36 36"><path d="M18 3l4.3 8.9 9.7 1.3-7.1 6.8 1.8 9.7L18 25l-8.7 4.7 1.8-9.7-7.1-6.8 9.7-1.3L18 3z"
-        fill="${done?"#FFE07A":active?"#EAE0FF":"#F3ECE2"}" stroke="#4A3728" stroke-width="2.6" stroke-linejoin="round"/></svg></span>`;
-  }).join("")+((isTracing()&&stepRanges[stepIdx]&&stepRanges[stepIdx].length>1)
-    ?`<span aria-label="지금 그릴 부분">${subIdx+1}/${stepRanges[stepIdx].length}</span>`:"");
-  document.querySelectorAll("#picSvg .step-group").forEach(g=>{
-    const i=Number(g.dataset.step);
-    g.setAttribute("opacity",(stepDone[i]||tool!=="trace")?"1":(i===stepIdx?"0.5":"0.15"));
-  });
-}
-function buildDock(){
-  $("toolGrid").innerHTML=TOOLS.map(t=>
-    `<button class="tool-btn" data-tool="${t.id}" aria-label="${t.name}" aria-pressed="false">
-       <svg viewBox="0 0 44 44" aria-hidden="true">${t.icon}</svg>${t.name}</button>`).join("");
-  document.querySelectorAll(".tool-btn").forEach(b=>b.onclick=()=>{selectTool(b.dataset.tool);sfxPop();});
-
-  $("stampRow").innerHTML=STAMPS.map(s=>
-    `<button class="stamp-btn${s.id===stampKind?" active":""}" data-stamp="${s.id}" aria-label="${s.name}">
-       <svg viewBox="0 0 44 44" aria-hidden="true">${s.icon}</svg></button>`).join("");
-  document.querySelectorAll(".stamp-btn").forEach(b=>b.onclick=()=>{
-    stampKind=b.dataset.stamp;
-    document.querySelectorAll(".stamp-btn").forEach(x=>x.classList.toggle("active",x===b));
-    sfxPop();
-  });
-
-  const pal=$("paletteRow");
-  pal.innerHTML="";
-  COLORS.forEach((c,i)=>{
-    const b=document.createElement("button");
-    b.className="swatch"+(c===color?" active":"");
-    b.style.background=c; b.setAttribute("aria-label",COLOR_NAMES[i]+" 색");
-    b.onclick=()=>pickColor(c,b);
-    pal.appendChild(b);
-  });
-  const rb=document.createElement("button");
-  rb.className="swatch rainbow"; rb.setAttribute("aria-label","무지개 색");
-  rb.onclick=()=>pickColor("rainbow",rb);
-  pal.appendChild(rb);
-}
-function pickColor(c,btn){
-  color=c;
-  document.querySelectorAll(".swatch").forEach(s=>s.classList.remove("active"));
-  btn.classList.add("active");
-  if(tool==="trace"&&allTraceDone) selectTool("bucket");
-  if(tool==="eraser") selectTool(curPic?"bucket":"crayon");
-  sfxPop();
-}
-function selectTool(t){
-  if(!curPic&&t==="trace") t="crayon";
-  if(!curPic&&t==="bucket") t="crayon";
-  tool=t;
-  document.querySelectorAll(".tool-btn").forEach(b=>{
-    const on=b.dataset.tool===t;
-    b.classList.toggle("active",on);
-    b.setAttribute("aria-pressed",on?"true":"false");
-  });
-  $("stampRow").classList.toggle("open",t==="stamp");
-  $("drawScreen").classList.toggle("stamp-open",t==="stamp");
-  mirrorGuide.style.display=(t==="mirror")?"block":"none";
-  fingerGuide.style.display=isTracing()?"block":"none";
-  renderProgress();
-  updateGuideUI();
-}
-function curColor(){
-  if(color==="rainbow"){ hue=(hue+7)%360; return `hsl(${hue},90%,62%)`; }
-  return color;
-}
-function fillStyleFor(ctx){
-  if(color!=="rainbow") return color;
-  const g=ctx.createLinearGradient(0,0,SIZE,SIZE);
-  ["#FF6B6B","#FFB366","#FFE07A","#7FE0B5","#7CC4FF","#B692FF","#FF94B4"]
-    .forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c));
-  return g;
-}
-
-/* ================= 되돌리기·지우기 ================= */
-function pushUndo(){
-  if(restorePending>0) restoreDirty=true;
-  if(undoStack.length>=10) undoStack.shift();
-  undoStack.push({
-    paint:pCtx.getImageData(0,0,SIZE,SIZE), trace:tCtx.getImageData(0,0,SIZE,SIZE),
-    stepIdx, subIdx, allTraceDone, stepDone:[...stepDone],
-    covered:covered.map(a=>new Uint8Array(a)), filled:new Set(filled)
-  });
-}
-function doUndo(){
-  const s=undoStack.pop(); if(!s) return;
-  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
-  pCtx.putImageData(s.paint,0,0); tCtx.putImageData(s.trace,0,0);
-  stepIdx=s.stepIdx; subIdx=s.subIdx|0; allTraceDone=s.allTraceDone; stepDone=s.stepDone;
-  covered=s.covered; filled=s.filled; winShown=false;
-  stopCelebrate(); renderProgress(); updateGuideUI();
-  saveCurrentState(); persist();
-  sfxPop();
-}
-function clearAll(){
-  pushUndo();
-  endStrokeClip(); activePtr=null; activeRegion=null; strokePts=[];
-  pCtx.clearRect(0,0,SIZE,SIZE); tCtx.clearRect(0,0,SIZE,SIZE);
-  filled=new Set(); winShown=false;
-  if(curPic){
-    stepIdx=0; subIdx=0; zoomOn=true; stepDone=curPic.steps.map(()=>false);
-    covered=dense.map(a=>new Uint8Array(a.length)); allTraceDone=false;
-    selectTool("trace");
-  }
-  stopCelebrate(); renderProgress(); updateGuideUI();
-  saveCurrentState(); persist();
-  sfxPop();
-}
-
-/* ================= 파티클·축하 ================= */
-function spawnSparkles(x,y,count=4){
-  const cols=["#FFE07A","#FFFFFF","#FF94B4","#B692FF","#83DBB4"];
-  for(let i=0;i<count;i++){
-    const a=Math.random()*Math.PI*2, sp=1+Math.random()*3.5;
-    particles.push({type:"star",x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,
-      r:6+Math.random()*8,c:cols[(Math.random()*cols.length)|0],life:1,rot:Math.random()*3});
+  S.stepDone[S.stepIdx] = true;
+  if(S.stepIdx < S.pic.steps.length - 1){
+    S.stepIdx++; S.subIdx = 0;
+    sfxStep(); renderTracePips(); updateDetailOpacity(); updateCameraTarget(); S.camMoving = true;
+  }else{
+    finishTrace();
   }
 }
-function spawnFirework(x,y,count=28){
-  const cols=["#FF94B4","#FFE07A","#7CC4FF","#7FE0B5","#B692FF","#FFB366"];
-  for(let i=0;i<count;i++){
-    const a=(Math.PI*2*i)/count+Math.random()*0.25, sp=3+Math.random()*7;
-    particles.push({type:i%2?"dot":"star",x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3.5,
-      r:8+Math.random()*10,c:cols[i%cols.length],life:1,rot:Math.random()*3});
+function finishTrace(){
+  S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1;
+  tCtx.clearRect(0,0,SIZE,SIZE);
+  S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
+  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
+  updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+  spawnFirework(384, 300, 30); spawnFirework(230, 420, 16); spawnFirework(540, 420, 16);
+  celebratePic(true);
+  sfxWin();
+  markDone(S.pic.id);
+  saveGallery(S.pic.id, S.pic.name);
+}
+let celebrateTimer = 0;
+function celebratePic(on){
+  const eo = lineSvg.querySelector("#eyesOpen"), eh = lineSvg.querySelector("#eyesHappy");
+  if(on){
+    lineSvg.classList.add("celebrating");
+    if(eo && eh){ eo.style.display = "none"; eh.style.display = "block"; }
+    clearTimeout(celebrateTimer);
+    celebrateTimer = setTimeout(()=>{
+      lineSvg.classList.remove("celebrating");
+      if(eo && eh){ eo.style.display = "block"; eh.style.display = "none"; }
+    }, 2600);
+  }else{
+    lineSvg.classList.remove("celebrating");
+    if(eo && eh){ eo.style.display = "block"; eh.style.display = "none"; }
   }
 }
-function spawnHeart(){
-  hearts.push({x:250+Math.random()*270,y:260+Math.random()*180,
-    vx:(Math.random()-0.5)*1.4,vy:-1.6-Math.random()*1.6,
-    size:16+Math.random()*16,
-    color:["#FF94B4","#FF7AA2","#FFB3C6","#FFE07A"][(Math.random()*4)|0],life:1});
+function traceDown(e, pt){
+  if(S.activePtr !== null) return;
+  const nr = nearestOnStep(pt);
+  const viewK = SIZE/(S.stageRect.width*cam.s); // 화면 1px당 768 좌표 단위
+  const startR = 50*viewK;
+  if(nr.bd <= startR){
+    e.preventDefault();
+    S.activePtr = e.pointerId;
+    try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
+    markNear(nr.best, 4); S.lastBestIdx = nr.best;
+    const sp = nr.arr[nr.best]; S.traceTail = [sp, sp, sp];
+    spawnSparkles(sp[0], sp[1], 4); sfxSparkle();
+    checkAdvance();
+  }else S.guideBoost = 1;
 }
-function startCelebrate(withModal,opts){
-  celebrated=true;
-  camTarget={cx:384,cy:384,s:1};
-  miniMap.style.display="none";
-  btnSkip.classList.remove("show"); btnZoom.classList.remove("show");
-  if(curPic){ stepLabel.style.display="block"; stepLabel.innerHTML="그림 <b>완성!</b>"; }
-  stageWrap.classList.add("is-celebrating");
-  const eo=$("eyesOpen"), eh=$("eyesHappy");
-  if(eo&&eh){eo.style.display="none";eh.style.display="block";}
-  spawnFirework(384,300,34); spawnFirework(230,420,18); spawnFirework(540,420,18);
-  for(let i=0;i<6;i++) spawnHeart();
-  if(!(opts&&opts.skipSfx)) sfxAllWin();   // cat 3단계 완료는 sfxCatStage(3)로 대신 재생
-  speakPraise();
-  if(curPic) completedIds.add(curPic.id);
-  saveCurrentState();
-  persist();
-  saveToGallery();
-  if(withModal&&!winShown){
-    winShown=true;
-    fillWinModal();
-    setTimeout(()=>$("winModal").classList.add("open"),650);
+function traceMove(ev){
+  if(S.activePtr === null) return;
+  const pt = getPt(ev);
+  const nr = nearestOnStep(pt);
+  const viewK = SIZE/(S.stageRect.width*cam.s);
+  const moveR = 42*viewK;
+  if(nr.bd <= moveR){
+    if(S.lastBestIdx >= 0) markBetween(S.lastBestIdx, nr.best);
+    markNear(nr.best, 4); S.lastBestIdx = nr.best;
+    const sp = nr.arr[nr.best];
+    const tail = S.traceTail; tail.push(sp); if(tail.length > 3) tail.shift();
+    if(tail.length === 3){
+      tCtx.lineCap = "round"; tCtx.lineJoin = "round"; tCtx.strokeStyle = INK; tCtx.lineWidth = traceWidth();
+      strokePath(tCtx, tail[0], tail[1], tail[2]);
+    }
+    if(Math.random() < 0.3){ spawnSparkles(sp[0], sp[1], 1); if(Math.random() < 0.25) sfxSparkle(); }
+    checkAdvance();
+  }else S.guideBoost = 1;
+}
+function skipPart(){
+  if(!isTracing()) return;
+  const range = curRange(); if(!range) return;
+  fillPartGaps(range); advanceAfterPart(); sfxPop();
+}
+function updateCameraTarget(){
+  const r = isTracing() ? curRange() : null;
+  if(!r){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
+  const b = r.bbox, dim = Math.max(b.x1-b.x0, b.y1-b.y0, 1);
+  const sc = Math.max(1, Math.min(5.5, SIZE*0.9/dim));
+  if(sc <= 1.03){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
+  const half = SIZE/2/sc, slack = 64;
+  const cl = v => Math.max(half-slack, Math.min(SIZE-half+slack, v));
+  camTarget.cx = cl((b.x0+b.x1)/2); camTarget.cy = cl((b.y0+b.y1)/2); camTarget.s = sc;
+}
+function drawGuide(t){
+  const range = curRange(); if(!range) return;
+  gCtx.clearRect(0,0,SIZE,SIZE);
+  gCtx.save(); gCtx.lineCap = "round"; gCtx.lineJoin = "round";
+  S.guideBoost = Math.max(0, S.guideBoost - 0.03);
+  const others = S.pic.steps[S.stepIdx].paths.filter(q => q !== range.path);
+  gCtx.strokeStyle = "rgba(155,114,255,0.18)"; gCtx.lineWidth = 9; gCtx.setLineDash([10,16]);
+  others.forEach(pts=>{ gCtx.beginPath(); pts.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke(); });
+  gCtx.setLineDash([]);
+  const flowT = reduceMotion ? 0 : t;
+  const sc = cam.s;
+  gCtx.strokeStyle = `rgba(255,107,74,${0.22 + S.guideBoost*0.30})`; gCtx.lineWidth = 24/sc + 4;
+  gCtx.beginPath(); range.path.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke();
+  gCtx.strokeStyle = "#FF6B4A"; gCtx.lineWidth = 9/sc + 1.8;
+  gCtx.setLineDash([12,18]); gCtx.lineDashOffset = -flowT*26;
+  gCtx.beginPath(); range.path.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke();
+  gCtx.setLineDash([]);
+  const arr = S.dense[S.stepIdx], len = range.end - range.start;
+  const idx = range.start + Math.floor((flowT*20) % Math.max(1, len-1));
+  const a = arr[idx], b = arr[Math.min(range.end, idx+1)];
+  gCtx.save(); gCtx.translate(a[0], a[1]); gCtx.rotate(Math.atan2(b[1]-a[1], b[0]-a[0]));
+  const as = 1.2/sc + 0.2; gCtx.scale(as, as);
+  gCtx.fillStyle = "#FFE07A"; gCtx.strokeStyle = INK; gCtx.lineWidth = 3;
+  gCtx.beginPath(); gCtx.moveTo(16,0); gCtx.lineTo(-11,-11); gCtx.lineTo(-5,0); gCtx.lineTo(-11,11); gCtx.closePath(); gCtx.fill(); gCtx.stroke();
+  gCtx.restore();
+  gCtx.restore();
+  const sp = range.path[0];
+  const key = sp[0] + "," + sp[1] + "," + cam.s.toFixed(3);
+  if(key !== S.guideKey){
+    S.guideKey = key;
+    fingerGuide.style.display = "block";
+    fingerGuide.style.left = ((sp[0]/SIZE)*100) + "%";
+    fingerGuide.style.top = ((sp[1]/SIZE)*100) + "%";
+    const fg = Math.max(9, Math.min(56, 56/cam.s));
+    fingerGuide.style.width = fg + "px"; fingerGuide.style.height = fg + "px";
+    startRing.style.display = "block";
+    startRing.style.left = ((sp[0]/SIZE)*100) + "%";
+    startRing.style.top = ((sp[1]/SIZE)*100) + "%";
+    const rs = Math.max(12, 50/cam.s);
+    startRing.style.width = rs + "px"; startRing.style.height = rs + "px";
+    startRing.style.borderWidth = Math.max(1.2, 4/cam.s) + "px";
   }
-}
-/* 완성 모달 문구·CTA — 고양이(cat)는 따라 그리기를 마쳤는데 색칠이 남았으면 "색칠하러 가기"를 주 버튼으로 */
-function fillWinModal(){
-  const cat=isCat();
-  const leftTrace=cat&&!allTraceDone;
-  const needColor=cat&&allTraceDone&&!!curPic&&filled.size<curPic.regions.length;
-  $("winText").textContent=curPic?`${curPic.name} 그림을 완성했어요`:"멋진 그림을 완성했어요";
-  $("winSub").textContent=needColor?"색칠할 곳이 남았어요! 콕 눌러 볼까요?"
-                        :leftTrace?"아직 따라 그릴 부분이 남았어요"
-                        :"저장하거나 다음 그림을 골라요";
-  $("winBucketRow").hidden=!needColor;
-  $("btnWinBucket").hidden=!needColor;
-}
-function stopCelebrate(){
-  celebrated=false;
-  stageWrap.classList.remove("is-celebrating");
-  const eo=$("eyesOpen"), eh=$("eyesHappy");
-  if(eo&&eh){eo.style.display="block";eh.style.display="none";}
-}
-function compositeCanvas(cb){
-  const out=document.createElement("canvas"); out.width=SIZE; out.height=SIZE;
-  const ctx=out.getContext("2d");
-  ctx.fillStyle="#FFFFFF"; ctx.fillRect(0,0,SIZE,SIZE);
-  ctx.drawImage(paintCanvas,0,0); ctx.drawImage(traceCanvas,0,0);
-  if(curPic){
-    const svgStr=new XMLSerializer().serializeToString(picSvg);
-    const img=new Image();
-    img.onload=()=>{ctx.drawImage(img,0,0,SIZE,SIZE);cb(out);};
-    img.onerror=()=>cb(out);
-    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgStr);
-  }else cb(out);
-}
-function saveToGallery(){
-  compositeCanvas(out=>{
-    const name=curPic?curPic.name:"자유 그림";
-    const thumb=document.createElement("canvas");
-    thumb.width=384; thumb.height=384;
-    thumb.getContext("2d").drawImage(out,0,0,384,384);
-    const url=thumb.toDataURL("image/jpeg",0.85);
-    const prev=gallery.findIndex(g=>g.name===name);
-    if(prev>=0) gallery.splice(prev,1);
-    gallery.unshift({name,url});
-    if(gallery.length>12) gallery.pop();
-    persist();
-  });
-}
-function downloadPng(){
-  compositeCanvas(out=>{
-    const a=document.createElement("a");
-    a.download=`${curPic?curPic.id:"free-drawing"}-${Date.now()}.png`;
-    a.href=out.toDataURL("image/png"); a.click();
-  });
-}
-function maybeAutoWin(){
-  if(curPic&&allTraceDone&&filled.size>=curPic.regions.length&&!winShown) startCelebrate(true);
 }
 
-/* ================= 그리기 ================= */
-const crayonNoise=(()=>{
-  const c=document.createElement("canvas"); c.width=40; c.height=40;
-  const x=c.getContext("2d");
+/* ================= 색칠 엔진 (오프스크린 버퍼 + 증분 dirty-rect 블릿) ================= */
+const crayonNoise = (()=>{
+  const c = document.createElement("canvas"); c.width = 40; c.height = 40;
+  const x = c.getContext("2d");
   for(let i=0;i<420;i++){
-    const rx=Math.random()*40, ry=Math.random()*40, d=Math.hypot(rx-20,ry-20);
-    if(d<18&&Math.random()>d/24){
-      x.fillStyle=`rgba(255,255,255,${0.35+Math.random()*0.65})`;
-      x.fillRect(rx,ry,2,2);
+    const rx = Math.random()*40, ry = Math.random()*40, d = Math.hypot(rx-20, ry-20);
+    if(d < 18 && Math.random() > d/24){
+      x.fillStyle = `rgba(255,255,255,${0.35 + Math.random()*0.65})`;
+      x.fillRect(rx, ry, 2, 2);
     }
   }
   return c;
 })();
+let crayonPattern = null;
+const CRAYON_TEX_ALPHA = 0.7;
+const checkerPattern = (()=>{
+  const c = document.createElement("canvas"); c.width = c.height = CHECKER_CELL*2;
+  const x = c.getContext("2d");
+  x.fillStyle = "#FFFFFF"; x.fillRect(0,0,CHECKER_CELL*2,CHECKER_CELL*2);
+  x.fillStyle = "#D5DBE4"; x.fillRect(0,0,CHECKER_CELL,CHECKER_CELL); x.fillRect(CHECKER_CELL,CHECKER_CELL,CHECKER_CELL,CHECKER_CELL);
+  return checkCtx.createPattern(c, "repeat");
+})();
 
-let viewK=1;   // 화면 1px = 768 좌표 단위 (getPt에서 갱신) — 화면 기준 허용 반경 계산용
-function getPt(e){
-  const r=paintCanvas.getBoundingClientRect();
-  viewK=SIZE/Math.max(1,r.width);
-  return [((e.clientX-r.left)/r.width)*SIZE, ((e.clientY-r.top)/r.height)*SIZE];
-}
-function hitRegion(pt){
-  if(!curPic) return null;
-  for(let i=0;i<curPic.regionPaths.length;i++)
-    if(pCtx.isPointInPath(curPic.regionPaths[i],pt[0],pt[1])) return i;
-  return null;
-}
-function strokePath(ctx,p0,p1,p2){
+function strokePath(ctx, p0, p1, p2){
   ctx.beginPath();
-  ctx.moveTo((p0[0]+p1[0])/2,(p0[1]+p1[1])/2);
-  ctx.quadraticCurveTo(p1[0],p1[1],(p1[0]+p2[0])/2,(p1[1]+p2[1])/2);
+  ctx.moveTo((p0[0]+p1[0])/2, (p0[1]+p1[1])/2);
+  ctx.quadraticCurveTo(p1[0], p1[1], (p1[0]+p2[0])/2, (p1[1]+p2[1])/2);
   ctx.stroke();
 }
-/* ==== 획 단위 클립 (클로드 기술 개선) ====
-   원본은 세그먼트마다 drawSegment 안에서 ctx.save()+ctx.clip()을 걸었다(pointermove 한 번에 수십 번).
-   → 크레파스·붓은 획(pointerdown~pointerup)당 1번만 클립을 걸고, drawSegment는 그대로 긋기만 한다.
-   고양이(cat)는 겹친 영역을 뺀 exclPaths를 even-odd 규칙으로 클립해 귀 안쪽·방울 등을 침범하지 않는다. */
-let strokeClipOn=false, crayonPattern=null;
-const CRAYON_TEX_ALPHA=0.7;   // 반복 drawImage(steps회 × alpha .26) 대신 패턴 1회 stroke — 질감 밀도 보정값(원본 대비 실측)
-function beginStrokeClip(regionIdx){
-  if(strokeClipOn) return;
-  pCtx.save();
-  if(curPic){
-    if(isCat()&&curPic.exclPaths) pCtx.clip(curPic.exclPaths[regionIdx],"evenodd");
-    else pCtx.clip(regionIdx!==null&&regionIdx!==undefined?curPic.regionPaths[regionIdx]:curPic.whole);
-  }
-  strokeClipOn=true;
+function beginClip(path){
+  if(S.clipOn) return;
+  bCtx.save();
+  if(path) bCtx.clip(path, "evenodd");
+  S.clipOn = true;
 }
 function endStrokeClip(){
-  if(!strokeClipOn) return;
-  try{pCtx.restore();}catch(_){}
-  strokeClipOn=false;
+  if(!S.clipOn) return;
+  try{ bCtx.restore(); }catch(_){}
+  S.clipOn = false;
 }
-function drawSegment(ctx,p0,p1,p2,w,kind){
-  if(kind==="crayon"||kind==="brush"){
-    /* 클립은 beginStrokeClip()이 이미 걸어 두었으므로 여기선 save/clip 없이 바로 긋는다 */
-    ctx.lineCap="round"; ctx.lineJoin="round";
-    const col=curColor();
-    if(kind==="brush"){
-      ctx.strokeStyle=col; ctx.globalAlpha=0.28; ctx.lineWidth=w*1.45; strokePath(ctx,p0,p1,p2);
-      ctx.globalAlpha=0.62; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
+function dirtyAdd(x0, y0, x1, y1){
+  const d = S.strokeDirty;
+  if(!d){ S.strokeDirty = {x0, y0, x1, y1}; return; }
+  if(x0 < d.x0) d.x0 = x0; if(y0 < d.y0) d.y0 = y0;
+  if(x1 > d.x1) d.x1 = x1; if(y1 > d.y1) d.y1 = y1;
+}
+function flushDirty(){
+  const d = S.strokeDirty; if(!d) return;
+  const x0 = Math.max(0, Math.floor(d.x0)), y0 = Math.max(0, Math.floor(d.y0));
+  const x1 = Math.min(SIZE, Math.ceil(d.x1)), y1 = Math.min(SIZE, Math.ceil(d.y1));
+  if(x1 > x0 && y1 > y0) pCtx.drawImage(paintBuf, x0, y0, x1-x0, y1-y0, x0, y0, x1-x0, y1-y0);
+  S.strokeDirty = null;
+}
+function blitAll(){
+  pCtx.clearRect(0, 0, SIZE, SIZE);
+  pCtx.drawImage(paintBuf, 0, 0);
+  S.strokeDirty = null;
+}
+function hitRegion(pt){
+  if(!S.pic) return null;
+  for(let i=0;i<S.pic.owned.length;i++)
+    if(testCtx.isPointInPath(S.pic.owned[i], pt[0], pt[1], "evenodd")) return i;
+  return null;
+}
+function fillStyleFor(ctx){
+  if(S.color !== "rainbow") return S.color;
+  const g = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+  ["#FF6B6B","#FFB366","#FFE07A","#7FE0B5","#7CC4FF","#B692FF","#FF94B4"]
+    .forEach((c,i,a)=> g.addColorStop(i/(a.length-1), c));
+  return g;
+}
+function drawPaintSeg(ctx, p0, p1, p2, w, kind){
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if(kind === "crayon"){
+    if(S.color === "rainbow"){
+      const dx = p2[0]-p0[0], dy = p2[1]-p0[1], L = Math.hypot(dx, dy) || 1;
+      const nx = -dy/L, ny = dx/L;
+      S.hue = (S.hue + Math.min(6, L*0.35)) % 360;
+      const bands = [[-0.34, S.hue], [0, S.hue + 80], [0.34, S.hue + 160]];
+      ctx.globalAlpha = 0.9;
+      bands.forEach(([off, h])=>{
+        ctx.strokeStyle = `hsl(${h.toFixed(0)},88%,60%)`; ctx.lineWidth = w*0.44;
+        const ox = nx*off*w, oy = ny*off*w;
+        strokePath(ctx, [p0[0]+ox, p0[1]+oy], [p1[0]+ox, p1[1]+oy], [p2[0]+ox, p2[1]+oy]);
+      });
+      if(!crayonPattern) crayonPattern = bCtx.createPattern(crayonNoise, "repeat");
+      ctx.strokeStyle = crayonPattern; ctx.globalAlpha = 0.5; ctx.lineWidth = w;
+      strokePath(ctx, p0, p1, p2);
     }else{
-      ctx.strokeStyle=col; ctx.globalAlpha=0.88; ctx.lineWidth=w; strokePath(ctx,p0,p1,p2);
-      /* 크레파스 질감: 7px 간격 drawImage 반복 → crayonNoise 패턴을 같은 획에 1번 더 긋는 방식으로 */
-      if(!crayonPattern) crayonPattern=pCtx.createPattern(crayonNoise,"repeat");
-      ctx.strokeStyle=crayonPattern; ctx.globalAlpha=CRAYON_TEX_ALPHA; strokePath(ctx,p0,p1,p2);
+      ctx.strokeStyle = S.color; ctx.globalAlpha = 0.9; ctx.lineWidth = w; strokePath(ctx, p0, p1, p2);
+      if(!crayonPattern) crayonPattern = bCtx.createPattern(crayonNoise, "repeat");
+      ctx.strokeStyle = crayonPattern; ctx.globalAlpha = CRAYON_TEX_ALPHA; ctx.lineWidth = w; strokePath(ctx, p0, p1, p2);
     }
-    ctx.globalAlpha=1;
-    return;
-  }
-  ctx.save();
-  ctx.lineCap="round"; ctx.lineJoin="round";
-  if(kind==="eraser"){
-    ctx.globalCompositeOperation="destination-out";
-    ctx.lineWidth=w*1.5; strokePath(ctx,p0,p1,p2); ctx.restore(); return;
-  }
-  const col=curColor();
-  if(kind==="glitter"){
-    ctx.strokeStyle=col; ctx.lineWidth=20;
-    ctx.shadowColor=col; ctx.shadowBlur=16; strokePath(ctx,p0,p1,p2);
-    ctx.shadowBlur=0; ctx.strokeStyle="rgba(255,255,255,0.75)"; ctx.lineWidth=6; strokePath(ctx,p0,p1,p2);
-    if(Math.random()<0.6) spawnSparkles(p2[0],p2[1],2);
-  }else if(kind==="mirror"){
-    ctx.strokeStyle=col; ctx.lineWidth=w;
-    const mir=pt=>[[pt[0],pt[1]],[SIZE-pt[0],pt[1]],[pt[0],SIZE-pt[1]],[SIZE-pt[0],SIZE-pt[1]]];
-    const A=mir(p0),B=mir(p1),C=mir(p2);
-    for(let i=0;i<4;i++) strokePath(ctx,A[i],B[i],C[i]);
-  }else{ /* trace */
-    ctx.strokeStyle=INK; ctx.lineWidth=14; strokePath(ctx,p0,p1,p2);
-  }
-  ctx.restore();
-}
-function drawStampShape(ctx,x,y,kind,col){
-  const s=54;
-  ctx.save(); ctx.translate(x,y);
-  ctx.fillStyle=col; ctx.strokeStyle=INK; ctx.lineWidth=6; ctx.lineJoin="round";
-  if(kind==="star"){
-    ctx.beginPath();
-    for(let i=0;i<5;i++){
-      const a1=(i*2*Math.PI)/5-Math.PI/2, a2=a1+Math.PI/5;
-      ctx.lineTo(Math.cos(a1)*s,Math.sin(a1)*s);
-      ctx.lineTo(Math.cos(a2)*s*0.46,Math.sin(a2)*s*0.46);
-    }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-  }else if(kind==="heart"){
-    ctx.beginPath();
-    ctx.moveTo(0,s*0.85);
-    ctx.bezierCurveTo(-s*1.15,-s*0.1,-s*0.6,-s*0.95,0,-s*0.35);
-    ctx.bezierCurveTo(s*0.6,-s*0.95,s*1.15,-s*0.1,0,s*0.85);
-    ctx.fill(); ctx.stroke();
-  }else if(kind==="flower"){
-    for(let i=0;i<5;i++){
-      const a=(i*2*Math.PI)/5-Math.PI/2;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a)*s*0.58,Math.sin(a)*s*0.58,s*0.46,0,Math.PI*2);
-      ctx.fill(); ctx.stroke();
-    }
-    ctx.fillStyle="#FFE07A";
-    ctx.beginPath(); ctx.arc(0,0,s*0.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  }else{ /* note */
-    ctx.strokeStyle=INK; ctx.lineWidth=9; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(-s*0.25,s*0.55); ctx.lineTo(-s*0.25,-s*0.75);
-    ctx.lineTo(s*0.65,-s*0.95); ctx.lineTo(s*0.65,s*0.3); ctx.stroke();
-    ctx.lineWidth=6;
-    ctx.beginPath(); ctx.ellipse(-s*0.5,s*0.62,s*0.36,s*0.28,-0.3,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(s*0.4,s*0.38,s*0.36,s*0.28,-0.3,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/* 따라 그리기 판정 */
-function nearestOnStep(pt){
-  const arr=dense[stepIdx], r=curRange();
-  let best=r.start,bd=Infinity;
-  for(let i=r.start;i<=r.end;i++){
-    const d=Math.hypot(pt[0]-arr[i][0],pt[1]-arr[i][1]);
-    if(d<bd){bd=d;best=i;}
-  }
-  return {best,bd,arr};
-}
-function markNear(best,r=4){
-  const c=covered[stepIdx], range=curRange();
-  for(let i=Math.max(range.start,best-r);i<=Math.min(range.end,best+r);i++) c[i]=1;
-}
-/* 빠르게 그어 이벤트 사이가 벌어져도 지나간 구간은 그린 것으로 인정 (큰 점프는 제외) */
-function markBetween(a,b){
-  if(a<0||Math.abs(b-a)>14) return;
-  const c=covered[stepIdx], range=curRange();
-  for(let i=Math.max(range.start,Math.min(a,b));i<=Math.min(range.end,Math.max(a,b));i++) c[i]=1;
-}
-/* 확대 배율과 무관하게 화면에서 비슷한 굵기로 보이도록 */
-function traceWidth(){ return Math.max(7,Math.min(15,36/cam.s)); }
-/* 고양이(cat) 판정 — 덮개율 75% + 빈틈(연속 미커버 구간) 상한 6점 ≈ 54px 병행.
-   비율만 낮추면 귀처럼 짧은 구간을 통째로 빼먹어도 통과하므로(클로드 1차 검토) 두 조건을 같이 본다.
-   빈틈은 “처음~마지막으로 덮은 점 사이”의 미커버 구간만 센다 — 아직 그리지 않고 남긴 뒷부분은
-   비율(75%)이 막고, 통과하면 fillPartGaps()가 빈틈을 자동으로 메운다. */
-const CAT_ADVANCE_RATIO=0.75, CAT_GAP_MAX=6;
-function catPartDone(range){
-  const c=covered[stepIdx], total=range.end-range.start+1;
-  let hit=0, first=-1, last=-1;
-  for(let i=range.start;i<=range.end;i++) if(c[i]){ hit++; if(first<0) first=i; last=i; }
-  if(hit/total<CAT_ADVANCE_RATIO) return false;
-  let run=0;
-  for(let i=first;i<=last;i++){
-    if(c[i]) run=0;
-    else { run++; if(run>CAT_GAP_MAX) return false; }
-  }
-  return true;
-}
-function fillPartGaps(range){
-  const c=covered[stepIdx];
-  let gap=false;
-  for(let i=range.start;i<=range.end;i++) if(!c[i]){ gap=true; break; }
-  for(let i=range.start;i<=range.end;i++) c[i]=1;
-  if(!gap) return;
-  /* 통과 시 빈틈 자동 채움 — 가이드 선을 따라 이어 마무리 */
-  tCtx.save();
-  tCtx.strokeStyle=INK; tCtx.lineWidth=traceWidth(); tCtx.lineCap="round"; tCtx.lineJoin="round";
-  tCtx.beginPath();
-  range.path.forEach((q,i)=>i?tCtx.lineTo(q[0],q[1]):tCtx.moveTo(q[0],q[1]));
-  tCtx.stroke(); tCtx.restore();
-}
-function checkAdvance(){
-  const c=covered[stepIdx], range=curRange();
-  if(isCat()){
-    if(!catPartDone(range)) return;
-    fillPartGaps(range);
-    advanceAfterPart();
-    return;
-  }
-  let hit=0; for(let i=range.start;i<=range.end;i++) hit+=c[i];
-  /* 지금 부분 가이드를 약 95% 그렸을 때 다음 부분으로 이동 */
-  if(hit/(range.end-range.start+1)<0.95) return;
-  advanceAfterPart();
-}
-function advanceAfterPart(){
-  const range=curRange(), b=range.bbox;
-  const cat=isCat(), stageDone=stepIdx+1;
-  activePtr=null; lastSnap=null; lastBestIdx=-1; endStrokeClip();
-  /* 고양이(cat)는 1→2→3단계로 갈수록 축하를 키운다: 폭죽 12 → 18 → 26, 단계별 상승 음계 */
-  spawnFirework((b.x0+b.x1)/2,(b.y0+b.y1)/2, cat?[12,18,26][Math.min(2,stageDone-1)]:24);
-  if(subIdx<stepRanges[stepIdx].length-1){
-    subIdx++; cat?sfxCatStage(stageDone):sfxStepOk(); renderProgress(); updateGuideUI();
-    saveCurrentState(); persist();
-    return;
-  }
-  stepDone[stepIdx]=true;
-  if(stepIdx<curPic.steps.length-1){
-    stepIdx++; subIdx=0; cat?sfxCatStage(stageDone):sfxStepOk(); renderProgress(); updateGuideUI();
-    saveCurrentState(); persist();
-  }else{
-    allTraceDone=true; subIdx=0;
-    tCtx.clearRect(0,0,SIZE,SIZE);
-    selectTool("bucket"); renderProgress();
-    startCelebrate(false, cat?{skipSfx:true}:null);
-    if(cat){ sfxCatStage(3); showModeToast("이제 색칠해요! 콕 눌러 칠해요"); }
+    ctx.globalAlpha = 1;
+  }else if(kind === "marker"){
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 4) % 360)},85%,62%)` : S.color;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.42; ctx.lineWidth = w*1.22; strokePath(ctx, p0, p1, p2);
+    ctx.globalAlpha = 1; ctx.lineWidth = w; strokePath(ctx, p0, p1, p2);
+  }else if(kind === "glitter"){
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 11) % 360)},90%,62%)` : S.color;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.9; ctx.lineWidth = w*0.85; strokePath(ctx, p0, p1, p2);
+    ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = w*0.26; strokePath(ctx, p0, p1, p2);
+    ctx.globalAlpha = 1;
   }
 }
-function skipPart(){
-  if(!isTracing()) return;
-  pushUndo();
-  const range=curRange();
-  for(let i=range.start;i<=range.end;i++) covered[stepIdx][i]=1;
-  tCtx.save();
-  tCtx.strokeStyle=INK; tCtx.lineWidth=traceWidth(); tCtx.lineCap="round"; tCtx.lineJoin="round";
-  tCtx.beginPath();
-  range.path.forEach((q,i)=>i?tCtx.lineTo(q[0],q[1]):tCtx.moveTo(q[0],q[1]));
-  tCtx.stroke(); tCtx.restore();
-  advanceAfterPart();
+function drawNumSeg(ctx, p0, p1, p2, w){
+  const col = S.numPic.palette[S.activeNum];
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = col; ctx.globalAlpha = 1; ctx.lineWidth = w;
+  strokePath(ctx, p0, p1, p2);
+  ctx.globalAlpha = 0.55; ctx.lineWidth = w*1.14; strokePath(ctx, p0, p1, p2);
+  ctx.globalAlpha = 1;
 }
-
-paintCanvas.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  const pt=getPt(e);
-  if(tool==="trace"&&curPic&&!allTraceDone){
-    if(activePtr!==null) return;
-    const {best,bd,arr}=nearestOnStep(pt);
-    /* 고양이(cat): 시작 허용 반경을 화면 기준 52px로 보정 — viewK(화면 1px당 768단위)를 곱해 768 좌표로 환산 */
-    const startR=isCat()?52*viewK:Math.max(16,92/cam.s);
-    if(bd<=startR){
-      pushUndo();
-      activePtr=e.pointerId;
-      try{paintCanvas.setPointerCapture(e.pointerId);}catch(_){}
-      markNear(best); lastBestIdx=best;
-      lastSnap=arr[best];
-      strokePts=[lastSnap,lastSnap,lastSnap];
-      spawnSparkles(lastSnap[0],lastSnap[1],4); sfxSparkle();
-      checkAdvance();
-    }else guideBoost=1;
-    return;
-  }
-  if(tool==="bucket"&&curPic){
-    if(activePtr!==null) return;   // 다른 손가락으로 획 긋는 중에는 채우기 차단(멀티터치 오작동 방지)
-    const idx=hitRegion(pt);
-    if(idx===null) return;
-    pushUndo();
-    pCtx.save();
-    /* 고양이(cat): 앞선 우선순위 영역을 빼 둔 exclPaths로 클립 → 머리 칠할 때 귀 안쪽 등 침범 없음 */
-    if(isCat()&&curPic.exclPaths) pCtx.clip(curPic.exclPaths[idx],"evenodd");
-    else pCtx.clip(curPic.regionPaths[idx]);
-    pCtx.fillStyle=fillStyleFor(pCtx);
-    pCtx.fillRect(0,0,SIZE,SIZE);
-    pCtx.restore();
-    filled.add(idx);
-    spawnSparkles(pt[0],pt[1],10); sfxPop();
-    maybeAutoWin();
-    saveCurrentState(); persist();
-    return;
-  }
-  if(tool==="stamp"){
-    if(activePtr!==null) return;   // 획 도중 도장 차단(멀티터치 오작동 방지)
-    pushUndo();
-    drawStampShape(pCtx,pt[0],pt[1],stampKind,curColor());
-    spawnSparkles(pt[0],pt[1],8); sfxStamp();
-    saveCurrentState(); persist();
-    return;
-  }
-  if(activePtr!==null) return;
-  activeRegion=null;
-  if(curPic&&(tool==="crayon"||tool==="brush")){
-    activeRegion=hitRegion(pt);
-    if(activeRegion===null) return;
-  }
-  pushUndo();
-  activePtr=e.pointerId;
-  try{paintCanvas.setPointerCapture(e.pointerId);}catch(_){}
-  if(tool==="crayon"||tool==="brush") beginStrokeClip(activeRegion);  /* 클립은 획당 1번만 */
-  strokePts=[pt,pt,pt];
-  lastTime=performance.now();
-  lastWidth=tool==="brush"?38:28;
-  drawSegment(pCtx,pt,pt,pt,lastWidth,tool);
-});
-paintCanvas.addEventListener("pointermove",e=>{
-  if(activePtr!==e.pointerId) return;
-  const pt=getPt(e);
-  if(tool==="trace"&&curPic&&!allTraceDone){
-    const {best,bd,arr}=nearestOnStep(pt);
-    /* 고양이(cat): 이동 허용 반경을 화면 기준 40px로 보정(768 좌표로 환산 = 40 × viewK) */
-    const moveR=isCat()?40*viewK:Math.max(13,64/cam.s);
-    if(bd<=moveR){
-      const sp=arr[best];
-      markBetween(lastBestIdx,best); markNear(best); lastBestIdx=best;
-      strokePts.push(sp); if(strokePts.length>3) strokePts.shift();
-      drawSegment(tCtx,strokePts[0],strokePts[1],strokePts[2],traceWidth(),"trace");
-      if(Math.random()<0.45){spawnSparkles(sp[0],sp[1],2);sfxSparkle();}
-      checkAdvance();
-    }else guideBoost=1;
-    return;
-  }
-  const now=performance.now(), dt=Math.max(8,now-lastTime);
-  const prev=strokePts[strokePts.length-1];
-  const speed=Math.hypot(pt[0]-prev[0],pt[1]-prev[1])/dt;
-  const base=tool==="brush"?40:28;
-  const targetW=Math.max(base*0.65,Math.min(base*1.25,base*(1.2-speed*0.35)));
-  lastWidth=lastWidth*0.72+targetW*0.28;
-  lastTime=now;
-  strokePts.push(pt); if(strokePts.length>3) strokePts.shift();
-  drawSegment(pCtx,strokePts[0],strokePts[1],strokePts[2],lastWidth,tool);
-});
-function onUp(e){
-  if(activePtr!==e.pointerId) return;
-  activePtr=null;activeRegion=null;lastSnap=null;lastBestIdx=-1;strokePts=[];
+function pushUndo(){
+  if(S.mode === "number") return;
+  if(S.undoStack.length >= 6) S.undoStack.shift();
+  const c = document.createElement("canvas"); c.width = c.height = SIZE;
+  c.getContext("2d").drawImage(paintBuf, 0, 0);
+  S.undoStack.push(c);
+  updateUndoPill();
+}
+function doUndo(){
+  if(S.mode === "number" || (S.mode === "trace" && !S.allTraceDone)) return;
+  const s = S.undoStack.pop(); if(!s) return;
   endStrokeClip();
-  saveCurrentState(); persist();
+  S.activePtr = null; S.strokeTail = null; S.strokeQueue = [];
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  bCtx.clearRect(0, 0, SIZE, SIZE); bCtx.drawImage(s, 0, 0);
+  blitAll(); updateUndoPill(); sfxPop();
 }
-paintCanvas.addEventListener("pointerup",onUp);
-paintCanvas.addEventListener("pointercancel",onUp);
+function clearPaintOnly(){
+  endStrokeClip();
+  S.activePtr = null; S.strokeTail = null; S.strokeQueue = [];
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  bCtx.clearRect(0, 0, SIZE, SIZE); pCtx.clearRect(0, 0, SIZE, SIZE);
+  S.strokeDirty = null; S.undoStack = []; S.particles = [];
+  updateUndoPill(); sfxTrash();
+}
 
-/* 획 긋는 중 두 번째 손가락의 UI 버튼 탭 차단: activePtr 가드가 캔버스에만 있어
-   도구/팔레트/상단 버튼이 획 도중에도 전환되던 문제. 캡처 단계에서 버튼 pointerdown을 막고,
-   뒤이어 오는 click도 같은 포인터면 막는다(획이 먼저 끝나도 그 탭은 무시).
-   키보드/접근성 클릭(detail=0, 포인터 없음)은 막지 않으며, 획이 끝난 뒤의 정상 탭·모달·홈 버튼은 영향 없다. */
-const blockedPtrs=new Set();
-document.addEventListener("pointerdown",e=>{
-  if(activePtr===null||e.pointerId===activePtr) return;
-  if(!e.target.closest||!e.target.closest("button")) return;
-  blockedPtrs.add(e.pointerId);
-  e.preventDefault(); e.stopPropagation();
-},true);
-document.addEventListener("click",e=>{
-  if(e.detail===0) return; /* 키보드 Enter/Space·프로그램 클릭은 그대로 통과 */
-  if(!e.target.closest||!e.target.closest("button")) return;
-  if(activePtr===null&&!blockedPtrs.has(e.pointerId)) return;
-  blockedPtrs.delete(e.pointerId);
-  e.preventDefault(); e.stopPropagation();
-},true);
-["pointerup","pointercancel"].forEach(type=>document.addEventListener(type,e=>{
-  if(blockedPtrs.has(e.pointerId)) setTimeout(()=>blockedPtrs.delete(e.pointerId),1000);
-},true));
+function extendStroke(pt){
+  const tail = S.strokeTail; if(!tail) return;
+  tail.push(pt); if(tail.length > 3) tail.shift();
+  const w = S.lastWidth;
+  if(tail.length === 3){
+    if(S.strokeKind === "num") drawNumSeg(bCtx, tail[0], tail[1], tail[2], w);
+    else drawPaintSeg(bCtx, tail[0], tail[1], tail[2], w, S.strokeKind);
+  }
+  const r = w*0.8 + 4, px = pt[0], py = pt[1];
+  dirtyAdd(px-r, py-r, px+r, py+r);
+  if(tail.length === 3 && S.mode !== "number" && S.allTraceDone && (S.strokeKind === "crayon" || S.strokeKind === "glitter")){
+    if(Math.random() < 0.55) spawnSparkles(tail[1][0] + (Math.random()-0.5)*w, tail[1][1] + (Math.random()-0.5)*w, 1);
+  }
+}
+function processQueue(){
+  S.strokeRAF = 0;
+  if(!S.strokeQueue.length || S.activePtr === null) return;
+  const q = S.strokeQueue; S.strokeQueue = [];
+  if(S.strokeKind === "num"){
+    let hit = false;
+    for(let i=0;i<q.length;i++){
+      const pt = q[i];
+      const prev = S.lastNumPt || pt;
+      extendStroke(pt);
+      S.lastNumPt = pt;
+      if(markNumSegment(prev, pt)){ hit = true; break; }
+    }
+    flushDirty();
+    if(hit) finishNumber();
+  }else{
+    for(const pt of q) extendStroke(pt);
+    flushDirty();
+  }
+}
+function onPaintDown(e){
+  if(S.screen !== "draw") return;
+  if(S.activePtr !== null) return;
+  const pt = getPt(e);
+  if(isTracing()){ traceDown(e, pt); return; }
+  if(S.mode === "number"){ numberDown(e, pt); return; }
+  if(!S.pic) return;
+  if(S.tool === "fill"){ doFill(pt); return; }
+  const reg = hitRegion(pt);
+  if(reg === null) return;
+  e.preventDefault();
+  pushUndo();
+  S.activePtr = e.pointerId;
+  try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
+  beginClip(S.pic.owned[reg]);
+  S.strokeKind = S.tool;
+  S.lastWidth = S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : 54;
+  S.hue = Math.random()*360;
+  drawPaintSeg(bCtx, pt, pt, pt, S.lastWidth, S.strokeKind);
+  const r = S.lastWidth*0.8 + 6;
+  dirtyAdd(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r);
+  S.strokeTail = [pt, pt, pt];
+  flushDirty();
+  sfxStrokeTick();
+}
+function onPaintMove(e){
+  if(S.activePtr !== e.pointerId) return;
+  e.preventDefault();
+  let evs = null;
+  try{ if(e.getCoalescedEvents) evs = e.getCoalescedEvents(); }catch(_){}
+  if(!evs || !evs.length) evs = [e];
+  if(evs.length > 24) evs = evs.slice(evs.length - 24);
+  if(isTracing()){
+    for(const ev of evs){ if(S.activePtr !== e.pointerId) break; traceMove(ev); }
+    return;
+  }
+  for(const ev of evs) S.strokeQueue.push(getPt(ev));
+  if(!S.strokeRAF) S.strokeRAF = requestAnimationFrame(processQueue);
+}
+function onPaintUp(e){
+  if(S.activePtr !== e.pointerId) return;
+  if(isTracing()){ S.activePtr = null; S.traceTail = null; return; }
+  if(S.strokeQueue.length){
+    if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+    processQueue();
+  }
+  if(S.strokeKind !== "num"){
+    endStrokeClip();
+    S.activePtr = null; S.strokeTail = null; S.strokeKind = null;
+  }
+  if(S.activePtr !== null){ S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null; }
+  sfxPop();
+}
+function doFill(pt){
+  const reg = hitRegion(pt); if(reg === null) return;
+  pushUndo();
+  bCtx.save(); bCtx.clip(S.pic.owned[reg], "evenodd");
+  bCtx.fillStyle = fillStyleFor(bCtx);
+  bCtx.fillRect(0, 0, SIZE, SIZE);
+  bCtx.restore();
+  blitAll();
+  spawnSparkles(pt[0], pt[1], 10); sfxPop();
+}
 
-/* ================= 렌더 루프 ================= */
-function drawStarFx(ctx,x,y,r,col,rot){
-  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.fillStyle=col;
+/* ================= 숫자로 색칠하기 엔진 ================= */
+function ensureNumSamples(np){
+  if(np._samples){
+    S.numCov = np._samples;
+    for(const n of np.order){ np._samples[n].cov.fill(0); np._samples[n].count = 0; }
+    return;
+  }
+  const res = {};
+  for(const n of np.order){
+    const u = np.unionByNum[n], pts = [];
+    for(let y=70; y<=716; y+=12) for(let x=60; x<=704; x+=12)
+      if(testCtx.isPointInPath(u, x, y, "evenodd")) pts.push(x, y);
+    res[n] = { pts: Float32Array.from(pts), cov: new Uint8Array(pts.length/2), total: pts.length/2, count: 0 };
+  }
+  np._samples = res; S.numCov = res;
+}
+function buildChips(np){
+  chipTray.innerHTML = np.order.map(n =>
+    `<button class="chip" data-n="${n}" style="background:${np.palette[n]}" aria-label="${n}번 색">${n}</button>`).join("");
+  chipTray.querySelectorAll(".chip").forEach(c=>{
+    c.onclick = ()=>{
+      const n = +c.dataset.n;
+      if(S.numBusy || S.numDone.has(n) || n === S.activeNum) return;
+      sfxPop(); activateNumber(n);
+    };
+  });
+  chipTray.classList.add("show");
+}
+function drawChecker(n, radius, ax=384, ay=384){
+  checkCtx.clearRect(0, 0, SIZE, SIZE);
+  if(!n || !S.numPic) return;
+  checkCtx.save();
+  checkCtx.clip(S.numPic.unionByNum[n], "evenodd");
+  checkCtx.fillStyle = checkerPattern; checkCtx.fillRect(0, 0, SIZE, SIZE);
+  if(radius < 1000){
+    checkCtx.globalCompositeOperation = "destination-in";
+    const r1 = Math.max(1, radius), r0 = Math.max(0, radius*0.72);
+    const g = checkCtx.createRadialGradient(ax, ay, r0, ax, ay, r1);
+    g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    checkCtx.fillStyle = g; checkCtx.fillRect(0, 0, SIZE, SIZE);
+  }
+  checkCtx.restore();
+}
+function startCheckerReveal(n, ax, ay, instant){
+  if(S.checkRAF){ cancelAnimationFrame(S.checkRAF); S.checkRAF = 0; }
+  if(instant || reduceMotion){ S.checkAnim = null; drawChecker(n, 9999, ax, ay); return; }
+  S.checkAnim = { n, ax, ay, t0: performance.now(), dur: 460 };
+}
+function activateNumber(n, instant){
+  if(n === null || n === undefined || !S.numPic) return;
+  S.activeNum = n;
+  chipTray.querySelectorAll(".chip").forEach(c=>{
+    const m = +c.dataset.n; c.classList.toggle("active", m === n && !S.numDone.has(m));
+  });
+  lineSvg.querySelectorAll(".num-label").forEach(t=>{ t.classList.toggle("hid", S.numDone.has(+t.dataset.n)); });
+  const lab = (S.numPic.labels || []).find(l => l.n === n) || {x:384, y:384};
+  startCheckerReveal(n, lab.x, lab.y, instant);
+}
+function numberDown(e, pt){
+  const n = S.activeNum;
+  if(n === null || S.numDone.has(n) || S.numBusy) return;
+  const u = S.numPic.unionByNum[n];
+  if(!testCtx.isPointInPath(u, pt[0], pt[1], "evenodd")) return;
+  e.preventDefault();
+  S.activePtr = e.pointerId;
+  try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
+  beginClip(u);
+  S.strokeKind = "num"; S.lastWidth = 58; S.hue = 0; S.color = S.numPic.palette[n];
+  S.lastNumPt = pt; S.strokeTail = [pt, pt, pt];
+  drawNumSeg(bCtx, pt, pt, pt, S.lastWidth);
+  const r = S.lastWidth*0.8 + 6;
+  dirtyAdd(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r);
+  flushDirty();
+  sfxStrokeTick();
+  if(markNumSegment(pt, pt)) finishNumber();
+}
+function markNumSegment(a, b){
+  const n = S.activeNum; if(n === null) return false;
+  const s = S.numCov[n]; if(!s || !s.total) return false;
+  const r = 24, rr = r*r;
+  const minx = Math.min(a[0], b[0]) - r, maxx = Math.max(a[0], b[0]) + r;
+  const miny = Math.min(a[1], b[1]) - r, maxy = Math.max(a[1], b[1]) + r;
+  const dx = b[0]-a[0], dy = b[1]-a[1], len2 = dx*dx + dy*dy || 1;
+  const pts = s.pts, cov = s.cov;
+  for(let i=0;i<s.total;i++){
+    if(cov[i]) continue;
+    const x = pts[i*2], y = pts[i*2+1];
+    if(x < minx || x > maxx || y < miny || y > maxy) continue;
+    let t = ((x-a[0])*dx + (y-a[1])*dy)/len2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const px = a[0] + dx*t, py = a[1] + dy*t;
+    if((x-px)*(x-px) + (y-py)*(y-py) <= rr){ cov[i] = 1; s.count++; }
+  }
+  return s.count/s.total >= AUTO_FILL_RATIO;
+}
+function finishNumber(){
+  const n = S.activeNum; if(n === null || !S.numPic) return;
+  S.numBusy = true; S.pendingNext = null;
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  S.strokeQueue = [];
+  endStrokeClip();
+  S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
+  const np = S.numPic, col = np.palette[n], u = np.unionByNum[n];
+  bCtx.save(); bCtx.clip(u, "evenodd"); bCtx.fillStyle = col; bCtx.fillRect(0, 0, SIZE, SIZE); bCtx.restore();
+  blitAll();
+  S.numDone.add(n);
+  lineSvg.querySelectorAll(`.num-label[data-n="${n}"]`).forEach(t => t.classList.add("hid"));
+  const chip = chipTray.querySelector(`.chip[data-n="${n}"]`);
+  if(chip){ chip.classList.remove("active"); chip.classList.add("done"); setTimeout(()=> chip.remove(), 420); }
+  sfxFill();
+  const lab = np.labels.find(l => l.n === n) || {x:384, y:384};
+  spawnBurst(lab.x, lab.y, 16);
+  const next = np.order.find(x => !S.numDone.has(x));
+  if(next === undefined){
+    S.activeNum = null; drawChecker(null);
+    setTimeout(()=> completeNumber(np), 560);
+  }else{
+    setTimeout(()=>{
+      if(S.mode !== "number" || S.numPic !== np) return;
+      S.numBusy = false;
+      activateNumber(next);
+    }, 430);
+  }
+}
+function completeNumber(np){
+  if(S.mode !== "number" || S.numPic !== np) return;
+  S.numBusy = false;
+  sfxWin();
+  spawnFirework(384, 300, 30); spawnFirework(230, 420, 16); spawnFirework(540, 420, 16);
+  markDone(np.id);
+  saveGallery(np.id, np.name);
+  setTimeout(()=>{ if(S.mode === "number" && S.numPic === np) winOverlay.classList.add("show"); }, 520);
+}
+
+/* ================= 파티클 (dirty-rect 클리어) ================= */
+function spawnSparkles(x, y, count=3){
+  if(S.particles.length > 110) return;
+  const cols = ["#FFE07A","#FFB8D0","#C9B5FF","#9BD8FF","#A8E6C4"];
+  for(let i=0;i<count;i++){
+    const a = Math.random()*Math.PI*2, sp = 1.2 + Math.random()*3.4;
+    S.particles.push({ t:"star", x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 1.2,
+      r: 6 + Math.random()*8, c: cols[(Math.random()*cols.length)|0], life: 1, rot: Math.random()*3, vr: (Math.random()-0.5)*0.2 });
+  }
+}
+function spawnBurst(x, y, count=14){
+  const cols = ["#FFE07A","#FF94B4","#B692FF","#7CC4FF","#7FE0B5"];
+  for(let i=0;i<count;i++){
+    const a = Math.random()*Math.PI*2, sp = 2 + Math.random()*4.5;
+    S.particles.push({ t: i%2 ? "star" : "dot", x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2,
+      r: 7 + Math.random()*8, c: cols[i % cols.length], life: 1, rot: Math.random()*3, vr: (Math.random()-0.5)*0.3 });
+  }
+}
+function spawnFirework(x, y, count=24){
+  const cols = ["#FF94B4","#FFE07A","#7CC4FF","#7FE0B5","#B692FF","#FFB366"];
+  for(let i=0;i<count;i++){
+    const a = (Math.PI*2*i)/count + Math.random()*0.25, sp = 2.6 + Math.random()*5.5;
+    S.particles.push({ t: i%2 ? "dot" : "star", x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2.6,
+      r: 8 + Math.random()*9, c: cols[i % cols.length], life: 1, rot: Math.random()*3, vr: (Math.random()-0.5)*0.3 });
+  }
+}
+function drawStarFx(ctx, x, y, r, col, rot){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col;
   ctx.beginPath();
   for(let i=0;i<5;i++){
-    const a1=(i*2*Math.PI)/5-Math.PI/2, a2=a1+Math.PI/5;
-    ctx.lineTo(Math.cos(a1)*r,Math.sin(a1)*r);
-    ctx.lineTo(Math.cos(a2)*r*0.45,Math.sin(a2)*r*0.45);
+    const a1 = (i*2*Math.PI)/5 - Math.PI/2, a2 = a1 + Math.PI/5;
+    ctx.lineTo(Math.cos(a1)*r, Math.sin(a1)*r);
+    ctx.lineTo(Math.cos(a2)*r*0.45, Math.sin(a2)*r*0.45);
   }
   ctx.closePath(); ctx.fill(); ctx.restore();
 }
-function drawHeartFx(ctx,x,y,s,col){
-  ctx.save(); ctx.translate(x,y); ctx.fillStyle=col;
-  ctx.beginPath();
-  ctx.moveTo(0,s*0.3);
-  ctx.bezierCurveTo(-s,-s*0.35,-s*0.55,-s,0,-s*0.42);
-  ctx.bezierCurveTo(s*0.55,-s,s,-s*0.35,0,s*0.3);
-  ctx.fill(); ctx.restore();
-}
-let heartTimer=0;
-/* 시작점 배지 배치(cat 전용): 시작점의 화면 좌표를 구해 배지가 무대 안에 완전히 들어오게 한다.
-   위에 둘 공간(간격 2.1em+배지 높이)이 모자라면 .below로 손가락 가이드 아래에 표시하고,
-   좌우/아래로 넘치면 --badge-dx/--badge-dy로 밀어 넣는다. 배지는 #camera 안이라
-   font-size가 14/cam.s로 역보정돼 화면에서 1em=14px로 고정되므로 em 단위 계산이 그대로 화면 기준이다. */
-let badgeEmW=0, stageW=0, stageH=0;
-function measureStage(){ stageW=stageWrap.clientWidth; stageH=stageWrap.clientHeight; }
-if(window.ResizeObserver) new ResizeObserver(measureStage).observe(stageWrap);
-window.addEventListener("resize",measureStage);
-function placeStartBadge(sp){
-  startBadge.style.left=`${(sp[0]/SIZE)*100}%`;
-  startBadge.style.top=`${(sp[1]/SIZE)*100}%`;
-  startBadge.style.display="block";
-  if(!stageW||!stageH) measureStage();
-  if(!badgeEmW){ /* 배지 너비(em)는 글자가 고정이라 한 번만 재서 캐시 — 매 프레임 강제 레이아웃 방지 */
-    const fs=parseFloat(startBadge.style.fontSize)||14;
-    badgeEmW=startBadge.offsetWidth/fs;
+function fxStep(){
+  const old = S.fxDirty;
+  if(old) fCtx.clearRect(old.x0, old.y0, old.x1-old.x0, old.y1-old.y0);
+  S.fxDirty = null;
+  if(!S.particles.length) return;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for(let i=S.particles.length-1; i>=0; i--){
+    const p = S.particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.rot += p.vr; p.life -= 0.026;
+    if(p.life <= 0){ S.particles.splice(i, 1); continue; }
+    fCtx.globalAlpha = Math.min(1, p.life*1.15);
+    if(p.t === "star") drawStarFx(fCtx, p.x, p.y, p.r, p.c, p.rot);
+    else { fCtx.fillStyle = p.c; fCtx.beginPath(); fCtx.arc(p.x, p.y, p.r*0.5, 0, Math.PI*2); fCtx.fill(); }
+    const rr = p.r + 3;
+    if(p.x-rr < x0) x0 = p.x-rr; if(p.y-rr < y0) y0 = p.y-rr;
+    if(p.x+rr > x1) x1 = p.x+rr; if(p.y+rr > y1) y1 = p.y+rr;
   }
-  const EM=14, bw=badgeEmW*EM, bh=2.25*EM, margin=8; /* 높이=줄높이1.05+패딩.8+테두리.4=2.25em */
-  const sx=(0.5+cam.s*(sp[0]-cam.cx)/SIZE)*stageW;
-  const sy=(0.5+cam.s*(sp[1]-cam.cy)/SIZE)*stageH;
-  const below=sy-2.1*EM-bh<margin;
-  startBadge.classList.toggle("below",below);
-  let dx=0, dy=0;
-  if(sx-bw/2<margin) dx=margin-(sx-bw/2);
-  else if(sx+bw/2>stageW-margin) dx=(stageW-margin)-(sx+bw/2);
-  if(below&&sy+3.9*EM+bh>stageH-margin) dy=(stageH-margin)-(sy+3.9*EM+bh);
-  startBadge.style.setProperty("--badge-dx",(dx/EM)+"em");
-  startBadge.style.setProperty("--badge-dy",(dy/EM)+"em");
-}
-function tick(ts){
-  const t=ts*0.001;
-  if(reduceMotion) cam={...camTarget};
-  else{
-    const k=0.085;
-    cam.cx+=(camTarget.cx-cam.cx)*k;
-    cam.cy+=(camTarget.cy-cam.cy)*k;
-    cam.s+=(camTarget.s-cam.s)*k;
-    if(Math.abs(camTarget.s-cam.s)<0.002&&Math.abs(camTarget.cx-cam.cx)<1.5) cam={...camTarget};
+  fCtx.globalAlpha = 1;
+  if(x1 > x0){
+    S.fxDirty = { x0: Math.max(0, Math.floor(x0)), y0: Math.max(0, Math.floor(y0)),
+                  x1: Math.min(SIZE, Math.ceil(x1)), y1: Math.min(SIZE, Math.ceil(y1)) };
   }
-  applyCamera();
-  if(curPic&&curPic.id==="cat"&&!celebrated&&(stepDone[0]||tool!=="trace")){
-    const blink=(t%3.8)>3.64, eo=$("eyesOpen"), eh=$("eyesHappy");
-    if(eo&&eh){eo.style.display=blink?"none":"block";eh.style.display=blink?"block":"none";}
-  }
-  if(celebrated&&t-heartTimer>0.38){heartTimer=t;spawnHeart();}
-
-  gCtx.clearRect(0,0,SIZE,SIZE);
-  if(isTracing()){
-    const range=curRange();
-    const others=curPic.steps[stepIdx].paths.filter(q=>q!==range.path);
-    const cat=isCat();
-    /* 고양이(cat) 가이드: 미진행 점선은 연회색, 현재 점선은 고대비 주황(#FF6B4A).
-       점선 흐름 42→24, 화살표 28→17로 완화하고 prefers-reduced-motion이면 흐름을 멈춘다. */
-    const dashSpeed=cat?24:42, arrowSpeed=cat?17:28, flowT=reduceMotion?0:t;
-    guideBoost=Math.max(0,guideBoost-0.03);
-    gCtx.save();
-    gCtx.lineCap="round"; gCtx.lineJoin="round";
-    gCtx.strokeStyle=cat?"rgba(148,163,184,0.24)":"rgba(155,114,255,0.16)"; gCtx.lineWidth=9;
-    gCtx.setLineDash([10,16]);
-    others.forEach(pts=>{gCtx.beginPath();pts.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();});
-    gCtx.setLineDash([]);
-    gCtx.strokeStyle=cat?`rgba(255,107,74,${0.20+guideBoost*0.30})`:`rgba(155,114,255,${0.30+guideBoost*0.28})`;
-    gCtx.lineWidth=26/cam.s+4;
-    gCtx.beginPath();range.path.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();
-    gCtx.strokeStyle=cat?"#FF6B4A":"#9B72FF"; gCtx.lineWidth=9/cam.s+1.6;
-    gCtx.setLineDash([12,18]); gCtx.lineDashOffset=-flowT*dashSpeed;
-    gCtx.beginPath();range.path.forEach((p,i)=>i?gCtx.lineTo(p[0],p[1]):gCtx.moveTo(p[0],p[1]));gCtx.stroke();
-    gCtx.setLineDash([]);
-    const arr=dense[stepIdx], len=range.end-range.start;
-    const idx=range.start+Math.floor((flowT*arrowSpeed)%Math.max(1,len-1));
-    const a=arr[idx], b=arr[idx+1];
-    gCtx.translate(a[0],a[1]); gCtx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
-    const as=1.5/cam.s+0.15; gCtx.scale(as,as);
-    gCtx.fillStyle=cat?"#FFE07A":"#FF94B4"; gCtx.strokeStyle=INK; gCtx.lineWidth=3;
-    gCtx.beginPath(); gCtx.moveTo(14,0); gCtx.lineTo(-10,-10); gCtx.lineTo(-5,0); gCtx.lineTo(-10,10);
-    gCtx.closePath(); gCtx.fill(); gCtx.stroke();
-    gCtx.restore();
-    const sp=range.path[0];
-    fingerGuide.style.left=`${(sp[0]/SIZE)*100}%`;
-    fingerGuide.style.top=`${(sp[1]/SIZE)*100}%`;
-    fingerGuide.style.display="block";
-    /* 시작점 배지(cat 전용): 손가락 위에 "여기서 시작" (공간이 모자라면 아래로 — placeStartBadge) */
-    if(cat) placeStartBadge(sp);
-    else startBadge.style.display="none";
-  }else{
-    fingerGuide.style.display="none";
-    startBadge.style.display="none";
-  }
-
-  fCtx.clearRect(0,0,SIZE,SIZE);
-  for(let i=particles.length-1;i>=0;i--){
-    const p=particles[i];
-    p.x+=p.vx; p.y+=p.vy; p.vy+=0.22; p.rot+=0.09; p.life-=0.025;
-    if(p.life<=0){particles.splice(i,1);continue;}
-    fCtx.globalAlpha=p.life;
-    if(p.type==="star") drawStarFx(fCtx,p.x,p.y,p.r,p.c,p.rot);
-    else{fCtx.fillStyle=p.c;fCtx.beginPath();fCtx.arc(p.x,p.y,p.r*0.55,0,Math.PI*2);fCtx.fill();}
-  }
-  for(let i=hearts.length-1;i>=0;i--){
-    const h=hearts[i];
-    h.x+=h.vx+Math.sin(t*3+i)*0.4; h.y+=h.vy; h.life-=0.012;
-    if(h.life<=0){hearts.splice(i,1);continue;}
-    fCtx.globalAlpha=h.life;
-    drawHeartFx(fCtx,h.x,h.y,h.size,h.color);
-  }
-  fCtx.globalAlpha=1;
-  requestAnimationFrame(tick);
 }
 
-/* ================= 버튼 연결 ================= */
-$("btnHome").onclick=()=>{sfxPop();showHome();};
-$("btnUndo").onclick=doUndo;
-$("btnClear").onclick=()=>{sfxPop();$("clearModal").classList.add("open");};
-$("btnClearNo").onclick=()=>$("clearModal").classList.remove("open");
-$("btnClearYes").onclick=()=>{$("clearModal").classList.remove("open");clearAll();};
-$("btnDone").onclick=()=>{
-  if(celebrated&&winShown){fillWinModal();$("winModal").classList.add("open");return;}
-  startCelebrate(true);
-};
-$("btnWinBucket").onclick=()=>{
-  $("winModal").classList.remove("open");
-  if(curPic&&allTraceDone){selectTool("bucket");updateGuideUI();showModeToast("색칠할 곳을 콕 눌러요");}
+/* ================= UI (도구·색·진행) ================= */
+function updateUndoPill(){
+  const has = S.undoStack.length > 0;
+  btnUndo.classList.toggle("off", !has);
+  btnUndo.classList.toggle("on", has);
+}
+function colorPreviewSVG(){
+  if(S.color === "rainbow"){
+    return `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="6" width="32" height="32" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.6"/>
+      <path d="M11 30 C13 16, 18 12, 20 12 C22 12, 23 16, 22 22 C21 28, 23 32, 26 32 C29 32, 30 26, 30 22 C30 16, 32 12, 34 12" fill="none" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 34 C15 22, 19 18, 21 18 C23 18, 24 22, 23 26" fill="none" stroke="#FFD23F" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M17 35 C20 26, 24 24, 27 26 C30 28, 32 32, 34 34" fill="none" stroke="#38BDF8" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M25 12 C27 16, 27 20, 27 24" fill="none" stroke="#7FE0B5" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  }
+  return `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="6" width="32" height="32" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.6"/>
+    <path d="M11 30 C14 16, 19 12, 22 12 C25 12, 26 18, 25 24 C24 30, 28 34, 34 32" fill="none" stroke="${S.color}" stroke-width="7" stroke-linecap="round"/></svg>`;
+}
+function updateColorBtn(){ btnColorPanel.innerHTML = colorPreviewSVG(); }
+function updateToolUI(){
+  toolPanel.querySelectorAll(".tool-opt").forEach(b=>{
+    const on = b.dataset.tool === S.tool;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function updateDetailOpacity(){
+  lineSvg.querySelectorAll(".detail").forEach(g=>{
+    const i = Number(g.dataset.step);
+    let op = 1;
+    if(S.mode === "trace" && !S.allTraceDone && isTracing() && S.tool === "trace")
+      op = S.stepDone[i] ? 1 : (i === S.stepIdx ? 0.5 : 0.15);
+    g.setAttribute("opacity", op);
+  });
+}
+function renderTracePips(){
+  if(!S.pic) return;
+  tracePips.innerHTML = S.pic.steps.map((_,i)=>{
+    const done = S.stepDone[i], active = !S.allTraceDone && i === S.stepIdx;
+    const fill = done ? "#FFD23F" : active ? "#FFEDA6" : "#E7E2F1";
+    return `<span class="pip${done ? " done" : active ? " active" : ""}">${STAR_SVG(fill)}</span>`;
+  }).join("");
+}
+function updateDrawChrome(){
+  const tracing = isTracing();
+  drawScreen.classList.toggle("mode-trace", S.mode === "trace" && tracing);
+  drawScreen.classList.toggle("mode-color", (S.mode === "free") || (S.mode === "trace" && S.allTraceDone));
+  drawScreen.classList.toggle("mode-number", S.mode === "number");
+  tracePips.classList.toggle("show", tracing);
+  btnSkip.classList.toggle("show", tracing);
+  chipTray.classList.toggle("show", S.mode === "number");
+  if(tracing) renderTracePips();
+  updateDetailOpacity();
+}
+function closePanels(){
+  toolPanel.classList.remove("open"); colorPanel.classList.remove("open");
+  btnToolPanel.classList.remove("open"); btnColorPanel.classList.remove("open");
+  btnToolPanel.setAttribute("aria-pressed", "false"); btnColorPanel.setAttribute("aria-pressed", "false");
+}
+function togglePanel(which){
+  const isTool = which === "tool";
+  const panel = isTool ? toolPanel : colorPanel;
+  const btn = isTool ? btnToolPanel : btnColorPanel;
+  const willOpen = !panel.classList.contains("open");
+  closePanels();
+  if(willOpen){
+    panel.classList.add("open"); btn.classList.add("open"); btn.setAttribute("aria-pressed", "true");
+    sfxTap();
+  }
+}
+function pickColor(c){
+  S.color = c; updateColorBtn();
+  colorPanel.querySelectorAll(".swatch").forEach(s=> s.classList.toggle("active", s.dataset.color === c));
   sfxPop();
-};
-$("btnWinKeep").onclick=()=>{$("winModal").classList.remove("open");updateGuideUI();};
-btnZoom.onclick=()=>{zoomOn=!zoomOn;sfxPop();updateGuideUI();};
-btnSkip.onclick=()=>{sfxPop();skipPart();};
-$("btnWinSave").onclick=()=>{downloadPng();};
-$("btnWinHome").onclick=()=>{$("winModal").classList.remove("open");showHome();};
-$("btnWinNext").onclick=()=>{
-  $("winModal").classList.remove("open");
-  if(curPic){
-    const i=PICTURES.findIndex(p=>p.id===curPic.id);
-    openPicture(PICTURES[(i+1)%PICTURES.length].id);
-  }else showHome();
-};
+  closePanels();
+}
+function selectTool(id){
+  S.tool = id; S.hue = Math.random()*360; updateToolUI(); sfxPop();
+  closePanels();
+}
+function buildPanels(){
+  toolPanel.innerHTML = TOOL_DEFS.map(t =>
+    `<button class="tool-opt" data-tool="${t.id}" aria-label="${t.name}" aria-pressed="false">
+      <svg viewBox="0 0 44 44" aria-hidden="true">${t.icon}</svg></button>`).join("");
+  toolPanel.querySelectorAll(".tool-opt").forEach(b => b.onclick = ()=> selectTool(b.dataset.tool));
+  let s = COLORS.map((c,i)=> `<button class="swatch" data-color="${c}" style="background:${c}" aria-label="${COLOR_NAMES[i]} 색"></button>`).join("");
+  s += `<button class="swatch rainbow" data-color="rainbow" aria-label="무지개 색"></button>`;
+  colorPanel.innerHTML = s;
+  colorPanel.querySelectorAll(".swatch").forEach(b => b.onclick = ()=> pickColor(b.dataset.color));
+}
 
-/* 부모 확인 게이트 */
-let gateAns=7;
-$("btnLock").onclick=()=>{
-  const a=2+((Math.random()*6)|0), b=2+((Math.random()*6)|0);
-  gateAns=a+b;
-  $("gateQ").textContent=`${a} + ${b} = ?`;
-  $("gateIn").value=""; $("gateErr").textContent="";
-  $("gateView").style.display="block"; $("panelView").style.display="none";
-  $("parentModal").classList.add("open");
-};
-$("btnGateClose").onclick=()=>$("parentModal").classList.remove("open");
-$("btnPanelClose").onclick=()=>$("parentModal").classList.remove("open");
-$("btnGateOk").onclick=()=>{
-  if(Number($("gateIn").value.trim())===gateAns){
-    $("gateView").style.display="none"; $("panelView").style.display="block";
-  }else $("gateErr").textContent="다시 계산해 주세요";
-};
-$("btnToggleSfx").onclick=e=>{
-  sfxOn=!sfxOn;
-  e.target.textContent=sfxOn?"소리 켜짐":"소리 꺼짐";
-  e.target.classList.toggle("ok",sfxOn);
-};
-$("btnSavePng").onclick=downloadPng;
-$("btnResetAll").onclick=()=>{clearAll();$("parentModal").classList.remove("open");};
+/* ================= 축하 저장(갤러리) ================= */
+function saveGallery(id, name){
+  try{
+    const svgStr = new XMLSerializer().serializeToString(lineSvg);
+    const img = new Image();
+    img.onload = ()=>{
+      const out = document.createElement("canvas"); out.width = out.height = 384;
+      const octx = out.getContext("2d");
+      octx.fillStyle = "#fff"; octx.fillRect(0, 0, 384, 384);
+      octx.drawImage(paintCanvas, 0, 0, 384, 384);
+      octx.drawImage(img, 0, 0, 384, 384);
+      const url = out.toDataURL("image/jpeg", 0.8);
+      gallery = gallery.filter(g => g.id !== id);
+      gallery.unshift({ id, name, url });
+      if(gallery.length > 6) gallery.length = 6;
+      if(!lsSet(LS_KEYS.gallery, JSON.stringify(gallery))){
+        gallery.length = Math.max(1, gallery.length - 1);
+        lsSet(LS_KEYS.gallery, JSON.stringify(gallery));
+      }
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+  }catch(_){}
+}
 
-/* 화면이 숨겨지거나 닫힐 때도 마지막 상태를 저장 */
-document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="hidden"){saveCurrentState();persist();}
+/* ================= rAF 루프 ================= */
+function tick(ts){
+  requestAnimationFrame(tick);
+  if(S.screen !== "draw"){
+    if(S.guideDirty){ gCtx.clearRect(0, 0, SIZE, SIZE); S.guideDirty = false; }
+    if(S.particles.length || S.fxDirty) fxStep();
+    return;
+  }
+  const t = ts*0.001;
+  if(S.camMoving){
+    const k = 0.12;
+    cam.cx += (camTarget.cx - cam.cx)*k; cam.cy += (camTarget.cy - cam.cy)*k; cam.s += (camTarget.s - cam.s)*k;
+    if(Math.abs(camTarget.s - cam.s) < 0.004 && Math.abs(camTarget.cx - cam.cx) < 1.2 && Math.abs(camTarget.cy - cam.cy) < 1.2){
+      cam.cx = camTarget.cx; cam.cy = camTarget.cy; cam.s = camTarget.s; S.camMoving = false;
+    }
+    applyCamera();
+  }
+  if(isTracing()){ drawGuide(t); S.guideDirty = true; }
+  else if(S.guideDirty){
+    gCtx.clearRect(0, 0, SIZE, SIZE); S.guideDirty = false;
+    fingerGuide.style.display = "none"; startRing.style.display = "none"; S.guideKey = "";
+  }
+  if(S.checkAnim){
+    const a = S.checkAnim, p = Math.min(1, (ts - a.t0)/a.dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    if(p >= 1){ S.checkAnim = null; drawChecker(a.n, 9999, a.ax, a.ay); }
+    else drawChecker(a.n, e*1050, a.ax, a.ay);
+  }
+  if(S.particles.length || S.fxDirty) fxStep();
+}
+
+/* ================= 이벤트 바인딩 ================= */
+paintCanvas.addEventListener("pointerdown", onPaintDown);
+paintCanvas.addEventListener("pointermove", onPaintMove);
+paintCanvas.addEventListener("pointerup", onPaintUp);
+paintCanvas.addEventListener("pointercancel", onPaintUp);
+/* 두 번째 손가락의 UI 버튼 탭 차단(획 중 오작동 방지) */
+const blockedPtrs = new Set();
+document.addEventListener("pointerdown", e=>{
+  if(S.activePtr === null || e.pointerId === S.activePtr) return;
+  if(!e.target.closest || !e.target.closest("button")) return;
+  blockedPtrs.add(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+}, true);
+document.addEventListener("click", e=>{
+  if(e.detail === 0) return;
+  if(!e.target.closest || !e.target.closest("button")) return;
+  if(S.activePtr === null && !blockedPtrs.has(e.pointerId)) return;
+  blockedPtrs.delete(e.pointerId);
+  e.preventDefault(); e.stopPropagation();
+}, true);
+["pointerup","pointercancel"].forEach(type => document.addEventListener(type, e=>{
+  if(blockedPtrs.has(e.pointerId)) setTimeout(()=> blockedPtrs.delete(e.pointerId), 1000);
+}, true));
+/* 패널 바깥 탭 → 닫힘 */
+drawScreen.addEventListener("pointerdown", e=>{
+  if(e.target.closest("#toolPanel,#colorPanel,#btnToolPanel,#btnColorPanel")) return;
+  closePanels();
+}, true);
+
+/* 허브·선택 타일 클릭 */
+function onTileClick(e){
+  const t = e.target.closest(".tile"); if(!t) return;
+  if(t.dataset.gallery) return;
+  sfxTap();
+  if(t.dataset.mode === "gallery"){ openGallery(); return; }
+  if(t.dataset.pic){
+    if(S.screen === "pick" && pickScreen.dataset.mode === "number") openByRef("number", t.dataset.pic);
+    else openByRef(t.dataset.mode, t.dataset.pic);
+    return;
+  }
+  openPick(t.dataset.mode);
+}
+hubScreen.addEventListener("click", onTileClick);
+pickScreen.addEventListener("click", e=>{
+  const t = e.target.closest(".tile");
+  if(t && t.dataset.pic){ sfxTap(); openByRef(pickScreen.dataset.mode, t.dataset.pic); }
 });
-window.addEventListener("pagehide",()=>{saveCurrentState();persist();});
+
+$("btnPickBack").onclick = ()=>{ sfxTap(); setScreen("hub"); renderHub(); flashFade(); };
+$("btnGalleryBack").onclick = ()=>{ sfxTap(); setScreen("hub"); renderHub(); flashFade(); };
+btnBack.onclick = ()=>{
+  sfxTap();
+  const m = S.mode, id = S.numPic ? S.numPic.id : null;
+  openPick(m || "free");
+};
+
+btnUndo.onclick = doUndo;
+btnTrash.onclick = ()=>{
+  if(S.mode === "number") return;
+  sfxTap();
+  trashCard.classList.remove("ok-anim");
+  trashModal.classList.add("open");
+};
+btnTrashNo.onclick = ()=>{ sfxTap(); trashModal.classList.remove("open"); };
+btnTrashYes.onclick = ()=>{
+  sfxTap();
+  trashCard.classList.add("ok-anim");
+  setTimeout(()=>{
+    trashModal.classList.remove("open");
+    trashCard.classList.remove("ok-anim");
+    clearPaintOnly();
+  }, 420);
+};
+btnToolPanel.onclick = ()=> togglePanel("tool");
+btnColorPanel.onclick = ()=> togglePanel("color");
+btnSkip.onclick = skipPart;
+
+btnWinHome.onclick = ()=>{ sfxTap(); winOverlay.classList.remove("show"); setScreen("hub"); renderHub(); flashFade(); };
+btnWinReplay.onclick = ()=>{
+  sfxTap(); winOverlay.classList.remove("show");
+  const np = S.numPic;
+  if(np && S.mode === "number") openNumber(np);
+};
+
+/* 방향 잠금 시도(실패 시 조용히 무시) */
+let triedLock = false;
+function tryLockLandscape(){
+  if(triedLock) return; triedLock = true;
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      const p = screen.orientation.lock("landscape");
+      if(p && p.catch) p.catch(()=>{});
+    }
+  }catch(_){}
+}
+window.addEventListener("pointerdown", tryLockLandscape, { once:true });
+
+window.addEventListener("resize", ()=>{ if(S.screen === "draw") measureStage(); });
+window.addEventListener("orientationchange", ()=>{ setTimeout(()=>{ if(S.screen === "draw") measureStage(); }, 250); });
+
+/* ================= 디버그/검증 훅 (읽기 전용) ================= */
+window.__kd = {
+  get state(){
+    const s = S.numCov && S.activeNum !== null && S.numCov[S.activeNum];
+    return {
+      screen: S.screen, mode: S.mode, pickMode: pickScreen.dataset.mode,
+      pic: S.pic ? S.pic.id : null, numPic: S.numPic ? S.numPic.id : null,
+      tool: S.tool, color: S.color, allTraceDone: S.allTraceDone,
+      tracing: isTracing(), stepIdx: S.stepIdx, subIdx: S.subIdx, stepDone: [...S.stepDone],
+      coverage: traceCoverage(),
+      activeNum: S.activeNum, numDone: [...S.numDone], numBusy: S.numBusy,
+      numCoverage: s && s.total ? s.count/s.total : 0,
+      undoLen: S.undoStack.length, particles: S.particles.length,
+      chips: [...chipTray.querySelectorAll(".chip")].map(c => c.dataset.n + (c.classList.contains("active") ? ":active" : "")),
+      panels: { tool: toolPanel.classList.contains("open"), color: colorPanel.classList.contains("open") },
+      trashModal: trashModal.classList.contains("open"),
+      winOverlay: winOverlay.classList.contains("show"),
+      undoOn: btnUndo.classList.contains("on"),
+      pipsShown: tracePips.classList.contains("show"),
+      skipShown: btnSkip.classList.contains("show"),
+      pillsShown: getComputedStyle(document.querySelector(".left-pills")).display !== "none",
+      topRightShown: getComputedStyle(document.querySelector(".top-right")).display !== "none",
+      chipTrayShown: getComputedStyle(chipTray).display !== "none",
+      cam: { cx: cam.cx, cy: cam.cy, s: cam.s },
+      stageRect: S.stageRect ? { left: S.stageRect.left, top: S.stageRect.top, width: S.stageRect.width, height: S.stageRect.height } : null
+    };
+  },
+  TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE,
+  dense(){ return S.dense[S.stepIdx] ? S.dense[S.stepIdx].map(p => [p[0], p[1]]) : null; },
+  range(){ const r = curRange(); return r ? { start: r.start, end: r.end, path: r.path, bbox: r.bbox } : null; },
+  toClient(lx, ly){ const c = logicalToClient(lx, ly); return { x: c[0], y: c[1] }; },
+  inside(i, x, y){ return S.pic ? testCtx.isPointInPath(S.pic.owned[i], x, y, "evenodd") : false; },
+  insideNum(n, x, y){ return S.numPic ? testCtx.isPointInPath(S.numPic.unionByNum[n], x, y, "evenodd") : false; },
+  measureStage,
+  picCount: PICTURES.length, numCount: NUM_PICS.length
+};
 
 /* ================= 시작 ================= */
-loadPersisted();
-buildDock();
-renderHome();
+loadSaved();
+buildPanels();
+updateColorBtn();
+renderHub();
+setScreen("hub");
 requestAnimationFrame(tick);
 })();
 </script>

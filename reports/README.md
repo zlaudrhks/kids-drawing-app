@@ -33,3 +33,4 @@ YYYY-MM-DD-{ai}-{주제}.md
 | 2026-12-27 | 클로드 | Phase 1 착수 전 기술 검토 — 보완점 4가지 | [2026-12-27-claude-phase1-review.md](2026-12-27-claude-phase1-review.md) | 1차 검토(원본 미열람) |
 | 2026-12-27 | 제미나이 | Phase 1 UI 제안서 — 점선 가이드·터치 영역·사운드·완성 피드백 | [2026-12-27-gemini-phase1-ui-plan.md](2026-12-27-gemini-phase1-ui-plan.md) | 1차 제안(원본 미열람) |
 | 2026-12-28 | 뮤즈 | Phase 1 고양이 QA — 헤드리스 Chromium 3기준 검증 + 수정본 2건(배지 가림·획 중 버튼 탭 차단) | [2026-12-28-muse-phase1-cat-qa.md](2026-12-28-muse-phase1-cat-qa.md) | 조건부 가능(실기 확인 대기) |
+| 2026-12-28 | 피클 | Phase 2 가로 풀스크린·사용자 실기 피드백 6건 반영(허브·95%·크레파스 기본·깜빡임 수정·비미부풍 UI·숫자로 색칠하기) | [2026-12-28-phase2-feedback.md](2026-12-28-phase2-feedback.md) | 완료 · 실기 확인 대기 |
