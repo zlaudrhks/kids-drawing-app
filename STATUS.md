@@ -6,7 +6,7 @@
 
 - **Phase 1 — 고양이(`cat`) 1종 통합 패치 머지 완료** (2026-12-28, PR #2 → `main` `6a82ab2`)
 - **남은 관문**: 안드로이드 실기 확인(터치·소리·배지 선명도·성능·C9) → 통과 시 Phase 1 합격 확정
-- **다음 단계**: 비미부 68초 녹화 기반 [`docs/BIMIBOO-SPEC.md`](docs/BIMIBOO-SPEC.md) 작성 완료 (2026-12-28) → Phase 2 방향 결정 (가로 고정·글자 0개·숫자로 색칠하기·Capacitor)
+- **다음 단계**: 비미부 68초 녹화 기반 [`docs/BIMIBOO-SPEC.md`](docs/BIMIBOO-SPEC.md) 작성 완료 (2026-12-28) → **Phase 2 방향 확정: 가로 고정(Landscape lock) · 착수 시점은 Phase 1 안드로이드 실기 테스트 완료 후** (2026-12-28, 사용자 `"가로 고정해주고 테스트후 시작하자"`)
 - **우선 기기**: 안드로이드 폰 (사용자 확정)
 - **기준 원본(3.0)**: Kids Drawing App 3.0 — 1,743줄 · 90,017 bytes · sha256 `3e88d1f0…5014a4` (2026-12-27). git 이력(`32570bf`)에 보존. 현재 `main`의 [`src/index.html`](src/index.html)은 Phase 1 패치 후 1,981줄 · 108,306 bytes · sha256 `f8b300ff…5c3f5dcef7`
 - **합격 기준**(사용자 원문 `"3은 부드러운 터치감, 점섬 따라 그리기 쉬움, 색칠 안삐져나감"`): [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
@@ -24,7 +24,7 @@
 | PR #2 (`phase1-cat` → `main`) | ✅ 머지 완료 | **머지 커밋 `6a82ab2`** (2026-12-28 10:47 KST) — https://github.com/zlaudrhks/kids-drawing-app/pull/2 · 뮤즈 수정본 2건 포함 (`22c2de6`) |
 | 안드로이드 실기 확인 | 🔲 대기 | 실기 터치·사운드·TTS·배지 선명도·`Path2D evenodd`·`createPattern` 성능·30개월 아동 C9 |
 | `docs/BIMIBOO-SPEC.md` | ✅ 완료 | 2026-12-28 작성 — 비미부 68초 녹화(1280×590) 타임라인·캔버스 UI·자유 색칠/숫자로 색칠하기 동작·현재 `main` 차이표·Phase 2 체크리스트·역할별 다음 작업. [문서](docs/BIMIBOO-SPEC.md) |
-| Phase 2 방향 결정 | 🔲 대기 | `BIMIBOO-SPEC.md` §5-3·부록 B의 열린 질문(범위·가로 고정·따라 그리기 이동 여부·패널 내용) — 사용자 확인 필요 |
+| Phase 2 방향 결정 | ✅ 확정 (2026-12-28) | 사용자 `"가로 고정해주고 테스트후 시작하자"` — ① **가로 고정(Landscape lock)** 확정 ② **Phase 1 안드로이드 실기 테스트 완료 후 Phase 2 착수** (`downloads/kids-drawing-app-phase1-cat-final.html` 테스트 대기 유지). 나머지 열린 질문(범위·따라 그리기 이동·패널 내용·숫자판 범위·사운드)은 `BIMIBOO-SPEC.md` 부록 B에 미결로 남음 |
 
 ## AI 역할별 상태
 
@@ -52,6 +52,13 @@
 - **현재 `main`(`1f153a1`) 차이**: 세로 기준·글자 다수·하단 도크 8도구+12색 상시 노출·문구 모달·숫자로 색칠하기 없음·자동 완성 없음 → `BIMIBOO-SPEC.md` §5-2 차이표, §5-3 Phase 2-A~F 체크리스트.
 - **역할별 다음 작업 포인트**: §6 — 클로드(가로 무대·영역 마스크 데이터 모델·커버리지 측정·자동 완성·상태기계·파티클 비용 / Phase 1 회귀), 제미나이(2줄 타일·오리지널 아이콘 세트·접힘형 패널·체커보드 확산·칩 강조·파티클·전환·사운드), 뮤즈(Phase 2 QA 체크리스트·수치 기준·오리지널 가드·가로 실기 계획).
 - **변경 범위**: 문서 2개(`docs/BIMIBOO-SPEC.md` 신규, `STATUS.md` 갱신)만. `src/index.html`·기존 문서·보고서는 건드리지 않음.
+
+## Phase 2 결정 기록 (2026-12-28)
+
+- **사용자 원문**: `"가로 고정해주고 테스트후 시작하자"`
+- **결정 1 — 화면 방향: 가로 고정(Landscape lock) 확정.** Phase 2는 비미부 녹화와 같은 가로 풀스크린 고정(기준 1280×590 ≈2.17:1, 폰 가로 844×390·915×412 대응, `@capacitor/screen-orientation` lock `landscape` + `AndroidManifest` `sensorLandscape`)으로 진행. 세로 회전 권장 오버레이 처리 포함(`BIMIBOO-SPEC.md` §5-3 PHASE 2-A).
+- **결정 2 — 착수 시점: Phase 1 안드로이드 실기 테스트 완료 후 시작.** `downloads/kids-drawing-app-phase1-cat-final.html`(sha256 `f8b300ff…5c3f5dcef7`) 실기 테스트 결과가 나와 Phase 1 합격이 확정된 뒤 Phase 2 지시서(`PHASE2-BRIEF`) 작성·착수. 그 전까지 Issue #1은 OPEN 유지, `src/index.html` 변경 없음.
+- **반영 위치**: `STATUS.md` · `docs/BIMIBOO-SPEC.md` 부록 B(질문 2·3 → ✅ 결정). 나머지 열린 질문 1·4·5·6은 그대로 미결.
 
 ## 남은 선택 항목 (머지 후)
 
@@ -101,5 +108,6 @@
 1. ✅ **(피클)** PR #2 리뷰·머지 (`6a82ab2`, 2026-12-28) · 뮤즈 QA 보고서 커밋 · Issue #1 코멘트 · 현황판 갱신 · 최종 HTML `downloads/kids-drawing-app-phase1-cat-final.html` 전달.
 2. **(사용자)** 안드로이드 폰 실기 확인 — `downloads/kids-drawing-app-phase1-cat-final.html`을 폰에서 열어 ACCEPTANCE §A·⑥(터치·소리·TTS·배지 선명도·성능·아이 1단계 3회 중 2회) 확인 결과를 알려 주면 통과 시 Phase 1 합격 확정·Issue #1 닫기.
 3. ✅ **(피클)** 비미부 68초 녹화(2026-12-27, `1280×590` 가로 녹화) 기반 **`docs/BIMIBOO-SPEC.md`** 작성 완료 (2026-12-28). Issue #1 코멘트로 업로드 안내.
-4. **(사용자)** Phase 2 방향 결정 — `BIMIBOO-SPEC.md` §5-3·부록 B: ① 자유 색칠 + 숫자로 색칠하기 2모드로 범위 한정 여부 ② Phase 1 실기 확인 후 Phase 2 착수 여부 ③ **가로 고정** 확정 여부 ④ 따라 그리기(고양이)는 "그리기" 모드로 유지할지 ⑤ 접힘형 도구·색상 패널 내용 ⑥ 숫자판 그림·난이도 범위·자동 완성 임계값(70~80% 후보) ⑦ 배경음·사운드 세트.
+4. ✅ **(사용자)** Phase 2 방향 결정 — `BIMIBOO-SPEC.md` 부록 B 질문 ②③ 확정(2026-12-28): **가로 고정**, **Phase 1 안드로이드 실기 테스트 완료 후 Phase 2 착수**. 남은 열린 질문(① 범위·따라 그리기 이동, ④ 접힘형 패널 내용, ⑤ 숫자판 그림·난이도·임계값·완성 연출, ⑥ 배경음·사운드 세트)은 실기 테스트와 함께 확인.
 5. **(선택)** 남은 항목(320px·스와치·`shadowBlur`·`getCoalescedEvents`)은 사용자·아이 반응과 함께 우선순위 결정 후 다음 브랜치에서 처리.
+6. **(Phase 2 — 실기 테스트 통과 후)** 가로 고정·글자 0개·숫자로 색칠하기·Capacitor 패키징 지시서 작성 및 착수.
