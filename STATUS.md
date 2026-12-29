@@ -9,6 +9,7 @@
 - **다음 단계**: 비미부 68초 녹화 기반 [`docs/BIMIBOO-SPEC.md`](docs/BIMIBOO-SPEC.md) 작성 완료 (2026-12-28) → **Phase 2 방향 확정: 가로 고정(Landscape lock) · 착수 시점은 Phase 1 안드로이드 실기 테스트 완료 후** (2026-12-28, 사용자 `"가로 고정해주고 테스트후 시작하자"`)
 - **Phase 3 — 비미부급 리뉴얼 & APK 패키징 구성 완료** (`phase3-polish` `fd620c3`, 2026-12-28) — ① 동화풍 선화·3D 젤리 UI ② 타일 줌인·스프링·완성 리액션 ③ 왁스 크레파스 질감·Web Audio 마찰음/마림바·중간 자동저장 ④ `android-capacitor/`(가로 `sensorLandscape`·몰입형 풀스크린) + GitHub Actions 워크플로(로컬 보관 — App `workflows` 권한으로 푸시 차단). 보고서 [reports/2026-12-28-phase3-polish.md](reports/2026-12-28-phase3-polish.md)
 - **Phase 4 — 두께 조절 · 고대비/순차 추적 · 4분할 숫자 색칠 + 마스코트** (`phase4-polish`, 2026-12-29) — ① 글자 없는 3단계 두께 젤리 버튼(0.6×·1×·1.6×) ② 흰 받침 + 진한 파랑 점선 2겹 고대비 가이드·주황 진행 구간·큰 배지 ③ `cursorIdx` 순차 추적(중간/끝 탭·점프 무효, 90% 미통과·95% 통과) ④ 좌상→우상→우하→좌하 4분할 줌인·구역별 번호 칩·구역 완료 꽃가루/패닝·최종 줌아웃 + 오리지널 병아리 마스코트 + 보라 젤리 ↻. 보고서 [reports/2026-12-29-phase4-polish.md](reports/2026-12-29-phase4-polish.md)
+- **Phase 5 — 그리기와 색칠하기 · HiDPI 선명 줌인 · 숫자 색칠 확장** (`phase5-draw-color`, 2026-12-29) — ① 허브 `그리기와 색칠하기` 타일 + 오리지널 캐릭터 3종(아기 공룡·우주 로켓·꽃밭 달팽이): Stage 1 무늬 붓 6종(초코·반짝이·하트·별·방울·무지개)으로 점선 따라 그리기(자동 줌인·순차 추적) → Stage 2 전체 보기 줌아웃 + 영역 클립 자유 색칠(크레파스·마커·반짝이·무늬 롤러·지우개·콕 채우기 + 두께 3단계) + 초록 ▶ 젤리 → Stage 3 테마 애니메이션 피날레(노을 공룡·우주 로켓·정원 달팽이, 흔들·깜빡·반짝) ② `BUF_SCALE=2`로 5개 레이어+paintBuf **1536×1536** 내부 해상도(논리 좌표 768 유지)·`will-change` 제거·`shape-rendering=geometricPrecision` ③ 숫자 색칠은 열면 **전체 보기 1.0× 1.4초 인트로 → 좌상 구역 2.0× 줌인**(탭 스킵, 오탭 없음) ④ `nfish` 16영역·6색 / `nrocket` 16영역·6색 / `nbutterfly` 21영역·7색, 구역별 칩 3~4개. HTML `/workspace/downloads/kids-drawing-app-phase5.html` · 스크린샷 27장. [보고서](reports/2026-12-29-phase5-draw-color.md)
 - **우선 기기**: 안드로이드 폰 (사용자 확정)
 - **기준 원본(3.0)**: Kids Drawing App 3.0 — 1,743줄 · 90,017 bytes · sha256 `3e88d1f0…5014a4` (2026-12-27). git 이력(`32570bf`)에 보존. 현재 `main`의 [`src/index.html`](src/index.html)은 Phase 1 패치 후 1,981줄 · 108,306 bytes · sha256 `f8b300ff…5c3f5dcef7`
 - **합격 기준**(사용자 원문 `"3은 부드러운 터치감, 점섬 따라 그리기 쉬움, 색칠 안삐져나감"`): [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
@@ -28,6 +29,7 @@
 | `docs/BIMIBOO-SPEC.md` | ✅ 완료 | 2026-12-28 작성 — 비미부 68초 녹화(1280×590) 타임라인·캔버스 UI·자유 색칠/숫자로 색칠하기 동작·현재 `main` 차이표·Phase 2 체크리스트·역할별 다음 작업. [문서](docs/BIMIBOO-SPEC.md) |
 | Phase 2 방향 결정 | ✅ 확정 (2026-12-28) | 사용자 `"가로 고정해주고 테스트후 시작하자"` — ① **가로 고정(Landscape lock)** 확정 ② **Phase 1 안드로이드 실기 테스트 완료 후 Phase 2 착수** (`downloads/kids-drawing-app-phase1-cat-final.html` 테스트 대기 유지). 나머지 열린 질문(범위·따라 그리기 이동·패널 내용·숫자판 범위·사운드)은 `BIMIBOO-SPEC.md` 부록 B에 미결로 남음 |
 | Phase 4 (`phase4-polish`) | ✅ 완료 · 실기 확인 대기 | 2026-12-29 — 두께 3단계(`0.6/1/1.6×`, 선 굵기 36/62/98px, 마찰음 게인 0.70/1/1.32)·고대비 점선(대비 6.45:1)·엄격 순차 추적(중간/끝 탭 0점, 90% 미통과·95% 통과)·숫자 4분할 줌인+마스코트/↻. HTML `/workspace/downloads/kids-drawing-app-phase4.html` · 스크린샷 17장. [보고서](reports/2026-12-29-phase4-polish.md) |
+| Phase 5 (`phase5-draw-color`) | ✅ 완료 · 실기 확인 대기 | 2026-12-29 — 그리기와 색칠하기 3단계(무늬 붓 6종 추적 → 영역 클립 색칠 + 무늬·지우개 → 테마 피날레 3종)·HiDPI 1536 캔버스(`BUF_SCALE=2`)·숫자 인트로 전체보기 1.4초→2.0× 줌인·숫자 색칠 16/16/21영역·6/6/7색 확장. `src/index.html` 3,962줄·257,205B·sha256 `d8aee7c7…8c0f7e7`. HTML `/workspace/downloads/kids-drawing-app-phase5.html` · 스크린샷 27장. [보고서](reports/2026-12-29-phase5-draw-color.md) |
 | Phase 3 리뉴얼 (`phase3-polish`) | ✅ 완료 · APK 빌드 대기 | `fd620c3` — 그림체·3D 젤리 UI·연출·크레파스 질감/소리/중간저장·`android-capacitor/` 구성. HTML `/workspace/downloads/kids-drawing-app-phase3.html`. **APK**: 로컬 Node/JDK/SDK 없음 + 워크플로 파일 푸시 차단 → `.github/workflows/build-android-apk.yml`을 GitHub 웹에서 커밋하면 Actions 자동 빌드. [보고서](reports/2026-12-28-phase3-polish.md) |
 
 ## AI 역할별 상태
@@ -118,7 +120,25 @@
 - **검증**: 콘솔 오류 0(844×390·915×412) · 크레파스 361 move `clearRect(≥700²)` 0 · `#camera` 변경 0 · 누출 0 · 유휴/드로잉 중 카메라 변경 0 · 중간 저장 복원(두께·4분할 진행) 통과.
 - **남은 것**: 안드로이드 실기 확인(두께 버튼 터치감·마찰음 차이·패닝·마스코트), APK 워크플로 푸시 차단 유지, 구역 모서리 라운드 클리핑(0~1표본) 여지.
 
+## Phase 5 — 그리기와 색칠하기 · HiDPI 줌인 · 숫자 색칠 확장 (2026-12-29 · `phase5-draw-color`)
+
+- **사용자 지시**: `"그리기와 색칠하기도 추가해줘 그리고 줌인 했을때 화질이 너무 떨어지는것같은데 보완이 되나? 숫자로 색칠하기는 처음에는 전체 모습을 보여줬다가 줌인해서 각 부분 색칠하는것으로 가고 색칠하는 부분이 너무 적어 늘려줘"` (참고 영상 151초 `attachments/2026-12-29/1000049145-…mp4`).
+- **기준**: `phase4-polish` `eff9999` → 브랜치 **`phase5-draw-color`**(`main`·`phase1-cat`·`phase2-landscape`·`phase3-polish`·`phase4-polish` 보존). `src/index.html` 3,223 → **3,962줄 · 257,205 B · sha256 `d8aee7c7107397d0cb57091935dbece172f8152f83a5de71e27b9b28b8c0f7e7`**. `android-capacitor/www/index.html` 동기화. 오리지널 원칙 유지(그림·장면 전부 새 SVG).
+- **① 그리기와 색칠하기 (`drawcolor`)**: 허브 타일(아기 공룡 미리보기) → 캐릭터 3종(아기 공룡 7단계·11영역 / 우주 로켓 7단계·16영역 / 꽃밭 달팽이 7단계·13영역).
+  - Stage 1: Phase 4 순차 추적 엔진 공유(`cursorIdx`·`TRACE_RATIO=0.95`·2겹 고대비 점선), 오른쪽 컴팩트 무늬 붓 트레이 6종(초코·반짝이·하트·별·방울·무지개 — 점별 `coveredStyle` 기록·빈틈 마무리도 현재 붓으로), 외곽선은 자식이 그린 무늬 선이 그대로 외곽선(얼굴 디테일만 SVG·바탕 실루엣은 `checkCanvas`). 카메라 여백 `drawcolor`만 0.70, `#tracePips pointer-events:none`.
+  - Stage 2: 추적선 유지 + `(384,384,1)` 줌아웃, 되돌리기/휴지통·도구/색상 패널(6도구: 크레파스·마커·반짝이·**무늬 롤러**·**지우개**·콕 채우기 + 두께 3단계)·초록 3D 젤리 완성(▶) 버튼, 영역 클립 색칠. `flushDirty`가 dirty 영역 `clearRect` 후 복사하도록 보완(지우개 `destination-out` 반영).
+  - Stage 3: 완성(▶) → `#dcFinale` 테마 장면(공룡=노을 능선·화산·야자수 / 로켓=별밤 우주·행성·달·구름 / 달팽이=정원·꽃·해) 속에서 바탕+색칠+무늬 외곽선 스냅샷 + `dcBounce`·`dcBlink`·반짝이, 홈·보라 ↻ 버튼.
+  - 중간 저장: `drawcolor` 추적 진행(붓 번호 포함)과 Stage 2 복원 모두 확인.
+- **② HiDPI**: `BUF_SCALE=2` → paint/trace/guide/fx/check/paintBuf **1536×1536**, `setTransform(2,0,0,2,0,0)`으로 논리 좌표 768 유지(이중 스케일 없음), dirty-rect 소스 사각형만 ×2, undo/복원 픽셀 수 명시, `#camera.zooming{will-change:auto}`·`shape-rendering:geometricPrecision`. 844×390 DPR 3에서 3.99 px/CSS px, 무늬 획 가장자리 알파 전이 2 device px.
+- **③ 숫자 색칠 인트로**: 열면 전체 보기 `(384,384,1.0)` 1.4초(`NUM_INTRO_MS=1400`, 칩 숨김·체커보드 없음) → `endNumIntro()`가 좌상 구역 2.0×로 줌인. 인트로 중 탭은 스킵만(오탭 0). 측정: 0.18초 `s=1.000` → 2.08초 `(192,192,2)`.
+- **④ 숫자 색칠 확장**: `nfish` 16영역·6색(구역 칩 `[1,2,3,6]/[2,3,5]/[1,4,5]/[1,4,6]`), `nrocket` 16영역·6색(`[1,2,4,5]/[1,2,4,5]/[3,4,5,6]/[2,3,4,6]`), `nbutterfly` 21영역·7색(`[1,2,3,7]/[1,2,4,7]/[4,5,6,7]/[3,5,7]`). 72% 자동 채움·체커보드 확산·4구역 패닝·최종 줌아웃+병아리 마스코트+↻ 유지. `nfish` 4구역 완주 검증.
+- **검증**: 콘솔 오류 0(844×390·915×412) · 크레파스 1,812 pointermove 전체 `clearRect(≥700²)` 0·`#camera` 변경 0 · 따라 그리기 90% 미통과/95% 통과·탭 0점 유지 · 두께 0.6/1/1.6 → 36/61/97 논리 px · `exclAudit()` 0건.
+- **남은 것**: 안드로이드 실기 확인(1536 캔버스 성능·붓 트레이 터치·무늬 스탬프 밀도·피날레 애니메이션), Phase 3 APK 워크플로 푸시 차단 유지, `docs/BIMIBOO-SPEC.md`는 3차 녹화 분석으로 대체(보고서 §2).
+
 ## 다음 액션
+
+0. **(사용자)** `downloads/kids-drawing-app-phase5.html`을 안드로이드 폰에서 열어 Phase 5 실기 확인 — 그리기와 색칠하기(허브 타일 → 아기 공룡 무늬 붓 추적 → 전체 보기 색칠 → ▶ 피날레), 숫자로 색칠하기(전체 모습 1.4초 → 구역 줌인, 확장된 16/16/21영역), 확대 화질.
+0-1. **(선택)** Phase 5를 `main`에 머지할지, 누적 브랜치(`phase5-draw-color`)를 그대로 둘지 결정.
 
 0. **(사용자)** `downloads/kids-drawing-app-phase4.html`을 안드로이드 폰에서 열어 Phase 4 실기 확인 — 두께 3단계 버튼(누르기 쉬움·굵기·소리 차이), 따라 그리기 파랑 점선/주황 진행 구간/순차 추적, 숫자 색칠 4분할 줌인·패닝·마스코트·↻.
 0-1. **(선택)** Phase 4를 `main`에 머지할지, `phase3-polish`→`phase4-polish` 누적 브랜치를 그대로 둘지 결정.

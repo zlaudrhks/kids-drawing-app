@@ -62,7 +62,8 @@
     box-shadow:0 0 0 .5dvh #fff,0 .4dvh 2.4dvh rgba(90,70,130,.22)}
   #drawScreen.mode-number #stageWrap{box-shadow:0 0 0 .45dvh #fff,0 0 0 .95dvh #E2E6EC,0 1dvh 2.4dvh rgba(90,70,130,.2)}
   #camera{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0}
-  #camera.zooming{will-change:transform}
+  /* Phase 5: will-change:transform 은 확대 중 레이어를 1x 비트맵으로 고정해 흐려 보이게 함 → 제거 */
+  #camera.zooming{will-change:auto}
   canvas.layer{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
   #checkCanvas{z-index:1}
   #paintCanvas{z-index:2;pointer-events:auto;touch-action:none}
@@ -113,7 +114,7 @@
   .swatch.active{transform:scale(1.18);box-shadow:0 0 0 .3dvh #fff,0 0 0 .62dvh var(--ink)}
 
   /* 따라 그리기 상단 별 진행 */
-  #tracePips{position:absolute;left:50%;top:1.8dvh;transform:translateX(-50%);display:none;gap:1.5dvh;z-index:30}
+  #tracePips{position:absolute;left:50%;top:1.8dvh;transform:translateX(-50%);display:none;gap:1.5dvh;z-index:30;pointer-events:none}
   #tracePips.show{display:flex}
   .pip{display:grid;place-items:center}
   .pip svg{width:calc(var(--btn)*.8);height:calc(var(--btn)*.8);display:block}
@@ -387,6 +388,75 @@
     #btnNumReplay.show,#numMascot.show,#numMascot .ms-body,#numMascot .ms-blink,#numMascot .ms-wing-l,#numMascot .ms-wing-r,#numMascot .ms-heart,#numMascot .ms-spark{animation:none}
   }
 </style>
+
+<style id="phase5-style">
+  /* ================= Phase 5: HiDPI 선명 확대 · 그리기와 색칠하기 · 숫자 확장 ================= */
+  #lineSvg,.thumb-svg,#dcFinaleSvg{shape-rendering:geometricPrecision}
+  .tbadge.drawcolor{background:#E2F6D2}
+  #pickScreen[data-mode="drawcolor"] .pick-bg{background:linear-gradient(#FFE3A6 0%,#FFF0C9 46%,#FFF5D8 60%,#FFC978 100%)}
+
+  /* ---------- 1. Stage 1: 오른쪽 컴팩트 무늬 붓 트레이 ---------- */
+  #dcBrushTray{position:absolute;right:1.8dvh;top:50%;transform:translateY(-50%);z-index:32;display:none;flex-direction:column;gap:1.05dvh;padding:1.1dvh .95dvh;border-radius:2.1dvh;
+    background:linear-gradient(#FFFFFB 0%,#FFF9E4 60%,#FFF1C8 100%);border:.46dvh solid #fff;
+    box-shadow:inset 0 .45dvh 0 rgba(255,255,255,.9),0 0 0 .32dvh #FFD24D,0 .55dvh 0 rgba(180,130,0,.35),0 1dvh 2dvh rgba(90,70,20,.22)}
+  #dcBrushTray.show{display:flex;animation:jellyPop .3s cubic-bezier(.34,1.56,.64,1)}
+  .dc-brush{width:clamp(34px,8.6dvh,56px);height:clamp(34px,8.6dvh,56px);border-radius:1.5dvh;display:grid;place-items:center;flex:0 0 auto;
+    background:linear-gradient(#FFFFFF 0%,#FFF3E0 58%,#FFE2BA 100%);border:.34dvh solid #fff;
+    box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.92),inset 0 -.4dvh 0 rgba(170,120,70,.18),0 .32dvh 0 rgba(170,120,70,.32),0 .6dvh .9dvh rgba(90,60,20,.14);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
+  .dc-brush svg{width:80%;height:80%;display:block;overflow:visible;pointer-events:none}
+  .dc-brush:active{transform:scale(.88)}
+  .dc-brush.active{background:linear-gradient(#FFFCE4 0%,#FFE886 52%,#FFD23F 100%);transform:scale(1.14);
+    box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .32dvh #fff,0 0 0 .68dvh var(--ink),0 .34dvh 0 #C88A00,0 .6dvh .9dvh rgba(120,80,0,.24)}
+
+  /* ---------- 2. Stage 2 완성(▶) 초록 젤리 버튼 ---------- */
+  #btnDone .done-play{display:none}
+  #drawScreen.mode-drawcolor #btnDone{background:radial-gradient(circle at 35% 28%,#F4FFD0 0%,#A6F08C 32%,#5EDB66 66%,#2FB24E 100%);
+    box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(10,90,40,.28),0 .5dvh 0 #1F8F3E,0 1dvh 1.7dvh rgba(10,70,30,.3);
+    animation:donePulseGreen 1.7s ease-in-out infinite}
+  #drawScreen.mode-drawcolor #btnDone .done-play{display:block}
+  #drawScreen.mode-drawcolor #btnDone .done-star{display:none}
+  #drawScreen.mode-drawcolor #btnDone svg{width:56%;height:56%}
+  @keyframes donePulseGreen{0%,100%{box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(10,90,40,.28),0 .5dvh 0 #1F8F3E,0 1dvh 1.7dvh rgba(10,70,30,.3),0 0 0 0 rgba(120,240,150,.55)}50%{box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(10,90,40,.28),0 .5dvh 0 #1F8F3E,0 1dvh 1.7dvh rgba(10,70,30,.3),0 0 0 1.1dvh rgba(120,240,150,0)}}
+
+  /* ---------- 3. Stage 3 테마 애니메이션 피날레 ---------- */
+  #dcFinale{position:fixed;inset:0;z-index:85;display:none;overflow:hidden;background:#FFB86B}
+  #dcFinale.show{display:block;animation:dcFinaleIn .55s ease both}
+  @keyframes dcFinaleIn{0%{opacity:0;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+  #dcFinaleBg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #dcFinaleBg svg{width:100%;height:100%;display:block}
+  #dcFinaleArt{position:absolute;left:50%;top:50%;width:min(76dvh,58vw);height:min(76dvh,58vw);transform:translate(-50%,-50%);pointer-events:none;
+    filter:drop-shadow(0 .8dvh 1.2dvh rgba(60,30,0,.28))}
+  #dcFinaleArtInner{position:absolute;inset:0;transform-origin:50% 100%;animation:dcBounce 1.5s ease-in-out infinite}
+  #dcFinaleArt canvas,#dcFinaleSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #dcFinalePaint{z-index:1}
+  #dcFinaleTrace{z-index:2}
+  #dcFinaleSvg{z-index:3;overflow:visible}
+  @keyframes dcBounce{0%,100%{transform:translateY(0) scale(1,1) rotate(-1.6deg)}25%{transform:translateY(-3.5%) scale(.985,1.02) rotate(1.2deg)}50%{transform:translateY(0) scale(1.02,.985) rotate(1.8deg)}75%{transform:translateY(-2.2%) scale(.99,1.01) rotate(-1.2deg)}}
+  #dcFinaleSvg #eyesOpen{transform-box:fill-box;transform-origin:center;animation:dcBlink 2.1s infinite}
+  @keyframes dcBlink{0%,82%,100%{transform:scaleY(1)}86%,92%{transform:scaleY(.08)}}
+  #dcFinaleSvg #eyesHappy{display:none}
+  #dcFinale .dc-tw{animation:dcTwinkle 1.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+  #dcFinale .dc-tw.d2{animation-delay:.35s}
+  #dcFinale .dc-tw.d3{animation-delay:.75s}
+  #dcFinale .dc-tw.d4{animation-delay:1.05s}
+  @keyframes dcTwinkle{from{opacity:.25;transform:scale(.75)}to{opacity:1;transform:scale(1.2)}}
+  #dcFinale .dc-float{animation:dcFloat 3.4s ease-in-out infinite alternate}
+  @keyframes dcFloat{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-14px) rotate(5deg)}}
+  #dcFinale .dc-sway{transform-box:fill-box;transform-origin:50% 100%;animation:dcSway 2.8s ease-in-out infinite alternate}
+  @keyframes dcSway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}
+  #btnDcHome,#btnDcReplay{position:absolute;bottom:2.6dvh;width:calc(var(--btn)*1.24);height:calc(var(--btn)*1.24);border-radius:1.9dvh;z-index:88;display:grid;place-items:center;border:.42dvh solid #fff;
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1);animation:replayPop .55s cubic-bezier(.34,1.56,.64,1) both}
+  #btnDcHome{left:2.6dvh;background:radial-gradient(circle at 34% 26%,#FFFBD0 0%,#FFE06A 38%,#FFC22E 70%,#EFA800 100%);
+    box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.82),inset 0 -.6dvh 0 rgba(170,104,0,.3),0 .5dvh 0 #C88A00,0 1dvh 1.7dvh rgba(120,80,0,.3)}
+  #btnDcReplay{right:2.6dvh;background:radial-gradient(circle at 34% 26%,#F6EEFF 0%,#CFB0FF 36%,#9E70FF 68%,#7B4CE8 100%);
+    box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(60,20,140,.3),0 .5dvh 0 #5B33C0,0 1dvh 1.7dvh rgba(50,20,120,.3);animation-delay:.18s}
+  #btnDcHome:active,#btnDcReplay:active{transform:translateY(.4dvh) scale(.88)}
+  #btnDcHome svg,#btnDcReplay svg{width:60%;height:60%}
+  @media(prefers-reduced-motion:reduce){
+    #dcFinale.show,#dcFinaleArtInner,#dcFinaleSvg #eyesOpen,#dcFinale .dc-tw,#dcFinale .dc-float,#dcFinale .dc-sway,#btnDcHome,#btnDcReplay,#dcBrushTray.show{animation:none}
+  }
+</style>
 </head>
 <body>
 <div id="app">
@@ -436,12 +506,13 @@
     <div id="stageWrap">
       <div id="paperTex" aria-hidden="true"></div>
       <div id="camera">
-        <canvas id="checkCanvas" class="layer" width="768" height="768"></canvas>
-        <canvas id="paintCanvas" class="layer" width="768" height="768"></canvas>
-        <canvas id="traceCanvas" class="layer" width="768" height="768"></canvas>
-        <svg id="lineSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-        <canvas id="guideCanvas" class="layer" width="768" height="768"></canvas>
-        <canvas id="fxCanvas" class="layer" width="768" height="768"></canvas>
+        <!-- Phase 5: 내부 픽셀 해상도 1536x1536 (BUF_SCALE=2, 논리 좌표계는 768 유지) -->
+        <canvas id="checkCanvas" class="layer" width="1536" height="1536"></canvas>
+        <canvas id="paintCanvas" class="layer" width="1536" height="1536"></canvas>
+        <canvas id="traceCanvas" class="layer" width="1536" height="1536"></canvas>
+        <svg id="lineSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="geometricPrecision"></svg>
+        <canvas id="guideCanvas" class="layer" width="1536" height="1536"></canvas>
+        <canvas id="fxCanvas" class="layer" width="1536" height="1536"></canvas>
         <div id="fingerGuide" aria-hidden="true">
           <svg class="bounce" viewBox="0 0 64 64">
             <path d="M27 8 C23 8, 21 12, 21 16 V34 L17 30 C14 27, 9 28, 8 32 C7 35, 9 38, 12 41 L24 54 C27 57, 32 59, 38 59 C47 59, 53 52, 53 43 V27 C53 23, 49 21, 46 23 C45 19, 41 18, 38 20 C37 16, 33 15, 31 17 V16 C31 11, 30 8, 27 8 Z"
@@ -492,12 +563,17 @@
       <svg viewBox="0 0 28 28" fill="#4A3728" aria-hidden="true"><path d="M6 5l9 9-9 9z"/><path d="M15 5l9 9-9 9z" opacity=".45"/></svg>
     </button>
     <button id="btnDone" aria-label="완성!">
-      <svg viewBox="0 0 28 28" aria-hidden="true">
+      <svg class="done-star" viewBox="0 0 28 28" aria-hidden="true">
         <path d="M14 3 l3.1 6.4 7 1 -5.1 4.9 1.2 7L14 19l-6.2 3.3 1.2-7L3.9 10.4l7-1Z" fill="#FFE979" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
         <path d="M21.6 3.4 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1-2.2 -2.2-1 2.2-1Z" fill="#fff" opacity=".9"/>
       </svg>
+      <svg class="done-play" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M8 4.6 L23 14 L8 23.4 Z" fill="#fff" stroke="#E9FFE0" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
     </button>
     <div id="chipTray" aria-label="번호 고르기"></div>
+    <!-- Phase 5: 그리기와 색칠하기 Stage 1 — 오른쪽 컴팩트 무늬 붓 트레이 -->
+    <div id="dcBrushTray" aria-label="무늬 붓 고르기"></div>
     <!-- Phase 4: 숫자 색칠 완성 — 보라 젤리 다시 하기(↻) + 오리지널 마스코트(병아리) -->
     <button id="btnNumReplay" aria-label="다시 하기">
       <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -603,6 +679,27 @@
   </div>
 </div>
 
+<!-- Phase 5: 그리기와 색칠하기 Stage 3 — 테마 애니메이션 피날레 -->
+<div id="dcFinale" role="dialog" aria-modal="true" aria-label="완성!">
+  <div id="dcFinaleBg" aria-hidden="true"></div>
+  <div id="dcFinaleArt" aria-hidden="true">
+    <div id="dcFinaleArtInner">
+      <canvas id="dcFinalePaint"></canvas>
+      <canvas id="dcFinaleTrace"></canvas>
+      <svg id="dcFinaleSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision"></svg>
+    </div>
+  </div>
+  <button id="btnDcHome" aria-label="처음으로">
+    <svg viewBox="0 0 28 28" fill="none" stroke="#4A3728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13L14 5l9 8"/><path d="M8 11v11h12V11"/></svg>
+  </button>
+  <button id="btnDcReplay" aria-label="다시 하기">
+    <svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M35 22a13 13 0 1 1-3.9-9.3" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M32 6.5v8.2h-8.2" fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+
 <div id="fade"></div>
 <div id="rotateOverlay" aria-hidden="true">
   <svg viewBox="0 0 120 120" fill="none">
@@ -616,6 +713,7 @@
 (() => {
 "use strict";
 const SIZE = 768, INK = "#4A3728";
+const BUF_SCALE = 2, BUF_PX = SIZE * BUF_SCALE; // Phase 5: HiDPI 내부 픽셀 배율 — 논리 좌표계(SIZE=768)는 그대로
 
 /* ================= 그림 데이터 =================
    regions: 콕 눌러 채우는 영역 (작은 영역부터 검사)
@@ -1070,6 +1168,148 @@ const FAIRY = {
   steps:[]
 };
 PICTURES.push(FAIRY);
+
+/* ================= Phase 5: 그리기와 색칠하기(무늬 붓 추적 → 전체 색칠 → 테마 피날레) 데이터 (오리지널) =================
+   regions: Stage 2 자유 색칠 영역(region-clipped) · base: Stage 1 실루엣/미리보기 바탕색
+   steps: Stage 1 무늬 붓으로 따라 그릴 부분들 (Phase 4 순차 추적 엔진 그대로 사용) · scene: Stage 3 테마 배경 */
+const CL = pts => [...pts, pts[0]];
+const pd = pts => { const s = smoothPolyline(pts, 9); return "M " + s.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L ") + " Z"; };
+const flowerPts = (cx, cy, R, rot=0, n=34) => {
+  const p=[]; for(let i=0;i<n;i++){ const a=(i/n)*Math.PI*2; const rr=R*(0.76+0.24*Math.cos(5*(a+rot))); p.push([cx+rr*Math.cos(a), cy+rr*Math.sin(a)]); }
+  p.push([p[0][0], p[0][1]]); return p;
+};
+
+/* ----- 아기 공룡(브라키오사우루스) ----- */
+const DINO_NECK = CL([[250,146],[234,210],[254,286],[296,354],[392,378],[440,346],[384,292],[346,236],[326,150]]);
+const DINO_FL   = CL([[322,522],[314,578],[318,626],[300,648],[352,654],[398,650],[382,628],[390,578],[390,520]]);
+const DINO_BL   = CL([[476,522],[468,580],[472,634],[456,656],[512,660],[556,654],[540,632],[548,580],[548,522]]);
+const DINO_TAIL = CL([[588,430],[650,406],[716,358],[706,408],[652,458],[598,498],[572,478]]);
+const DINO_SPOTS = [[386,420,24],[474,398,21],[540,420,22],[360,290,18]];
+const DINO = {
+  id:"dino", name:"아기 공룡", cat:"drawcolor", scene:"dino", strokeW:15,
+  regions:[
+    {name:"머리", base:"#BFE8FF", d:E(282,138,68,50)},
+    {name:"무늬 1", base:"#FFE07A", d:E(386,420,24,24)},
+    {name:"무늬 2", base:"#FFE07A", d:E(474,398,21,21)},
+    {name:"무늬 3", base:"#FFE07A", d:E(540,420,22,22)},
+    {name:"무늬 4", base:"#FFE07A", d:E(360,290,18,18)},
+    {name:"앞다리", base:"#A9DCF7", d:pd(DINO_FL)},
+    {name:"뒷다리", base:"#A9DCF7", d:pd(DINO_BL)},
+    {name:"꼬리", base:"#BFE8FF", d:pd(DINO_TAIL)},
+    {name:"배", base:"#FFF3B8", d:E(432,522,112,48)},
+    {name:"목", base:"#BFE8FF", d:pd(DINO_NECK)},
+    {name:"몸통", base:"#BFE8FF", d:E(432,458,176,114)}
+  ],
+  steps:[
+    {paths:[ePts(282,138,68,50,-90,270,18)]},
+    {paths:[DINO_NECK]},
+    {paths:[ePts(432,458,176,114,-90,270,28)]},
+    {paths:[DINO_FL]},
+    {paths:[DINO_BL]},
+    {paths:[DINO_TAIL]},
+    {paths:DINO_SPOTS.map(([cx,cy,r]) => ePts(cx,cy,r,r,-90,270,10))}
+  ],
+  details:[`<g id="eyesOpen"><ellipse cx="258" cy="126" rx="12" ry="15" fill="${INK}"/><circle cx="262" cy="121" r="4.6" fill="#fff"/><circle cx="254" cy="131" r="2.2" fill="#fff"/></g>
+     <g id="eyesHappy" style="display:none"><path d="M242 128 C249 112, 267 112, 274 128" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g>
+     <circle cx="236" cy="146" r="4" fill="${INK}" opacity=".75"/>
+     <path d="M222 156 C238 172, 264 174, 282 162" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
+     <ellipse cx="298" cy="158" rx="18" ry="10" fill="#FF94B4" opacity=".55"/>
+     <path d="M 414 350 L 426 300 L 452 350 Z" fill="#FFE07A" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/>
+     <path d="M 470 352 L 486 306 L 508 356 Z" fill="#FFE07A" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/>
+     <path d="M 522 364 L 542 322 L 562 380 Z" fill="#FFE07A" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/>
+     <path d="M 316 638 C 322 646, 326 650, 334 652 M 344 642 C 346 648, 350 652, 356 654 M 470 648 C 474 654, 478 656, 486 658 M 498 648 C 502 654, 506 656, 514 658" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+     <path d="M 580 448 C 590 438, 604 428, 616 422" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+     <path d="M 280 534 C 320 560, 350 566, 384 566 M 480 566 C 516 566, 548 556, 578 534" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".3"/>`]
+};
+
+/* ----- 우주 로켓 ----- */
+const RK_NOSE = CL([[384,74],[404,90],[426,116],[444,148],[452,182],[458,222],[420,210],[384,206],[348,210],[310,222],[316,182],[324,148],[342,116],[364,90]]);
+const RK_BODY = CL([[310,226],[296,300],[292,384],[298,460],[306,520],[322,546],[352,558],[384,558],[416,558],[446,546],[462,520],[470,460],[474,384],[478,300],[458,226]]);
+const RK_FL   = CL([[300,420],[268,452],[236,496],[210,548],[196,592],[248,570],[296,542],[320,500]]);
+const RK_FR   = CL([[468,420],[500,452],[532,496],[558,548],[572,592],[520,570],[472,542],[448,500]]);
+const RK_FC   = CL([[384,452],[368,498],[362,548],[366,582],[384,586],[402,582],[406,548],[400,498]]);
+const RK_FO   = CL([[340,562],[346,620],[362,670],[384,716],[406,670],[422,620],[428,562],[404,584],[384,576],[364,584]]);
+const RK_FI   = CL([[364,574],[372,614],[384,664],[396,614],[404,574],[394,584],[374,584]]);
+const ROCKET = {
+  id:"drocket", name:"우주 로켓", cat:"drawcolor", scene:"rocket", strokeW:15,
+  regions:[
+    {name:"창 유리", base:"#BDEBFF", d:E(384,300,42,42)},
+    {name:"창 테두리", base:"#FFE07A", excl:[0], d:E(384,300,64,64)},
+    {name:"콧등", base:"#FF8A7A", d:"M 384 74 C 404 90, 426 116, 444 148 C 452 182, 458 204, 458 222 C 420 210, 348 210, 310 222 C 310 204, 316 182, 324 148 C 342 116, 364 90, 384 74 Z"},
+    {name:"위 몸통", base:"#FFF1B8", excl:[0,1], d:"M 310 222 C 348 210, 420 210, 458 222 L 470 384 L 298 384 Z"},
+    {name:"가운데 날개", base:"#FF7F6E", d:pd(RK_FC)},
+    {name:"안쪽 불꽃", base:"#FFE07A", d:pd(RK_FI)},
+    {name:"바깥 불꽃", base:"#FFB366", d:pd(RK_FO)},
+    {name:"왼쪽 날개", base:"#FF9F5A", d:pd(RK_FL)},
+    {name:"오른쪽 날개", base:"#FF9F5A", d:pd(RK_FR)},
+    {name:"아래 몸통", base:"#FFD98A", d:"M 298 384 L 470 384 L 462 520 C 448 544, 420 558, 384 558 C 348 558, 320 544, 306 520 Z"},
+    {name:"별 1", base:"#FFE07A", d:starD(150,400,34,14)},
+    {name:"별 2", base:"#FFE07A", d:starD(640,420,32,13)},
+    {name:"별 3", base:"#FFE07A", d:starD(628,176,28,12)},
+    {name:"행성", base:"#C7B6FF", d:E(120,180,44,44)},
+    {name:"달", base:"#FFF3C4", d:E(652,560,28,28)},
+    {name:"구름", base:"#E6F4FF", d:"M 596 654 C 578 654, 568 640, 576 628 C 580 616, 596 612, 606 620 C 614 606, 640 606, 648 620 C 664 616, 678 628, 672 642 C 666 652, 652 654, 640 654 Z"}
+  ],
+  steps:[
+    {paths:[RK_NOSE]},
+    {paths:[RK_BODY]},
+    {paths:[ePts(384,300,64,64,-90,270,16)]},
+    {paths:[RK_FL]},
+    {paths:[RK_FR]},
+    {paths:[RK_FC]},
+    {paths:[RK_FO, RK_FI]}
+  ],
+  details:[`<g id="eyesOpen"><ellipse cx="368" cy="296" rx="8" ry="10.5" fill="${INK}"/><circle cx="371" cy="292" r="3.2" fill="#fff"/><ellipse cx="400" cy="296" rx="8" ry="10.5" fill="${INK}"/><circle cx="403" cy="292" r="3.2" fill="#fff"/></g>
+     <g id="eyesHappy" style="display:none"><path d="M356 298 C362 286, 376 286, 382 298" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><path d="M388 298 C394 286, 408 286, 414 298" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/></g>
+     <path d="M 374 314 C 380 323, 390 323, 396 314" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+     <ellipse cx="344" cy="314" rx="11" ry="6.5" fill="#FF94B4" opacity=".55"/><ellipse cx="424" cy="314" rx="11" ry="6.5" fill="#FF94B4" opacity=".55"/>
+     <path d="M 324 244 C 350 232, 420 232, 446 244" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+     <circle cx="330" cy="420" r="6" fill="${INK}" opacity=".3"/><circle cx="438" cy="420" r="6" fill="${INK}" opacity=".3"/>
+     <path d="M 316 506 C 350 520, 420 520, 454 506" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+     <ellipse cx="120" cy="180" rx="30" ry="10" fill="none" stroke="#fff" stroke-width="5" opacity=".7" transform="rotate(-18 120 180)"/>
+     <path d="M 606 642 C 620 636, 636 636, 650 642" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".3"/>`]
+};
+
+/* ----- 꽃밭 달팽이 ----- */
+const SN_BODY = CL([[128,606],[196,562],[300,544],[400,548],[470,552],[540,540],[578,516],[596,472],[600,446],[624,456],[626,504],[606,560],[560,600],[460,618],[340,622],[230,624],[150,620]]);
+const SN_LEAF1 = CL([[150,660],[190,636],[246,640],[268,672],[228,692],[176,690]]);
+const SN_LEAF2 = CL([[590,650],[630,626],[686,632],[704,664],[664,684],[614,680]]);
+const SNAIL = {
+  id:"dsnail", name:"꽃밭 달팽이", cat:"drawcolor", scene:"snail", strokeW:15,
+  regions:[
+    {name:"껍데기 안쪽", base:"#FFE7A8", d:E(350,420,94,90)},
+    {name:"껍데기 바깥", base:"#FFC6D6", d:E(350,420,158,152)},
+    {name:"꽃 1 가운데", base:"#FFF2B0", d:E(118,186,22,22)},
+    {name:"꽃 1 꽃잎", base:"#FF9EC0", excl:[2], d:pd(flowerPts(118,186,64))},
+    {name:"꽃 2 가운데", base:"#FFF2B0", d:E(654,176,20,20)},
+    {name:"꽃 2 꽃잎", base:"#C7B6FF", excl:[4], d:pd(flowerPts(654,176,56,0.3))},
+    {name:"꽃 3 가운데", base:"#FFF2B0", d:E(104,420,18,18)},
+    {name:"꽃 3 꽃잎", base:"#FFB366", excl:[6], d:pd(flowerPts(104,420,50,0.6))},
+    {name:"잎 1", base:"#9FE6B0", d:pd(SN_LEAF1)},
+    {name:"잎 2", base:"#9FE6B0", d:pd(SN_LEAF2)},
+    {name:"볼터치", base:"#FFAFC8", d:E(566,520,20,20)},
+    {name:"머리", base:"#C4F2D8", d:E(588,486,46,44)},
+    {name:"몸통", base:"#C4F2D8", d:pd(SN_BODY)}
+  ],
+  steps:[
+    {paths:[ePts(350,420,158,152,-90,270,26)]},
+    {paths:[ePts(350,420,94,90,-90,270,20)]},
+    {paths:[SN_BODY]},
+    {paths:[ePts(588,486,46,44,-90,270,14)]},
+    {paths:[flowerPts(118,186,64), ePts(118,186,22,22,-90,270,10)]},
+    {paths:[flowerPts(654,176,56,0.3), ePts(654,176,20,20,-90,270,10)]},
+    {paths:[flowerPts(104,420,50,0.6), ePts(104,420,18,18,-90,270,10)]}
+  ],
+  details:[`<g id="eyesOpen"><circle cx="548" cy="390" r="13" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="551" cy="392" r="5.5" fill="${INK}"/><circle cx="606" cy="384" r="13" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="609" cy="386" r="5.5" fill="${INK}"/></g>
+     <g id="eyesHappy" style="display:none"><path d="M537 392 C542 380, 556 380, 561 392" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M595 386 C600 374, 614 374, 619 386" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
+     <path d="M 560 452 C 556 430, 550 408, 548 398 M 596 446 C 600 414, 604 398, 606 392" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+     <path d="M 572 512 C 582 524, 598 524, 608 512" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
+     <path d="M 350 420 C 374 394, 416 402, 422 436 C 430 476, 384 504, 344 490 C 294 470, 284 408, 320 370 C 358 330, 432 336, 464 386 C 486 420, 480 462, 456 490" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".55"/>
+     <path d="M 350 420 C 360 408, 382 410, 386 428" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+     <path d="M 240 568 C 280 580, 330 586, 380 584" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`]
+};
+const DC_PICS = [DINO, ROCKET, SNAIL];
+DC_PICS.forEach(p => PICTURES.push(p));
 PICTURES.forEach(p=>{
   if(!p.regionPaths){
     p.regionPaths = p.regions.map(r => new Path2D(r.d));
@@ -1110,64 +1350,101 @@ PICTURES.forEach(p=>{
   }
 });
 
-/* ================= 숫자로 색칠하기 데이터 (오리지널) ================= */
+/* ================= 숫자로 색칠하기 데이터 (오리지널) — Phase 5: 12~21개 영역 · 6~7색 대폭 확장 ================= */
 const NUM_PICS = [
-    { id:"nfish", name:"물고기", diff:1, order:[1,2,3],
-    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185"},
+  /* ----- 물고기: 16영역 · 6색 (1 보라 · 2 하늘 · 3 분홍 · 4 초록 · 5 노랑 · 6 주황) ----- */
+  { id:"nfish", name:"물고기", diff:1, order:[1,2,3,4,5,6],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185", 4:"#34D399", 5:"#FBBF24", 6:"#FB923C"},
     regions:[
-      {n:1, excl:[1,2], d:"M 120 384 C 152 292, 286 238, 414 266 C 492 284, 548 342, 566 384 C 548 426, 492 484, 414 502 C 286 530, 152 476, 120 384 Z"},
-      {n:2, d:E(286,384,42,38)},
-      {n:3, d:E(436,372,32,28)},
-      {n:2, d:"M 548 384 C 588 342, 630 292, 678 266 C 662 340, 662 428, 678 502 C 630 476, 588 426, 548 384 Z"},
-      {n:3, d:"M 300 270 C 322 206, 392 172, 448 186 C 424 214, 406 244, 400 268 C 366 262, 330 264, 300 270 Z"},
-      {n:3, d:"M 282 492 C 302 542, 360 568, 420 560 C 398 540, 380 514, 372 490 C 342 492, 310 492, 282 492 Z"},
-      {n:2, d:E(170,206,30,30)},
-      {n:3, d:E(242,140,22,22)}
+      {n:6, d:E(206,424,30,30)},                                                                                         /* 0 볼터치 */
+      {n:1, excl:[0], d:"M 118 384 C 140 306, 206 262, 282 268 C 300 306, 306 344, 306 384 C 306 424, 300 462, 282 500 C 206 506, 140 462, 118 384 Z"}, /* 1 머리 */
+      {n:6, d:"M 298 352 C 336 358, 366 380, 378 420 C 344 424, 314 406, 294 380 Z"},                                    /* 2 가슴지느러미 */
+      {n:3, d:E(150,168,30,30)},                                                                                         /* 3 방울 1 */
+      {n:2, d:E(226,108,22,22)},                                                                                         /* 4 방울 2 */
+      {n:5, d:E(604,132,32,32)},                                                                                         /* 5 방울 3 */
+      {n:3, d:E(672,214,22,22)},                                                                                         /* 6 방울 4 */
+      {n:2, d:"M 340 268 C 366 196, 430 168, 486 190 C 464 212, 450 240, 446 262 C 410 262, 374 264, 340 268 Z"},        /* 7 등지느러미 */
+      {n:5, d:"M 546 338 C 596 304, 646 272, 696 254 C 680 322, 680 446, 696 514 C 646 496, 596 464, 546 430 Z"},        /* 8 꼬리지느러미 */
+      {n:2, d:"M 282 268 C 350 250, 430 250, 486 276 C 514 290, 534 310, 548 332 L 548 358 C 500 336, 430 326, 360 328 C 332 330, 306 336, 288 344 Z"}, /* 9 윗몸통 */
+      {n:3, d:"M 288 344 C 306 336, 332 330, 360 328 C 430 326, 500 336, 548 358 L 548 388 C 500 385, 440 384, 384 385 C 350 385, 320 386, 286 388 Z"}, /* 10 가운데 줄무늬 */
+      {n:4, d:"M 286 388 C 320 386, 350 385, 384 385 C 440 384, 500 385, 548 388 L 548 430 C 500 470, 420 508, 320 506 C 304 506, 292 504, 282 500 Z"}, /* 11 아랫몸통 */
+      {n:4, d:"M 360 500 C 382 560, 440 588, 500 574 C 478 550, 462 526, 456 500 C 424 502, 392 502, 360 500 Z"},        /* 12 배지느러미 */
+      {n:6, d:"M 86 720 C 60 660, 110 620, 82 560 C 106 560, 116 586, 112 612 C 132 596, 148 604, 152 630 C 136 636, 128 652, 134 676 C 148 664, 164 672, 166 694 C 142 714, 112 722, 86 720 Z"}, /* 13 해초 */
+      {n:5, d:"M 622 700 C 616 660, 632 640, 640 612 C 646 636, 660 624, 668 596 C 678 622, 672 650, 692 636 C 690 664, 676 684, 674 700 Z"}, /* 14 산호 */
+      {n:1, d:starD(520,650,40,18)}                                                                                      /* 15 불가사리 */
     ],
     details:`<g id="eyesOpen"><ellipse cx="216" cy="344" rx="17" ry="21" fill="${INK}"/><circle cx="222" cy="336" r="7" fill="#fff"/><circle cx="210" cy="351" r="3" fill="#fff"/></g>
       <g id="eyesHappy" style="display:none"><path d="M196 348 C204 324, 230 324, 238 348" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/></g>
-      <path d="M168 418 C186 440, 218 440, 234 418" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="272" cy="408" rx="24" ry="14" fill="#FF94B4" opacity="0.45"/>`
+      <path d="M 160 396 C 178 420, 214 424, 232 404" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 250 300 C 274 340, 274 430, 250 470" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".4"/>
+      <path d="M 322 384 C 346 388, 366 400, 380 416" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <path d="M 590 352 C 622 344, 650 322, 668 292 M 590 414 C 622 426, 650 448, 668 476" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".28"/>
+      <path d="M 386 240 C 398 220, 406 204, 408 190 M 452 224 C 456 214, 458 204, 458 196" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".28"/>
+      <path d="M 392 520 C 404 538, 416 550, 432 560 M 444 520 C 444 534, 446 546, 450 556" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".28"/>`
   },
-{ id:"nrocket", name:"로켓", diff:2, order:[1,2,3],
-    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB923C"},
+  /* ----- 로켓: 16영역 · 6색 (1 보라 · 2 하늘 · 3 주황 · 4 노랑 · 5 장미 · 6 초록) ----- */
+  { id:"nrocket", name:"로켓", diff:2, order:[1,2,3,4,5,6],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB923C", 4:"#FACC15", 5:"#FB7185", 6:"#34D399"},
     regions:[
-      {n:1, excl:[1], d:"M384 88 C472 180, 502 342, 482 562 C432 602, 336 602, 286 562 C266 342, 296 180, 384 88 Z"},
-      {n:2, d:E(384,332,60,60)},
-      {n:3, d:"M274 474 C224 524, 210 592, 232 644 L312 584 Z"},
-      {n:3, d:"M494 474 C544 524, 558 592, 536 644 L456 584 Z"},
-      {n:3, d:"M338 598 C348 672, 384 716, 384 716 C384 716, 420 672, 430 598 C402 626, 366 626, 338 598 Z"},
-      {n:2, d:starD(160,230,34,14)},
-      {n:2, d:starD(612,170,28,12)},
-      {n:2, d:starD(600,560,26,11)}
+      {n:5, d:E(384,300,42,42)},                                                                                         /* 0 창 유리 */
+      {n:4, excl:[0], d:E(384,300,64,64)},                                                                               /* 1 창 테두리 */
+      {n:4, d:"M 384 452 C 362 500, 356 548, 366 582 C 380 586, 388 586, 402 582 C 412 548, 406 500, 384 452 Z"},        /* 2 가운데 날개 */
+      {n:3, d:"M 340 562 C 348 618, 362 668, 384 716 C 406 668, 420 618, 428 562 C 404 584, 364 584, 340 562 Z"}, /* 3 바깥 불꽃 */
+      {n:4, d:"M 364 574 C 370 612, 378 640, 384 664 C 390 640, 398 612, 404 574 C 394 584, 374 584, 364 574 Z"},        /* 4 안쪽 불꽃 */
+      {n:6, d:"M 300 420 C 250 462, 212 520, 196 592 C 248 570, 300 542, 320 500 Z"},                                    /* 5 왼쪽 날개 */
+      {n:6, d:"M 468 420 C 518 462, 556 520, 572 592 C 520 570, 468 542, 448 500 Z"},                                    /* 6 오른쪽 날개 */
+      {n:2, d:starD(150,400,34,14)},                                                                                     /* 7 별 1 */
+      {n:5, d:starD(640,420,32,13)},                                                                                     /* 8 별 2 */
+      {n:1, d:starD(628,176,28,12)},                                                                                     /* 9 별 3 */
+      {n:2, d:E(120,180,44,44)},                                                                                         /* 10 행성 */
+      {n:5, d:E(652,560,28,28)},                                                                                         /* 11 달 */
+      {n:6, d:"M 596 654 C 578 654, 568 640, 576 628 C 580 616, 596 612, 606 620 C 614 606, 640 606, 648 620 C 664 616, 678 628, 672 642 C 666 652, 652 654, 640 654 Z"}, /* 12 구름 */
+      {n:1, d:"M 384 74 C 404 90, 426 116, 444 148 C 452 182, 458 204, 458 222 C 420 210, 348 210, 310 222 C 310 204, 316 182, 324 148 C 342 116, 364 90, 384 74 Z"}, /* 13 콧등 */
+      {n:2, excl:[0,1], d:"M 310 222 C 348 210, 420 210, 458 222 L 470 384 L 298 384 Z"},                                 /* 14 윗몸통 */
+      {n:3, d:"M 298 384 L 470 384 L 462 520 C 448 544, 420 558, 384 558 C 348 558, 320 544, 306 520 Z"}                  /* 15 아랫몸통 */
     ],
-    details:`<path d="M352 300 C372 282, 398 280, 418 294" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>
-      <path d="M316 508 C360 530, 408 530, 452 508" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>
-      <path d="M356 322 C364 316, 376 313, 388 315" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
-      <ellipse cx="338" cy="356" rx="14" ry="9" fill="#FF94B4" opacity="0.45"/>
-      <ellipse cx="430" cy="356" rx="14" ry="9" fill="#FF94B4" opacity="0.45"/>
-      <path d="M296 566 C318 594, 350 610, 384 614 M472 566 C450 594, 418 610, 384 614" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity="0.3"/>`
+    details:`<path d="M 352 292 C 372 276, 398 274, 418 288" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+      <path d="M 316 508 C 360 530, 408 530, 452 508" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+      <path d="M 356 320 C 364 314, 376 311, 388 313" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+      <path d="M 300 566 C 320 592, 350 608, 384 614 M 468 566 C 448 592, 418 608, 384 614" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity=".3"/>
+      <ellipse cx="120" cy="180" rx="30" ry="10" fill="none" stroke="${INK}" stroke-width="5" opacity=".35" transform="rotate(-18 120 180)"/>`
   },
-    { id:"nbutterfly", name:"나비", diff:3, order:[1,2,3,4],
-    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185", 4:"#FACC15"},
+  /* ----- 나비: 21영역 · 7색 (1 보라 · 2 하늘 · 3 분홍 · 4 노랑 · 5 초록 · 6 주황 · 7 자홍) ----- */
+  { id:"nbutterfly", name:"나비", diff:3, order:[1,2,3,4,5,6,7],
+    palette:{1:"#8B5CF6", 2:"#38BDF8", 3:"#FB7185", 4:"#FACC15", 5:"#34D399", 6:"#FB923C", 7:"#E879F9"},
     regions:[
-      {n:1, d:"M 368 306 C 365 380, 365 480, 370 540 C 374 568, 382 586, 384 608 C 386 586, 394 568, 398 540 C 403 480, 403 380, 400 306 C 392 300, 376 300, 368 306 Z"},
-      {n:1, d:"M 358 278 a 26 26 0 1 0 52 0 a 26 26 0 1 0 -52 0 Z"},
-      {n:2, excl:[3], d:"M 360 320 C 300 210, 164 156, 114 238 C 78 304, 130 402, 244 404 C 294 406, 336 402, 360 398 Z"},
-      {n:4, d:"M 184 290 a 34 32 0 1 0 68 0 a 34 32 0 1 0 -68 0 Z"},
-      {n:2, excl:[5], d:"M 408 320 C 468 210 604 156 654 238 C 690 304 638 402 524 404 C 474 406 432 402 408 398 Z"},
-      {n:4, d:"M 516 290 a 34 32 0 1 0 68 0 a 34 32 0 1 0 -68 0 Z"},
-      {n:3, excl:[7], d:"M 350 410 C 274 404, 146 444, 152 544 C 160 632, 302 612, 350 494 Z"},
-      {n:4, d:"M 208 520 a 24 24 0 1 0 48 0 a 24 24 0 1 0 -48 0 Z"},
-      {n:3, excl:[9], d:"M 418 410 C 494 404 622 444 616 544 C 608 632 466 612 418 494 Z"},
-      {n:4, d:"M 512 520 a 24 24 0 1 0 48 0 a 24 24 0 1 0 -48 0 Z"}
+      {n:7, d:E(196,268,44,40)},                                                                                         /* 0 왼 위 큰 무늬 */
+      {n:7, d:E(276,346,24,22)},                                                                                         /* 1 왼 위 작은 무늬 */
+      {n:7, d:E(572,268,44,40)},                                                                                         /* 2 오른 위 큰 무늬 */
+      {n:7, d:E(492,346,24,22)},                                                                                         /* 3 오른 위 작은 무늬 */
+      {n:7, d:E(232,540,28,26)},                                                                                         /* 4 왼 아래 무늬 */
+      {n:7, d:E(536,540,28,26)},                                                                                         /* 5 오른 아래 무늬 */
+      {n:1, d:E(104,116,24,24)},                                                                                         /* 6 꽃 왼위 가운데 */
+      {n:3, excl:[6], label:[163,116], d:pd(flowerPts(104,116,62))},                                                     /* 7 꽃 왼위 꽃잎 */
+      {n:2, d:E(664,116,22,22)},                                                                                         /* 8 꽃 오른위 가운데 */
+      {n:4, excl:[8], label:[719,99], d:pd(flowerPts(664,116,58,0.3))},                                                 /* 9 꽃 오른위 꽃잎 */
+      {n:3, d:E(104,640,22,22)},                                                                                         /* 10 꽃 왼아래 가운데 */
+      {n:5, excl:[10], label:[150,608], d:pd(flowerPts(104,640,58,0.6))},                                                /* 11 꽃 왼아래 꽃잎 */
+      {n:4, d:E(664,640,22,22)},                                                                                         /* 12 꽃 오른아래 가운데 */
+      {n:6, excl:[12], label:[720,634], d:pd(flowerPts(664,640,58,0.1))},                                                /* 13 꽃 오른아래 꽃잎 */
+      {n:1, d:E(384,246,30,30)},                                                                                         /* 14 머리 */
+      {n:2, d:E(384,330,26,52)},                                                                                         /* 15 가슴 */
+      {n:5, d:E(384,470,24,80)},                                                                                         /* 16 배 */
+      {n:3, excl:[0,1], d:"M 356 300 C 300 196, 164 140, 106 214 C 64 276, 100 380, 226 398 C 280 406, 330 400, 356 392 Z"}, /* 17 왼 위 날개 */
+      {n:4, excl:[2,3], d:"M 412 300 C 468 196, 604 140, 662 214 C 704 276, 668 380, 542 398 C 488 406, 438 400, 412 392 Z"}, /* 18 오른 위 날개 */
+      {n:5, excl:[4], d:"M 352 412 C 286 410, 148 452, 154 552 C 160 640, 300 622, 352 500 Z"},                          /* 19 왼 아래 날개 */
+      {n:6, excl:[5], d:"M 416 412 C 482 410, 620 452, 614 552 C 608 640, 468 622, 416 500 Z"}                           /* 20 오른 아래 날개 */
     ],
-    details:`<path d="M376 256 C360 226, 336 206, 308 200 M392 256 C408 226, 432 206, 460 200" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="308" cy="200" r="9" fill="${INK}"/><circle cx="460" cy="200" r="9" fill="${INK}"/>
-      <path d="M132 258 C172 222, 224 206, 276 212" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
-      <path d="M636 258 C596 222, 544 206, 492 212" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
-      <path d="M180 470 C204 500, 240 508, 268 496" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
-      <path d="M588 470 C564 500, 528 508, 500 496" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.5"/>`
+    details:`<path d="M376 220 C360 194, 336 176, 306 170 M392 220 C408 194, 432 176, 462 170" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="306" cy="170" r="9" fill="${INK}"/><circle cx="462" cy="170" r="9" fill="${INK}"/>
+      <g id="eyesOpen"><ellipse cx="374" cy="242" rx="6" ry="8" fill="${INK}"/><circle cx="376" cy="239" r="2.4" fill="#fff"/><ellipse cx="394" cy="242" rx="6" ry="8" fill="${INK}"/><circle cx="396" cy="239" r="2.4" fill="#fff"/></g>
+      <g id="eyesHappy" style="display:none"><path d="M366 244 C370 235, 380 235, 384 244" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><path d="M386 244 C390 235, 400 235, 404 244" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></g>
+      <path d="M 378 260 C 382 266, 388 266, 392 260" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 366 318 H 402 M 366 344 H 402 M 362 450 H 406 M 362 484 H 406" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+      <path d="M 132 258 C 172 222, 224 206, 276 212" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 636 258 C 596 222, 544 206, 492 212" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 180 470 C 204 500, 240 508, 268 496" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+      <path d="M 588 470 C 564 500, 528 508, 500 496" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.5"/>`
   }
 ];
 
@@ -1207,6 +1484,7 @@ NUM_PICS.forEach(p=>{
       if(ok){ bd=d; bx=x; by=y; }
     }
     if(bx===null){ bx=fx; by=fy; }
+    if(Array.isArray(r.label)){ bx = r.label[0]; by = r.label[1]; }
     r.label=[bx,by];
     p.labels.push({n:r.n, x:bx, y:by, i});
   });
@@ -1219,12 +1497,15 @@ const TOOL_DEFS = [
   {id:"crayon", name:"크레파스", icon:'<g transform="rotate(-38 22 22)"><polygon points="16,12 22,4 28,12" fill="#FF9F5A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="16" y="12" width="12" height="26" rx="3" fill="#FFD39E" stroke="#4A3728" stroke-width="2.5"/><rect x="16" y="17" width="12" height="14" fill="#FF9F5A" stroke="#4A3728" stroke-width="2"/></g>'},
   {id:"marker", name:"마커", icon:'<g transform="rotate(-38 22 22)"><path d="M16 14 C16 6, 22 3, 22 3 C22 3, 28 6, 28 14 Z" fill="#8AC8FF" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><rect x="17" y="14" width="10" height="6" fill="#E3EAF2" stroke="#4A3728" stroke-width="2.5"/><rect x="18" y="20" width="8" height="20" rx="4" fill="#D2A679" stroke="#4A3728" stroke-width="2.5"/></g>'},
   {id:"glitter", name:"반짝이", icon:'<path d="M22 4 l3.5 9.5L35 17l-9.5 3.5L22 30l-3.5-9.5L9 17l9.5-3.5Z" fill="#FFE07A" stroke="#4A3728" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 28 l1.8 4.7L40.5 34.5l-4.7 1.8L34 41l-1.8-4.7L27.5 34.5l4.7-1.8Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2" stroke-linejoin="round"/>'},
+  {id:"pattern", name:"무늬", icon:'<g transform="rotate(-24 22 22)"><rect x="13" y="12" width="18" height="13" rx="4" fill="#FFB8D0" stroke="#4A3728" stroke-width="2.5"/><path d="M22 25 V36" stroke="#4A3728" stroke-width="4.4" stroke-linecap="round"/><path d="M22 18 c-2.4-3.2-7-1.4-7 2 c0 3 4 5 7 7.2 c3-2.2 7-4.2 7-7.2 c0-3.4-4.6-5.2-7-2z" fill="#fff" stroke="#4A3728" stroke-width="1.8"/></g>'},
+  {id:"eraser", name:"지우개", icon:'<g transform="rotate(-32 22 22)"><rect x="10" y="16" width="24" height="13" rx="3.4" fill="#FFC2D6" stroke="#4A3728" stroke-width="2.5"/><rect x="10" y="16" width="10" height="13" rx="3.4" fill="#BFE7FF" stroke="#4A3728" stroke-width="2.5"/></g>'},
   {id:"fill", name:"콕 채우기", icon:'<path d="M12 20 L24 10 L35 22 L23 34 Z" fill="#83DBB4" stroke="#4A3728" stroke-width="2.8" stroke-linejoin="round"/><path d="M18 14 C18 7, 26 7, 28 14" fill="none" stroke="#4A3728" stroke-width="2.8" stroke-linecap="round"/><path d="M10 26 C6 32, 9 37, 13 37 C17 37, 18 32, 14 26 Z" fill="#FF94B4" stroke="#4A3728" stroke-width="2.2"/>'}
 ];
 const MODES = {
   trace:{name:"따라 그리기"},
   free:{name:"자유 색칠하기"},
-  number:{name:"숫자로 색칠하기"}
+  number:{name:"숫자로 색칠하기"},
+  drawcolor:{name:"그리기와 색칠하기"}
 };
 const TRACE_IDS = ["cat","dog","rabbit","fish","turtle","car","rocket","flower","icecream","train"];
 const FREE_IDS = ["fairy","cat","dog","rabbit","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow"];
@@ -1264,10 +1545,13 @@ const tracePips=$("tracePips"), btnSkip=$("btnSkip"), chipTray=$("chipTray");
 const trashModal=$("trashModal"), trashCard=$("trashCard"), btnTrashNo=$("btnTrashNo"), btnTrashYes=$("btnTrashYes");
 const winOverlay=$("winOverlay"), btnWinHome=$("btnWinHome"), btnWinReplay=$("btnWinReplay");
 const fadeEl=$("fade");
+const dcBrushTray=$("dcBrushTray"), dcFinale=$("dcFinale"), dcFinaleBg=$("dcFinaleBg"), dcFinaleSvg=$("dcFinaleSvg"), dcFinalePaint=$("dcFinalePaint"), dcFinaleTrace=$("dcFinaleTrace");
 
-/* 오프스크린 페인트 버퍼 (권위 있는 색칠 레이어) */
-const paintBuf = document.createElement("canvas"); paintBuf.width = paintBuf.height = SIZE;
+/* 오프스크린 페인트 버퍼 (권위 있는 색칠 레이어) — Phase 5: 1536×1536 내부 해상도 */
+[paintCanvas, traceCanvas, checkCanvas, guideCanvas, fxCanvas].forEach(c => { c.width = BUF_PX; c.height = BUF_PX; });
+const paintBuf = document.createElement("canvas"); paintBuf.width = paintBuf.height = BUF_PX;
 const bCtx = paintBuf.getContext("2d");
+[ pCtx, tCtx, checkCtx, gCtx, fCtx, bCtx ].forEach(c => { c.setTransform(BUF_SCALE, 0, 0, BUF_SCALE, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; });
 
 /* ================= 상태 ================= */
 const S = {
@@ -1297,7 +1581,10 @@ const S = {
   traceSteps: null, paintGen: 0, lastMoveT: 0, lastMovePt: null,
   // phase 4 — 브러시 굵기 · 순차 추적 커서 · 4분할 숫자 색칠
   brushScale: 1, cursorIdx: 0, numDoneQ: [new Set(), new Set(), new Set(), new Set()],
-  quadIdx: 0, numAllDone: false, numGen: 0, numCov: null
+  quadIdx: 0, numAllDone: false, numGen: 0, numCov: null,
+  // phase 5 — 그리기와 색칠하기(무늬 붓·피날레) · 숫자 색칠 전체보기 인트로
+  traceStyle: 0, coveredStyle: [], dcStamp: null, dcHue: 0, dcFinale: false, patAcc: 0, patN: 0,
+  numIntro: false, numIntroT0: 0
 };
 const cam = {cx:384, cy:384, s:1};
 const camTarget = {cx:384, cy:384, s:1};
@@ -1414,7 +1701,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(_){ ret
 function loadSaved(){
   try{ const a = JSON.parse(lsGet(LS_KEYS.done) || "[]"); if(Array.isArray(a)) a.forEach(id=>{ if(typeof id === "string") doneIds.add(id); }); }catch(_){}
   try{ const g = JSON.parse(lsGet(LS_KEYS.gallery) || "[]"); if(Array.isArray(g)) g.slice(0,6).forEach(it=>{ if(it && typeof it.url === "string" && it.url.startsWith("data:image/") && typeof it.name === "string") gallery.push(it); }); }catch(_){}
-  try{ const r = JSON.parse(lsGet(LS_KEYS.recent) || "[]"); if(Array.isArray(r)) r.slice(0,8).forEach(it=>{ if(it && ["trace","free","number"].includes(it.mode) && typeof it.id === "string") recent.push(it); }); }catch(_){}
+  try{ const r = JSON.parse(lsGet(LS_KEYS.recent) || "[]"); if(Array.isArray(r)) r.slice(0,8).forEach(it=>{ if(it && ["trace","free","number","drawcolor"].includes(it.mode) && typeof it.id === "string") recent.push(it); }); }catch(_){}
 }
 function markDone(id){ doneIds.add(id); lsSet(LS_KEYS.done, JSON.stringify([...doneIds])); }
 function recordRecent(mode, id){
@@ -1450,6 +1737,13 @@ function decCovered(s, len){
   }
   return a;
 }
+/* Phase 5: 점별 무늬 붓 번호(0~15)를 16진수 한 글자씩 저장/복원 */
+function encStyles(a){ let s = ""; for(let i=0;i<a.length;i++) s += (a[i] || 0).toString(16); return s; }
+function decStyles(s, len){
+  const a = new Uint8Array(len);
+  if(typeof s === "string") for(let i=0;i<len && i<s.length;i++){ const v = parseInt(s[i], 16); if(v >= 0) a[i] = v; }
+  return a;
+}
 function scheduleDraftSave(){
   if(S.screen !== "draw" || !S.mode) return;
   draftPending = true;
@@ -1474,10 +1768,11 @@ function saveDraftNow(){
     try{ url = tmp.toDataURL("image/webp", 0.72); }catch(_){}
     if(!url || url.indexOf("data:image/webp") !== 0) url = tmp.toDataURL("image/png");
     const d = { v:1, mode:S.mode, id, tool:S.tool, color:S.color, paint:url, ts:Date.now(), brushScale:S.brushScale };
-    if(S.mode === "trace" && S.traceSteps){
+    if((S.mode === "trace" || S.mode === "drawcolor") && S.traceSteps){
       d.allTraceDone = S.allTraceDone;
       d.stepIdx = S.stepIdx; d.subIdx = S.subIdx; d.stepDone = [...S.stepDone];
       d.covered = S.coveredArr.map(encCovered);
+      if(S.mode === "drawcolor"){ d.traceStyle = S.traceStyle; d.styles = (S.coveredStyle || []).map(encStyles); }
     } else if(S.mode === "number"){
       /* Phase 4: 4분할(구역별 완료 번호) — 구버전 numDone(전역)도 함께 남겨 호환 */
       d.numDoneQ = S.numDoneQ.map(s => [...s]); d.quadIdx = S.quadIdx;
@@ -1496,16 +1791,32 @@ function restoreDraftFor(mode, id){
   if(typeof d.brushScale === "number" && BRUSH_SIZES.some(b => b.v === d.brushScale)) S.brushScale = d.brushScale;
   updateThickUI();
   if(mode === "number") S.tool = "crayon";
-  else if(mode === "trace" && !d.allTraceDone) S.tool = "trace";
+  else if((mode === "trace" || mode === "drawcolor") && !d.allTraceDone) S.tool = "trace";
   else if(typeof d.tool === "string" && TOOL_DEFS.some(t => t.id === d.tool)) S.tool = d.tool;
+  if(mode === "drawcolor"){
+    if(typeof d.traceStyle === "number" && d.traceStyle >= 0 && d.traceStyle < DC_TRACE_STYLES.length) S.traceStyle = d.traceStyle | 0;
+    renderDcBrushTray();
+  }
   updateToolUI(); updateColorBtn();
-  if(mode === "trace" && S.traceSteps){
+  if((mode === "trace" || mode === "drawcolor") && S.traceSteps){
+    const isDc = mode === "drawcolor";
+    if(isDc) S.coveredStyle = S.ranges.map((parts, s) => decStyles(d.styles && d.styles[s], S.dense[s].length));
     if(d.allTraceDone){
       S.allTraceDone = true; S.stepDone = S.traceSteps.map(()=>true);
       S.stepIdx = S.traceSteps.length - 1; S.subIdx = 0;
       S.coveredArr.forEach(a => a.fill(1));
       tCtx.clearRect(0, 0, SIZE, SIZE);
       S.tool = (typeof d.tool === "string" && TOOL_DEFS.some(t => t.id === d.tool)) ? d.tool : "crayon";
+      if(isDc){
+        for(let s=0; s<S.coveredStyle.length; s++){
+          const st = S.coveredStyle[s];
+          for(let i=0;i<st.length;i++) if(!st[i] && st[i] !== 0) st[i] = 0;
+        }
+        for(let s=0; s<S.ranges.length; s++) for(let pp=0; pp<S.ranges[s].length; pp++){
+          const r = S.ranges[s][pp]; styleRunsDraw(s, r, r.start, r.end);
+        }
+        if(isDc){ S.stepDone = S.traceSteps.map(()=>true); updateCameraTarget(); snapCamToTarget(); }
+      }
       updateToolUI();
     } else {
       const si = Math.max(0, Math.min(S.traceSteps.length - 1, (d.stepIdx | 0)));
@@ -1523,10 +1834,13 @@ function restoreDraftFor(mode, id){
       for(let s=0; s<S.ranges.length; s++){
         for(let pp=0; pp<S.ranges[s].length; pp++){
           const r = S.ranges[s][pp];
-          if(S.stepDone[s] || s < S.stepIdx || (s === S.stepIdx && pp < S.subIdx)) drawFullPathOnTrace(r, s);
+          if(S.stepDone[s] || s < S.stepIdx || (s === S.stepIdx && pp < S.subIdx)){
+            if(isDc) styleRunsDraw(s, r, r.start, r.end); else drawFullPathOnTrace(r, s);
+          }
           else if(s === S.stepIdx && pp === S.subIdx) redrawTraceFromCoverage(s, r);
         }
       }
+      S.dcStamp = { acc:0, n:0 };
       updateCameraTarget(); snapCamToTarget(); S.guideDirty = true;
     }
     renderTracePips(); updateDetailOpacity(); updateDrawChrome();
@@ -1597,9 +1911,10 @@ function leaveDrawCleanup(){
   S.guideDirty = true;
   fingerGuide.style.display = "none"; startRing.style.display = "none";
   closePanels(); winOverlay.classList.remove("show"); trashModal.classList.remove("open"); trashCard.classList.remove("ok-anim");
-  hideNumFinale();
+  hideNumFinale(); hideDcFinale();
   S.pic = null; S.numPic = null; S.mode = null; S.numBusy = false; S.numFinishing = false; S.activeNum = null;
-  S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0; S.numAllDone = false; S.numCov = null; S.numGen++;
+  S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0; S.numAllDone = false; S.numCov = null; S.numGen++; S.numIntro = false;
+  S.traceStyle = 0; S.coveredStyle = []; S.dcStamp = null; S.dcHue = 0;
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; cam.cx = 384; cam.cy = 384; cam.s = 1; S.camMoving = false;
   camApplied = ""; applyCamera();
 }
@@ -1609,7 +1924,8 @@ const STAR_SVG = fill => `<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M
 const BADGE_SVG = {
   trace:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 21 C8 10, 18 10, 21 19" fill="none" stroke="#9B72FF" stroke-width="3.6" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="5" cy="21" r="3.4" fill="#9B72FF"/><path d="M21 19l4-9-2 9z" fill="#FFB366" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   free:`<svg viewBox="0 0 28 28" aria-hidden="true"><g transform="rotate(-34 14 14)"><polygon points="10,8 14,3 18,8" fill="#FF9F5A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="10" y="8" width="8" height="16" rx="2" fill="#FFD39E" stroke="${INK}" stroke-width="1.8"/><rect x="10" y="11" width="8" height="9" fill="#FF94B4"/></g></svg>`,
-  number:`<svg viewBox="0 0 28 28" aria-hidden="true"><text x="4" y="14" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#8B5CF6">1</text><text x="10" y="22" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#38BDF8">2</text><text x="17" y="15" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#FB7185">3</text></svg>`
+  number:`<svg viewBox="0 0 28 28" aria-hidden="true"><text x="4" y="14" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#8B5CF6">1</text><text x="10" y="22" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#38BDF8">2</text><text x="17" y="15" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#FB7185">3</text></svg>`,
+  drawcolor:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 21 C8 15, 14 15, 14 21" fill="none" stroke="#4ECDC4" stroke-width="3" stroke-dasharray="3 3" stroke-linecap="round"/><g transform="rotate(38 18 14)"><polygon points="15,13 18,6 21,13" fill="#FF9F5A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="15" y="13" width="6" height="12" rx="1.6" fill="#FFD39E" stroke="${INK}" stroke-width="1.8"/></g></svg>`
 };
 const PASTELS = ["#D9CCFF","#FFD2DE","#CFF0FF","#FFF0B8","#CDF6DF","#FFE0C2"];
 function findPic(id){ return PICTURES.find(p => p.id === id); }
@@ -1619,8 +1935,8 @@ function picThumbInner(pic, fillMode){
   let s = "";
   [...pic.regions].map((r,i)=>i).reverse().forEach(idx=>{
     const r = pic.regions[idx];
-    const fill = fillMode === "pastel" ? PASTELS[idx % PASTELS.length] : "#fff";
-    s += `<path d="${r.d}" fill="${fill}" stroke="${INK}" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const fill = fillMode === "pastel" ? PASTELS[idx % PASTELS.length] : fillMode === "base" ? (r.base || "#fff") : "#fff";
+    s += `<path d="${r.d}" fill="${fill}" stroke="${INK}" stroke-width="${pic.strokeW || 15}" stroke-linejoin="round" stroke-linecap="round"/>`;
   });
   s += pic.details.map(d => d ? `<g>${d}</g>` : "").join("");
   return s.replace(/ id="[^"]*"/g, "");
@@ -1662,11 +1978,12 @@ function quickTileHTML(mode, id){
   }
   const p = findPic(id); if(!p) return "";
   return `<button class="tile" data-mode="${mode}" data-pic="${p.id}" aria-label="${p.name}">
-    <span class="thumb">${svgWrap(picThumbInner(p,"pastel"))}<span class="tbadge ${mode}">${BADGE_SVG[mode]}</span>${doneStar(p.id)}</span>
+    <span class="thumb">${svgWrap(picThumbInner(p, mode === "drawcolor" ? "base" : "pastel"))}<span class="tbadge ${mode}">${BADGE_SVG[mode] || ""}</span>${doneStar(p.id)}</span>
     <span class="tname">${p.name}</span></button>`;
 }
 function renderHub(){
   hubRow1.innerHTML =
+    modeTileHTML("drawcolor", picThumbInner(DINO, "base")) +
     modeTileHTML("trace", picThumbInner(findPic("cat"), "pastel")) +
     modeTileHTML("free", picThumbInner(FAIRY, "pastel")) +
     modeTileHTML("number", numThumbInner(NUM_PICS[0], {color:true, numbers:true})) +
@@ -1681,6 +1998,11 @@ function openPick(mode){
     list = NUM_PICS;
     html = it => `<button class="tile" data-pic="${it.id}" data-mode="number" aria-label="${it.name}">
       <span class="thumb">${svgWrap(numThumbInner(it,{color:false,numbers:false}))}${doneStar(it.id)}</span>
+      <span class="tname">${it.name}</span></button>`;
+  }else if(mode === "drawcolor"){
+    list = DC_PICS;
+    html = it => `<button class="tile" data-pic="${it.id}" data-mode="drawcolor" aria-label="${it.name}">
+      <span class="thumb">${svgWrap(picThumbInner(it,"base"))}${doneStar(it.id)}</span>
       <span class="tname">${it.name}</span></button>`;
   }else{
     list = (mode === "trace" ? TRACE_IDS : FREE_IDS).map(findPic).filter(Boolean);
@@ -1745,11 +2067,28 @@ function logicalToClient(lx, ly){
 function lineMarkupForPic(pic){
   const rev = [...pic.regions].map((r,i)=>i).reverse();
   let s = `<g id="picRig">`;
-  s += rev.map(idx => `<path d="${pic.regions[idx].d}" fill="none" stroke="${INK}" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  s += rev.map(idx => `<path d="${pic.regions[idx].d}" fill="none" stroke="${INK}" stroke-width="${pic.strokeW || 17}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
   s += pic.details.map((d,i) => d ? `<g class="detail" data-step="${i}">${d}</g>` : "").join("");
   s += `</g>`;
   return s;
 }
+/* Phase 5: 그리기와 색칠하기 바탕 실루엣(파스텔 바탕색)은 checkCanvas(맨 아래 레이어)에 칠해 둔다 — 자식 색칠이 그 위를 덮는다 */
+function paintDcBase(pic){
+  checkCtx.clearRect(0, 0, SIZE, SIZE);
+  if(!pic) return;
+  const rev = [...pic.regions].map((r,i)=>i).reverse();
+  checkCtx.save();
+  rev.forEach(idx => { const r = pic.regions[idx]; checkCtx.fillStyle = r.base || "#FFFFFF"; checkCtx.fill(pic.regionPaths[idx]); });
+  checkCtx.restore();
+}
+/* Phase 5: 그리기와 색칠하기 얼굴·디테일만 — 캐릭터 외곽선은 자식이 무늬 붓으로 따라 그린 선(traceCanvas)이 그대로 외곽선이 된다 */
+function dcDetailsMarkup(pic){
+  let s = `<g id="picRig">`;
+  s += pic.details.map(d => d ? `<g class="detail">${d}</g>` : "").join("");
+  s += `</g>`;
+  return s;
+}
+
 function numLineMarkup(np){
   let s = `<g id="picRig">`;
   np.regions.forEach(r => { s += `<path d="${r.d}" fill="none" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>`; });
@@ -1812,7 +2151,9 @@ function playTileZoom(shot){
 }
 function openByRef(mode, id, tileEl){
   if(mode === "number"){ const np = findNumPic(id); if(np) openNumber(np, tileEl); return; }
-  const p = findPic(id); if(p) openPicture(p, mode, tileEl);
+  const p = findPic(id); if(!p) return;
+  if(mode === "drawcolor"){ openDrawColor(p, tileEl); return; }
+  openPicture(p, mode, tileEl);
 }
 function openPicture(pic, mode, tileEl){
   const zoomShot = captureTileRect(tileEl);
@@ -1860,6 +2201,7 @@ function openNumber(np, tileEl){
   S.allTraceDone = true; S.tool = "crayon"; S.color = "rainbow"; S.brushScale = 1; updateThickUI();
   S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0;
   S.numAllDone = false; S.numBusy = false; S.numFinishing = false; S.activeNum = null; S.numCov = null;
+  S.numIntro = false; S.numIntroT0 = 0;
   S.numGen++;
   lineSvg.innerHTML = numLineMarkup(np);
   lineSvg.classList.remove("celebrating");
@@ -1868,23 +2210,107 @@ function openNumber(np, tileEl){
   setScreen("draw");
   measureStage();
   closePanels();
-  // Phase 4: 타일→캔버스 줌인(0.56)에서 이어서 좌상 구역(배율 2.0)으로 부드럽게 줌인
-  const q0 = quadCamTarget(0);
-  cam.cx = 384; cam.cy = 384; cam.s = reduceMotion ? q0.s : 0.56;
-  camTarget.cx = q0.cx; camTarget.cy = q0.cy; camTarget.s = q0.s;
-  S.camMoving = !reduceMotion; camApplied = ""; applyCamera();
-  if(reduceMotion){ cam.cx = q0.cx; cam.cy = q0.cy; cam.s = q0.s; snapCamToTarget(); }
+  /* Phase 5: 열면 먼저 전체 그림(384,384,1.0)을 보여 주고(인트로 1.4초) → 좌상 구역(2.0)으로 부드럽게 줌인 */
+  cam.cx = 384; cam.cy = 384; cam.s = 1;
+  camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
+  S.camMoving = false; camApplied = ""; applyCamera();
   recordRecent("number", np.id);
   const restored = restoreDraftFor("number", np.id);
   if(!restored){
     S.quadIdx = 0; S.numCov = np._quads.samples[0];
+    S.activeNum = null; S.numBusy = true;
+    S.numIntro = true; S.numIntroT0 = performance.now();
+    drawChecker(null);
     renderQuadChips(); updateNumLabels();
-    const p0 = np._quads.nums[0].filter(n => !S.numDoneQ[0].has(n));
-    if(p0.length) activateNumber(p0[0], true);
+  } else {
+    S.numIntro = false;
   }
   updateDrawChrome(); updateUndoPill();
   playTileZoom(zoomShot);
 }
+const NUM_INTRO_MS = 1400;
+/* 인트로(전체 보기) 종료 → 좌상 구역으로 줌인하며 첫 번호 체커보드 시작 */
+function endNumIntro(){
+  if(!S.numIntro) return;
+  S.numIntro = false;
+  const np = S.numPic; if(S.mode !== "number" || !np) return;
+  updateDrawChrome();
+  gotoQuadrant(0, S.numGen, true);
+}
+
+/* ================= Phase 5: 그리기와 색칠하기 엔진 =================
+   Stage 1 — 무늬 붓(실선·반짝이·하트·별·방울·무지개)으로 점선 따라 그리기 (Phase 4 순차 추적 엔진 공유)
+   Stage 2 — 전체 보기로 줌아웃, 영역 클립 자유 색칠(크레파스·마커·반짝이·무늬·콕·지우개 + 굵기 3단계)
+   Stage 3 — 완성(▶) → 테마 배경 속에서 흔들·깜빡·축하 피날레 */
+const DC_TRACE_STYLES = [
+  {id:"ink", name:"초코 붓"},
+  {id:"sparkle", name:"반짝이 붓"},
+  {id:"heart", name:"하트 붓"},
+  {id:"star", name:"별 붓"},
+  {id:"bubble", name:"방울 붓"},
+  {id:"rainbow", name:"무지개 붓"}
+];
+function dcBrushIconSVG(i){
+  if(i === 0) return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 30 C13 12, 19 36, 26 20 C30 12, 34 16, 39 12" fill="none" stroke="#3A2A22" stroke-width="9" stroke-linecap="round"/></svg>`;
+  if(i === 1) return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 30 C13 12, 19 36, 26 20 C30 12, 34 16, 39 12" fill="none" stroke="#2E2440" stroke-width="8" stroke-linecap="round"/><path d="M12 18 l2 4 4 2 -4 2 -2 4 -2-4 -4-2 4-2z M30 26 l1.6 3.4 3.4 1.6 -3.4 1.6 -1.6 3.4 -1.6-3.4 -3.4-1.6 3.4-1.6z" fill="#fff"/><circle cx="24" cy="14" r="2.2" fill="#FFE07A"/></svg>`;
+  if(i === 2) return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 30 C13 12, 19 36, 26 20 C30 12, 34 16, 39 12" fill="none" stroke="#FF9EC4" stroke-width="9" stroke-linecap="round"/><path d="M13 17 c-2-2.8-6-1.2-6 1.8 c0 2.6 3.4 4.4 6 6.4 c2.6-2 6-3.8 6-6.4 c0-3-4-4.6-6-1.8z" fill="#FF4F92" stroke="#fff" stroke-width="1.2"/><path d="M31 25 c-2-2.8-6-1.2-6 1.8 c0 2.6 3.4 4.4 6 6.4 c2.6-2 6-3.8 6-6.4 c0-3-4-4.6-6-1.8z" fill="#FF4F92" stroke="#fff" stroke-width="1.2"/></svg>`;
+  if(i === 3) return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 30 C13 12, 19 36, 26 20 C30 12, 34 16, 39 12" fill="none" stroke="#FFE07A" stroke-width="9" stroke-linecap="round"/><path d="M12 13 l2.4 5 5.4 0.8 -4 3.8 1 5.4 -4.8-2.8 -4.8 2.8 1-5.4 -4-3.8 5.4-0.8z" fill="#FF9F00" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M31 23 l2 4.2 4.6 0.6 -3.4 3.2 0.8 4.6 -4-2.4 -4 2.4 0.8-4.6 -3.4-3.2 4.6-0.6z" fill="#FF9F00" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+  if(i === 4) return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 30 C13 12, 19 36, 26 20 C30 12, 34 16, 39 12" fill="none" stroke="#9EE4FF" stroke-width="9" stroke-linecap="round"/><circle cx="12" cy="18" r="5" fill="#fff" stroke="#2FA8E0" stroke-width="2.6"/><circle cx="27" cy="21" r="5" fill="#fff" stroke="#2FA8E0" stroke-width="2.6"/><circle cx="37" cy="12" r="3.6" fill="#fff" stroke="#2FA8E0" stroke-width="2.2"/></svg>`;
+  return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 26 C11 10, 16 30, 22 16" fill="none" stroke="hsl(0,88%,60%)" stroke-width="4" stroke-linecap="round"/><path d="M5 31 C11 15, 16 35, 22 21" fill="none" stroke="hsl(100,88%,55%)" stroke-width="4" stroke-linecap="round"/><path d="M5 36 C11 20, 16 40, 22 26" fill="none" stroke="hsl(220,88%,62%)" stroke-width="4" stroke-linecap="round"/><path d="M24 28 C30 14, 34 34, 40 18" fill="none" stroke="hsl(300,88%,64%)" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function renderDcBrushTray(){
+  if(!dcBrushTray) return;
+  dcBrushTray.innerHTML = DC_TRACE_STYLES.map((s, i) =>
+    `<button class="dc-brush${i === S.traceStyle ? " active" : ""}" data-brush="${i}" aria-label="${s.name}" aria-pressed="${i === S.traceStyle ? "true" : "false"}">${dcBrushIconSVG(i)}</button>`).join("");
+  dcBrushTray.querySelectorAll(".dc-brush").forEach(b => {
+    b.onclick = (e)=>{
+      e.stopPropagation();
+      const i = +b.dataset.brush;
+      if(S.traceStyle === i) return;
+      S.traceStyle = i; sfxPop();
+      dcBrushTray.querySelectorAll(".dc-brush").forEach(x => {
+        const on = +x.dataset.brush === i;
+        x.classList.toggle("active", on); x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    };
+  });
+}
+function openDrawColor(pic, tileEl){
+  const zoomShot = captureTileRect(tileEl);
+  S.mode = "drawcolor"; S.pic = pic; S.numPic = null;
+  hideNumFinale(); hideDcFinale();
+  winOverlay.classList.remove("show");
+  resetCanvases();
+  celebratePic(false);
+  S.brushScale = 1; updateThickUI();
+  S.cursorIdx = 0; S.allTraceDone = false;
+  S.tool = "trace"; S.color = "rainbow"; S.hue = Math.random()*360;
+  S.traceStyle = 0; S.dcStamp = { acc:0, n:0 }; S.dcHue = 0;
+  const tsteps = pic.smoothSteps || pic.steps;
+  S.traceSteps = tsteps;
+  S.dense = tsteps.map(s => densifyPaths(s.paths));
+  S.ranges = buildRanges(pic);
+  S.stepDone = tsteps.map(()=>false);
+  S.coveredArr = S.dense.map(a => new Uint8Array(a.length));
+  S.coveredStyle = S.dense.map(a => new Uint8Array(a.length));
+  S.cursorIdx = S.ranges[0][0].start;
+  S.lastBestIdx = -1; S.traceTail = null; S.guideBoost = 0; S.guideKey = "";
+  S.stepIdx = 0; S.subIdx = 0;
+  lineSvg.innerHTML = dcDetailsMarkup(pic);
+  lineSvg.classList.remove("celebrating");
+  paintDcBase(pic);
+  setScreen("draw");
+  measureStage();
+  closePanels();
+  chipTray.classList.remove("show");
+  updateCameraTarget(); snapCamToTarget(); S.guideDirty = true;
+  recordRecent("drawcolor", pic.id);
+  restoreDraftFor("drawcolor", pic.id);
+  renderDcBrushTray();
+  updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+  playTileZoom(zoomShot);
+}
+
 
 /* ================= 따라 그리기 엔진 ================= */
 function densifyPaths(paths, step=9){
@@ -1917,7 +2343,7 @@ function curRange(){
   if(!S.pic || !S.ranges[S.stepIdx]) return null;
   return S.ranges[S.stepIdx][Math.min(S.subIdx, S.ranges[S.stepIdx].length-1)] || null;
 }
-function isTracing(){ return S.mode === "trace" && !!S.pic && !S.allTraceDone; }
+function isTracing(){ return (S.mode === "trace" || S.mode === "drawcolor") && !!S.pic && !S.allTraceDone; }
 function nearestOnStep(pt){
   const arr = S.dense[S.stepIdx], r = curRange();
   let best = r.start, bd = Infinity;
@@ -1965,8 +2391,104 @@ function advanceCursorTo(idx){
   if(target <= prev && c[prev]) return false;
   for(let i = prev; i <= target; i++) c[i] = 1;
   S.cursorIdx = target;
-  drawTraceSlice(prev, target);
+  if(S.mode === "drawcolor"){
+    /* Phase 5: 그리기와 색칠하기 — 점별 무늬 붓 번호를 기록하고 선택한 붓 모양으로 그린다 */
+    const st = S.coveredStyle[S.stepIdx];
+    if(st) for(let i = prev; i <= target; i++) st[i] = S.traceStyle;
+    if(!S.dcStamp) S.dcStamp = { acc:0, n:0 };
+    drawDcTraceRun(S.stepIdx, prev, target, S.traceStyle, S.dcStamp);
+  } else drawTraceSlice(prev, target);
   return true;
+}
+/* ---------- Phase 5: 무늬 붓 추적 렌더 (실선·반짝이·하트·별·방울·무지개) ---------- */
+function dcStampShape(ctx, x, y, size, style, n){
+  ctx.save(); ctx.translate(x, y);
+  if(style === 1){
+    ctx.fillStyle = (n % 2) ? "#FFFFFF" : "#FFE07A";
+    ctx.beginPath();
+    for(let i=0;i<8;i++){ const a = i*Math.PI/4, r = (i % 2) ? size*0.36 : size; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
+    ctx.closePath(); ctx.fill();
+  } else if(style === 2){
+    const k = size/10; ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(-12, -1, -8, -10, 0, -4); ctx.bezierCurveTo(8, -10, 12, -1, 0, 8); ctx.closePath();
+    ctx.fillStyle = (n % 2) ? "#FF4F92" : "#FF7FB0"; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+  } else if(style === 3){
+    ctx.rotate((n % 5) * 0.42);
+    ctx.beginPath();
+    for(let i=0;i<5;i++){ const a1 = i*2*Math.PI/5 - Math.PI/2, a2 = a1 + Math.PI/5; ctx.lineTo(Math.cos(a1)*size, Math.sin(a1)*size); ctx.lineTo(Math.cos(a2)*size*0.45, Math.sin(a2)*size*0.45); }
+    ctx.closePath(); ctx.fillStyle = (n % 2) ? "#FF9F00" : "#FFC53D"; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+  } else if(style === 4){
+    ctx.beginPath(); ctx.arc(0, 0, size*0.88, 0, 6.2832);
+    ctx.lineWidth = size*0.42; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, size*0.88, 0, 6.2832);
+    ctx.lineWidth = size*0.22; ctx.strokeStyle = "#2FA8E0"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-size*0.3, -size*0.3, size*0.16, 0, 6.2832); ctx.fillStyle = "#FFFFFF"; ctx.fill();
+  }
+  ctx.restore();
+}
+function drawDcTraceRun(stepIdx, a, b, styleIdx, stamp){
+  const arr = S.dense[stepIdx]; if(!arr || b < a) return;
+  const w = traceWidth() * 1.18;
+  const baseCol = ["#3A2A22", "#2E2440", "#FF9EC4", "#FFE07A", "#9EE4FF", "#FF6B6B"][styleIdx] || "#3A2A22";
+  if(a === b){
+    tCtx.save(); tCtx.fillStyle = baseCol; tCtx.beginPath(); tCtx.arc(arr[a][0], arr[a][1], w*0.5, 0, 6.2832); tCtx.fill(); tCtx.restore(); return;
+  }
+  tCtx.save(); tCtx.lineCap = "round"; tCtx.lineJoin = "round";
+  if(styleIdx >= 0 && styleIdx <= 4){
+    tCtx.strokeStyle = baseCol; tCtx.lineWidth = w;
+    tCtx.beginPath(); tCtx.moveTo(arr[a][0], arr[a][1]);
+    for(let i=a+1;i<=b;i++) tCtx.lineTo(arr[i][0], arr[i][1]);
+    tCtx.stroke();
+  } else if(styleIdx === 5){
+    for(let i=a; i<b; i++){
+      const p0 = arr[i], p1 = arr[i+1];
+      const dx = p1[0]-p0[0], dy = p1[1]-p0[1], L = Math.hypot(dx, dy) || 1;
+      S.dcHue = (S.dcHue + L*0.75) % 360;
+      const nx = -dy/L, ny = dx/L;
+      [[-0.32, S.dcHue], [0, S.dcHue+80], [0.32, S.dcHue+160]].forEach(([off, h])=>{
+        tCtx.strokeStyle = `hsl(${h.toFixed(0)},88%,60%)`; tCtx.lineWidth = w*0.46;
+        tCtx.beginPath(); tCtx.moveTo(p0[0]+nx*off*w, p0[1]+ny*off*w); tCtx.lineTo(p1[0]+nx*off*w, p1[1]+ny*off*w); tCtx.stroke();
+      });
+      if(i % 3 === 0){ tCtx.fillStyle = "rgba(255,255,255,.85)"; tCtx.beginPath(); tCtx.arc(p1[0], p1[1], w*0.13, 0, 6.2832); tCtx.fill(); }
+    }
+  }
+  tCtx.restore();
+  if(styleIdx >= 1 && styleIdx <= 4){
+    const spacing = [0, w*1.5, w*1.8, w*1.55, w*1.32][styleIdx];
+    const szBase = [0, w*0.46, w*0.52, w*0.46, w*0.44][styleIdx];
+    if(!stamp) stamp = { acc:0, n:0 };
+    let px = arr[a][0], py = arr[a][1];
+    for(let i=a+1; i<=b; i++){
+      const p = arr[i];
+      let seg = Math.hypot(p[0]-px, p[1]-py);
+      while(seg > 1e-6 && stamp.acc + seg >= spacing){
+        const need = spacing - stamp.acc;
+        const t = Math.max(0, Math.min(1, need / seg));
+        const sx = px + (p[0]-px)*t, sy = py + (p[1]-py)*t;
+        stamp.n++;
+        dcStampShape(tCtx, sx, sy, szBase * ((stamp.n % 2) ? 1 : 0.82), styleIdx, stamp.n);
+        px = sx; py = sy; stamp.acc = 0;
+        seg = Math.hypot(p[0]-px, p[1]-py);
+      }
+      stamp.acc += seg;
+      px = p[0]; py = p[1];
+    }
+  }
+}
+/* 커버된 점들을 같은 붓 번호끼리 이어 그린다 (복원·빈틈 채우기용) */
+function styleRunsDraw(stepIdx, range, from, to){
+  const cov = S.coveredArr[stepIdx], st = S.coveredStyle[stepIdx]; if(!cov || !st) return;
+  let i = Math.max(range.start, from);
+  const end = Math.min(range.end, to);
+  while(i <= end){
+    if(!cov[i]){ i++; continue; }
+    const s = st[i] | 0; let j = i;
+    while(j + 1 <= end && cov[j+1] && (st[j+1] | 0) === s) j++;
+    drawDcTraceRun(stepIdx, i, j, s, { acc:0, n:0 });
+    i = j + 1;
+  }
 }
 function rangeCoveredCount(){
   const range = curRange(); if(!range) return 0;
@@ -2004,6 +2526,7 @@ function drawFullPathOnTrace(range, stepIdx = S.stepIdx){
 }
 /* 중간 저장 복원용: 커버된 점 구간을 이어 그려 흔적 재현 */
 function redrawTraceFromCoverage(stepIdx, range){
+  if(S.mode === "drawcolor"){ styleRunsDraw(stepIdx, range, range.start, range.end); return; }
   const arr = S.dense[stepIdx], cov = S.coveredArr[stepIdx];
   if(!arr || !cov) return;
   const w = traceWidth();
@@ -2016,8 +2539,14 @@ function redrawTraceFromCoverage(stepIdx, range){
 }
 function fillPartGaps(range){
   const c = S.coveredArr[S.stepIdx];
+  const st = S.coveredStyle[S.stepIdx];
   let gap = false;
   for(let i=range.start;i<=range.end;i++) if(!c[i]){ gap = true; break; }
+  if(gap && S.mode === "drawcolor" && st){
+    for(let i=range.start;i<=range.end;i++){ if(!c[i]) st[i] = S.traceStyle; c[i] = 1; }
+    styleRunsDraw(S.stepIdx, range, range.start, range.end);
+    return;
+  }
   for(let i=range.start;i<=range.end;i++) c[i] = 1;
   if(gap) drawFullPathOnTrace(range);
 }
@@ -2032,8 +2561,8 @@ function checkAdvance(){
 function advanceAfterPart(){
   const range = curRange(); if(!range) return;
   const b = range.bbox, cx = (b.x0+b.x1)/2, cy = (b.y0+b.y1)/2;
-  S.activePtr = null; S.lastBestIdx = -1; S.traceTail = null;
-  if(S.mode === "trace"){ spawnFirework(cx, cy, S.subIdx < S.ranges[S.stepIdx].length-1 ? 12 : 20); scheduleDraftSave(); }
+  S.activePtr = null; S.lastBestIdx = -1; S.traceTail = null; S.dcStamp = { acc:0, n:0 };
+  if(S.mode === "trace" || S.mode === "drawcolor"){ spawnFirework(cx, cy, S.subIdx < S.ranges[S.stepIdx].length-1 ? 12 : 20); scheduleDraftSave(); }
   if(S.subIdx < S.ranges[S.stepIdx].length - 1){
     S.subIdx++;
     const nr1 = curRange(); S.cursorIdx = nr1 ? nr1.start : 0;
@@ -2051,6 +2580,18 @@ function advanceAfterPart(){
 }
 function finishTrace(){
   S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1; S.cursorIdx = 0;
+  if(S.mode === "drawcolor"){
+    /* Stage 1 완료 → Stage 2: 추적한 무늬 선은 그대로 두고, 전체 보기로 줌아웃해 자유 색칠 전환 */
+    S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
+    camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
+    updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+    spawnFirework(384, 300, 30); spawnFirework(230, 420, 16); spawnFirework(540, 420, 16);
+    spawnPaperConfetti(30);
+    celebratePic(true);
+    sfxWin();
+    scheduleDraftSave();
+    return;
+  }
   tCtx.clearRect(0,0,SIZE,SIZE);
   S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
@@ -2123,7 +2664,9 @@ function updateCameraTarget(){
   const r = isTracing() ? curRange() : null;
   if(!r){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
   const b = r.bbox, dim = Math.max(b.x1-b.x0, b.y1-b.y0, 1);
-  const sc = Math.max(1, Math.min(5.5, SIZE*0.9/dim));
+  /* Phase 5: 그리기와 색칠하기는 가장자리 UI(붓 트레이·건너뛰기·뒤로)와 겹치지 않게 0.70 여백으로 조금 더 넓게 잡는다 */
+  const fit = S.mode === "drawcolor" ? 0.70 : 0.9;
+  const sc = Math.max(1, Math.min(5.5, SIZE*fit/dim));
   if(sc <= 1.03){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
   const half = SIZE/2/sc, slack = 64;
   const cl = v => Math.max(half-slack, Math.min(SIZE-half+slack, v));
@@ -2269,12 +2812,18 @@ function flushDirty(){
   const d = S.strokeDirty; if(!d) return;
   const x0 = Math.max(0, Math.floor(d.x0)), y0 = Math.max(0, Math.floor(d.y0));
   const x1 = Math.min(SIZE, Math.ceil(d.x1)), y1 = Math.min(SIZE, Math.ceil(d.y1));
-  if(x1 > x0 && y1 > y0) pCtx.drawImage(paintBuf, x0, y0, x1-x0, y1-y0, x0, y0, x1-x0, y1-y0);
+  /* Phase 5: 원본(paintBuf)은 BUF_SCALE배 픽셀이므로 원본 사각형만 ×BUF_SCALE, 대상은 논리 좌표(transform이 ×BUF_SCALE) */
+  if(x1 > x0 && y1 > y0){
+    const sw = x1-x0, sh = y1-y0;
+    /* 지우개(destination-out)로 뚫린 투명 픽셀도 그대로 반영되도록 dirty 영역만 비운 뒤 복사 */
+    pCtx.clearRect(x0, y0, sw, sh);
+    pCtx.drawImage(paintBuf, x0*BUF_SCALE, y0*BUF_SCALE, sw*BUF_SCALE, sh*BUF_SCALE, x0, y0, sw, sh);
+  }
   S.strokeDirty = null;
 }
 function blitAll(){
   pCtx.clearRect(0, 0, SIZE, SIZE);
-  pCtx.drawImage(paintBuf, 0, 0);
+  pCtx.drawImage(paintBuf, 0, 0, BUF_PX, BUF_PX, 0, 0, SIZE, SIZE);
   S.strokeDirty = null;
 }
 function hitRegion(pt){
@@ -2291,6 +2840,10 @@ function fillStyleFor(ctx){
   return g;
 }
 function drawPaintSeg(ctx, p0, p1, p2, w, kind){
+  if(kind === "eraser"){
+    ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.strokeStyle = "#000"; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = w;
+    strokePath(ctx, p0, p1, p2); ctx.restore(); return;
+  }
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   if(kind === "crayon"){
     if(S.color === "rainbow"){
@@ -2329,7 +2882,39 @@ function drawPaintSeg(ctx, p0, p1, p2, w, kind){
     ctx.strokeStyle = col; ctx.globalAlpha = 0.9; ctx.lineWidth = w*0.85; strokePath(ctx, p0, p1, p2);
     ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = w*0.26; strokePath(ctx, p0, p1, p2);
     ctx.globalAlpha = 1;
+  }else if(kind === "pattern"){
+    /* Phase 5: 무늬 롤러 — 하트·별·동그라미가 번갈아 찍힌다 */
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 14) % 360)},88%,62%)` : S.color;
+    ctx.strokeStyle = col; ctx.globalAlpha = 0.72; ctx.lineWidth = Math.max(8, w*0.2); strokePath(ctx, p0, p1, p2);
+    ctx.globalAlpha = 1;
+    const seg = Math.hypot(p2[0]-p0[0], p2[1]-p0[1]);
+    S.patAcc = (S.patAcc || 0) + seg;
+    const step = Math.max(14, w*0.44);
+    let guard = 0;
+    while(S.patAcc >= step && guard++ < 4){
+      S.patAcc -= step; S.patN = (S.patN || 0) + 1;
+      const t = 0.35 + Math.random()*0.5;
+      const x = p0[0] + (p1[0]-p0[0])*t + (p1[0]-p2[0])*0.5 + (Math.random()-0.5)*w*0.3;
+      const y = p0[1] + (p1[1]-p0[1])*t + (p1[1]-p2[1])*0.5 + (Math.random()-0.5)*w*0.3;
+      drawPatStamp(ctx, x, y, w*0.33, col, S.patN);
+    }
   }
+}
+function drawPatStamp(ctx, x, y, r, col, n){
+  ctx.save(); ctx.translate(x, y); ctx.rotate((n % 4) * 0.55);
+  ctx.fillStyle = col; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineWidth = Math.max(1.4, r*0.2);
+  const kind = n % 3;
+  if(kind === 0){
+    const k = r/10; ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(0, 9); ctx.bezierCurveTo(-13, -1, -9, -11, 0, -4.5); ctx.bezierCurveTo(9, -11, 13, -1, 0, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if(kind === 1){
+    ctx.beginPath();
+    for(let i=0;i<5;i++){ const a1 = i*2*Math.PI/5 - Math.PI/2, a2 = a1 + Math.PI/5; ctx.lineTo(Math.cos(a1)*r, Math.sin(a1)*r); ctx.lineTo(Math.cos(a2)*r*0.46, Math.sin(a2)*r*0.46); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(0, 0, r*0.74, 0, 6.2832); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
 }
 function drawNumSeg(ctx, p0, p1, p2, w){
   const col = S.numPic.palette[S.activeNum];
@@ -2342,20 +2927,21 @@ function drawNumSeg(ctx, p0, p1, p2, w){
 function pushUndo(){
   if(S.mode === "number") return;
   if(S.undoStack.length >= 6) S.undoStack.shift();
-  const c = document.createElement("canvas"); c.width = c.height = SIZE;
-  c.getContext("2d").drawImage(paintBuf, 0, 0);
+  const c = document.createElement("canvas"); c.width = c.height = BUF_PX;
+  const x = c.getContext("2d");
+  x.drawImage(paintBuf, 0, 0, BUF_PX, BUF_PX, 0, 0, BUF_PX, BUF_PX);
   S.undoStack.push(c);
   updateUndoPill();
 }
 function doUndo(){
-  if(S.mode === "number" || (S.mode === "trace" && !S.allTraceDone)) return;
+  if(S.mode === "number" || ((S.mode === "trace" || S.mode === "drawcolor") && !S.allTraceDone)) return;
   const s = S.undoStack.pop(); if(!s) return;
   endStrokeClip();
   S.activePtr = null; S.strokeTail = null; S.strokeQueue = [];
   if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
   stopScratch();
   S.paintGen++;
-  bCtx.clearRect(0, 0, SIZE, SIZE); bCtx.drawImage(s, 0, 0);
+  bCtx.clearRect(0, 0, SIZE, SIZE); bCtx.drawImage(s, 0, 0, BUF_PX, BUF_PX, 0, 0, SIZE, SIZE);
   blitAll(); updateUndoPill(); scheduleDraftSave(); sfxPop();
 }
 function clearPaintOnly(){
@@ -2409,20 +2995,26 @@ function onPaintDown(e){
   if(S.activePtr !== null) return;
   const pt = getPt(e);
   if(isTracing()){ traceDown(e, pt); return; }
-  if(S.mode === "number"){ numberDown(e, pt); return; }
+  if(S.mode === "number"){
+    if(S.numIntro){ e.preventDefault(); endNumIntro(); return; } /* 인트로 전체보기 탭 → 바로 줌인(오탭 색칠 없음) */
+    numberDown(e, pt); return;
+  }
   if(!S.pic) return;
   if(S.tool === "fill"){ doFill(pt); return; }
-  const reg = hitRegion(pt);
-  if(reg === null) return;
+  let reg = null;
+  if(S.tool !== "eraser"){
+    reg = hitRegion(pt);
+    if(reg === null) return;
+  }
   e.preventDefault();
   pushUndo();
   S.activePtr = e.pointerId;
   try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
-  beginClip(S.pic.owned[reg]);
+  if(reg !== null) beginClip(S.pic.owned[reg]);
   S.paintGen++;
   S.strokeKind = S.tool;
-  S.lastWidth = Math.round((S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : 54) * S.brushScale);
-  S.hue = Math.random()*360;
+  S.lastWidth = Math.round((S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : S.tool === "eraser" ? 68 : S.tool === "pattern" ? 52 : 54) * S.brushScale);
+  S.hue = Math.random()*360; S.patAcc = 0; S.patN = 0;
   drawPaintSeg(bCtx, pt, pt, pt, S.lastWidth, S.strokeKind);
   const r = S.lastWidth*0.8 + 6;
   dirtyAdd(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r);
@@ -2841,6 +3433,7 @@ function updateMuteUI(){
 /* 자유 색칠 완성(반짝이 별 버튼) */
 function completeColor(){
   if(S.screen !== "draw" || !S.pic) return;
+  if(S.mode === "drawcolor"){ completeDrawColor(); return; }
   if(!(S.mode === "free" || (S.mode === "trace" && S.allTraceDone))) return;
   stopScratch();
   sfxWin();
@@ -2851,6 +3444,113 @@ function completeColor(){
   saveGallery(S.pic.id, S.pic.name);
   scheduleDraftSave();
   setTimeout(()=>{ if(S.screen === "draw" && S.pic && (S.mode === "free" || S.allTraceDone)) winOverlay.classList.add("show"); }, 640);
+}
+/* ================= Phase 5: 그리기와 색칠하기 Stage 3 — 테마 애니메이션 피날레 ================= */
+function hideDcFinale(){ if(dcFinale) dcFinale.classList.remove("show"); S.dcFinale = false; }
+function dcSceneSVG(key){
+  const tw = (x,y,r,c,cls) => `<circle class="dc-tw ${cls||""}" cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  if(key === "dino") return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dcSkyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD79A"/><stop offset="0.55" stop-color="#FFB070"/><stop offset="1" stop-color="#FFE0A8"/></linearGradient>
+      <radialGradient id="dcSunD" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFFBE0"/><stop offset="0.6" stop-color="#FFE98A"/><stop offset="1" stop-color="#FFD35C" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#dcSkyD)"/>
+    <circle cx="985" cy="168" r="170" fill="url(#dcSunD)"/>
+    <circle cx="985" cy="168" r="82" fill="#FFF4C2"/>
+    <path d="M0 430 C160 360, 300 392, 430 420 C560 448, 700 380, 840 400 C960 418, 1100 360, 1280 410 L1280 720 L0 720 Z" fill="#E8895E"/>
+    <path d="M 760 432 C 810 330, 900 296, 970 432 Z" fill="#D9744E"/>
+    <path d="M 848 344 C 870 330, 892 330, 912 344 C 892 338, 870 338, 848 344 Z" fill="#FF9A5C" opacity=".85"/>
+    <path d="M0 500 C220 440, 420 500, 640 480 C860 460, 1060 420, 1280 480 L1280 720 L0 720 Z" fill="#D9794E"/>
+    <path d="M0 590 C260 540, 520 600, 780 570 C1000 545, 1140 560, 1280 590 L1280 720 L0 720 Z" fill="#C96A42"/>
+    <g class="dc-sway">
+      <path d="M160 640 C150 540, 180 470, 220 400 L246 406 C214 470, 196 540, 200 640 Z" fill="#A85A34"/>
+      <g fill="#8F4A2C">
+        <path d="M232 396 C300 340, 380 330, 440 356 C380 352, 320 372, 264 412 Z"/>
+        <path d="M232 396 C180 330, 100 320, 40 350 C100 346, 170 366, 214 414 Z"/>
+        <path d="M234 398 C270 300, 350 260, 420 260 C360 290, 300 330, 258 408 Z"/>
+      </g>
+    </g>
+    <g class="dc-sway">
+      <path d="M1110 650 C1120 560, 1096 490, 1060 430 L1084 424 C1118 488, 1140 560, 1140 650 Z" fill="#A85A34"/>
+      <g fill="#8F4A2C">
+        <path d="M1070 424 C1010 360, 930 350, 870 372 C930 372, 990 396, 1046 440 Z"/>
+        <path d="M1070 424 C1120 356, 1200 348, 1260 374 C1200 372, 1130 394, 1086 440 Z"/>
+      </g>
+    </g>
+    <g class="dc-float">${tw(300,120,10,"#FFF7C4","")}${tw(470,90,7,"#FFFFFF","d2")}${tw(700,150,9,"#FFF7C4","d3")}${tw(1130,120,8,"#FFFFFF","d4")}</g>
+  </svg>`;
+  if(key === "rocket") return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dcSkyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141A4A"/><stop offset="0.55" stop-color="#2A2F7A"/><stop offset="1" stop-color="#5B3E9E"/></linearGradient>
+      <radialGradient id="dcNeb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#9B72FF" stop-opacity=".55"/><stop offset="1" stop-color="#9B72FF" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#dcSkyR)"/>
+    <ellipse cx="260" cy="160" rx="300" ry="180" fill="url(#dcNeb)"/>
+    <ellipse cx="1040" cy="560" rx="280" ry="180" fill="url(#dcNeb)" opacity=".7"/>
+    <g fill="#FFFFFF">
+      ${tw(120,100,5,"#FFFFFF","")}${tw(240,60,3.6,"#FFF3B0","d2")}${tw(360,150,4.4,"#FFFFFF","d3")}${tw(470,70,3,"#BFE3FF","d4")}
+      ${tw(600,120,5,"#FFF3B0","")}${tw(760,60,3.4,"#FFFFFF","d2")}${tw(900,130,4.6,"#BFE3FF","d3")}${tw(1080,80,4,"#FFFFFF","d4")}
+      ${tw(1180,220,5,"#FFF3B0","")}${tw(60,320,4,"#FFFFFF","d3")}${tw(150,470,5,"#BFE3FF","d2")}${tw(1220,420,4,"#FFFFFF","")}
+      ${tw(80,620,4,"#FFF3B0","d4")}${tw(1210,640,5,"#BFE3FF","d2")}${tw(1140,320,3,"#FFFFFF","d3")}${tw(690,220,3.4,"#FFF3B0","")}
+    </g>
+    <g class="dc-float">
+      <circle cx="1080" cy="560" r="88" fill="#FFB86B"/>
+      <ellipse cx="1080" cy="560" rx="140" ry="26" fill="none" stroke="#FFE07A" stroke-width="10" opacity=".8" transform="rotate(-16 1080 560)"/>
+      <circle cx="1052" cy="532" r="16" fill="#FFD79A" opacity=".8"/>
+    </g>
+    <g class="dc-float" style="animation-delay:.8s">
+      <circle cx="180" cy="560" r="56" fill="#7CC4FF"/>
+      <circle cx="162" cy="542" r="12" fill="#BFE3FF"/><circle cx="198" cy="576" r="8" fill="#BFE3FF"/>
+    </g>
+    <g class="dc-float" style="animation-delay:.4s">
+      <path d="M880 260 C860 236, 900 214, 920 238 C932 224, 956 232, 952 252 C968 258, 960 280, 940 280 L880 280 C862 280, 860 262, 880 260 Z" fill="#E6F4FF" opacity=".85"/>
+    </g>
+  </svg>`;
+  /* 꽃밭 달팽이 — 화창한 정원 */
+  const ray = [0,45,90,135,180,225,270,315].map(a=>`<line x1="${(1080+Math.cos(a*Math.PI/180)*96).toFixed(1)}" y1="${(130+Math.sin(a*Math.PI/180)*96).toFixed(1)}" x2="${(1080+Math.cos(a*Math.PI/180)*124).toFixed(1)}" y2="${(130+Math.sin(a*Math.PI/180)*124).toFixed(1)}"/>`).join("");
+  const gflower = [[170,560,"#FF94B4"],[1110,540,"#FFB366"],[420,600,"#C7B6FF"],[860,610,"#FFE07A"],[1040,640,"#FF94B4"],[250,650,"#FFE07A"]].map(([x,y,c])=>{
+    const pts = [0,1,2,3,4].map(i=>{ const a = i*72*Math.PI/180; return `<circle cx="${(x+Math.cos(a)*18).toFixed(1)}" cy="${(y+Math.sin(a)*18).toFixed(1)}" r="14" fill="${c}"/>`; }).join("");
+    return `<g class="dc-sway">${pts}<circle cx="${x}" cy="${y}" r="11" fill="#FFE07A" stroke="#fff" stroke-width="3"/></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dcSkyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FD8FF"/><stop offset="0.6" stop-color="#CFF1FF"/><stop offset="1" stop-color="#EAFBE6"/></linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#dcSkyS)"/>
+    <g><circle cx="1080" cy="130" r="72" fill="#FFE07A"/><g stroke="#FFD23F" stroke-width="12" stroke-linecap="round">${ray}</g></g>
+    <g fill="#FFFFFF" opacity=".92">
+      <ellipse cx="250" cy="120" rx="80" ry="30"/><ellipse cx="316" cy="100" rx="54" ry="26"/><ellipse cx="186" cy="104" rx="48" ry="22"/>
+      <ellipse cx="700" cy="170" rx="64" ry="24"/><ellipse cx="750" cy="154" rx="44" ry="20"/>
+    </g>
+    <path d="M0 500 C220 420, 460 470, 700 490 C900 506, 1080 440, 1280 490 L1280 720 L0 720 Z" fill="#8FE0A0"/>
+    <path d="M0 590 C260 530, 520 590, 780 570 C1000 552, 1140 570, 1280 590 L1280 720 L0 720 Z" fill="#63CF86"/>
+    <g>${gflower}</g>
+    <g class="dc-float">${tw(520,120,9,"#FFFFFF","")}${tw(890,90,7,"#FFF7C4","d2")}${tw(1200,280,8,"#FFFFFF","d3")}${tw(80,260,7,"#FFF7C4","d4")}</g>
+    <g class="dc-float" style="animation-delay:.6s">
+      <path d="M560 300 C540 280, 548 256, 572 260 C575 240, 600 236, 610 256 C632 254, 642 278, 622 294 C608 306, 576 306, 560 300 Z" fill="#FFFFFF" opacity=".9"/>
+    </g>
+  </svg>`;
+}
+function completeDrawColor(){
+  if(S.screen !== "draw" || S.mode !== "drawcolor" || !S.pic || !S.allTraceDone) return;
+  stopScratch(); closePanels();
+  const pic = S.pic;
+  dcFinalePaint.width = dcFinalePaint.height = BUF_PX;
+  dcFinaleTrace.width = dcFinaleTrace.height = BUF_PX;
+  const fp = dcFinalePaint.getContext("2d");
+  fp.clearRect(0, 0, BUF_PX, BUF_PX);
+  fp.drawImage(checkCanvas, 0, 0, BUF_PX, BUF_PX);   /* 바탕 실루엣 */
+  fp.drawImage(paintBuf, 0, 0, BUF_PX, BUF_PX);      /* 자식이 칠한 색 */
+  dcFinaleTrace.getContext("2d").drawImage(traceCanvas, 0, 0, BUF_PX, BUF_PX); /* 무늬 붓으로 따라 그린 외곽선 */
+  dcFinaleSvg.innerHTML = dcDetailsMarkup(pic);
+  dcFinaleBg.innerHTML = dcSceneSVG(pic.scene);
+  dcFinale.classList.add("show");
+  S.dcFinale = true;
+  sfxWin();
+  markDone(pic.id);
+  saveGallery(pic.id, pic.name);
+  scheduleDraftSave();
+  updateDrawChrome();
 }
 /* 그림책 종이결 — 오프스크린에서 1회만 생성해 CSS 변수로 깔아둔다 */
 function makePaperTexture(){
@@ -2901,6 +3601,7 @@ function setBrushScale(v){
 }
 function updateDetailOpacity(){
   lineSvg.querySelectorAll(".detail").forEach(g=>{
+    if(S.mode === "drawcolor"){ g.setAttribute("opacity", 1); return; }
     const i = Number(g.dataset.step);
     let op = 1;
     if(S.mode === "trace" && !S.allTraceDone && isTracing() && S.tool === "trace")
@@ -2918,13 +3619,16 @@ function renderTracePips(){
 }
 function updateDrawChrome(){
   const tracing = isTracing();
+  const dcColor = S.mode === "drawcolor" && S.allTraceDone && !!S.pic;
   drawScreen.classList.toggle("mode-trace", S.mode === "trace" && tracing);
-  drawScreen.classList.toggle("mode-color", (S.mode === "free") || (S.mode === "trace" && S.allTraceDone));
+  drawScreen.classList.toggle("mode-color", (S.mode === "free") || (S.mode === "trace" && S.allTraceDone) || dcColor);
   drawScreen.classList.toggle("mode-number", S.mode === "number");
+  drawScreen.classList.toggle("mode-drawcolor", S.mode === "drawcolor");
   tracePips.classList.toggle("show", tracing);
   btnSkip.classList.toggle("show", tracing);
-  chipTray.classList.toggle("show", S.mode === "number" && !S.numAllDone);
-  const canDone = (S.mode === "free") || (S.mode === "trace" && S.allTraceDone && !!S.pic);
+  dcBrushTray.classList.toggle("show", S.mode === "drawcolor" && tracing);
+  chipTray.classList.toggle("show", S.mode === "number" && !S.numAllDone && !S.numIntro);
+  const canDone = (S.mode === "free") || (S.mode === "trace" && S.allTraceDone && !!S.pic) || dcColor;
   $("btnDone").classList.toggle("show", canDone);
   if(tracing) renderTracePips();
   updateDetailOpacity();
@@ -3027,6 +3731,8 @@ function tick(ts){
     if(p >= 1){ S.checkAnim = null; drawChecker(a.n, 9999, a.ax, a.ay); }
     else drawChecker(a.n, e*1050, a.ax, a.ay);
   }
+  /* Phase 5: 숫자 색칠 인트로(전체 보기 1.4초) 종료 → 좌상 구역 줌인 */
+  if(S.mode === "number" && S.numIntro && ts - S.numIntroT0 >= NUM_INTRO_MS) endNumIntro();
   if(S.particles.length || S.fxDirty) fxStep();
 }
 
@@ -3117,6 +3823,13 @@ $("btnNumReplay").onclick = ()=>{
   clearDraft();
   openNumber(np, null);
 };
+$("btnDcHome").onclick = ()=>{ sfxTap(); hideDcFinale(); setScreen("hub"); renderHub(); flashFade(); };
+$("btnDcReplay").onclick = ()=>{
+  sfxTap();
+  const pic = S.pic && S.pic.cat === "drawcolor" ? S.pic : null;
+  hideDcFinale(); clearDraft();
+  if(pic) openDrawColor(pic, null);
+};
 btnWinHome.onclick = ()=>{ sfxTap(); winOverlay.classList.remove("show"); celebratePic(false); setScreen("hub"); renderHub(); flashFade(); };
 btnWinReplay.onclick = ()=>{
   sfxTap(); winOverlay.classList.remove("show"); celebratePic(false);
@@ -3181,6 +3894,15 @@ window.__kd = {
       numQuadNums: S.numPic && S.numPic._quads ? S.numPic._quads.nums.map(a => [...a]) : null,
       mascotShown: $("numMascot").classList.contains("show"),
       numReplayShown: $("btnNumReplay").classList.contains("show"),
+      /* Phase 5 */
+      dcFinale: dcFinale.classList.contains("show"),
+      dcBrushShown: getComputedStyle(dcBrushTray).display !== "none",
+      dcBrushCount: dcBrushTray.querySelectorAll(".dc-brush").length,
+      dcBrushActive: (()=>{ const a = dcBrushTray.querySelector(".dc-brush.active"); return a ? +a.dataset.brush : -1; })(),
+      traceStyle: S.traceStyle,
+      numIntro: S.numIntro,
+      bufScale: BUF_SCALE,
+      canvasW: { paint: paintCanvas.width, buf: paintBuf.width, trace: traceCanvas.width, guide: guideCanvas.width, fx: fxCanvas.width, check: checkCanvas.width },
       paperReady: !!getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()
     };
   },
@@ -3190,7 +3912,8 @@ window.__kd = {
       const d = JSON.parse(raw);
       return { mode:d.mode, id:d.id, tool:d.tool, color:d.color, paintLen:(d.paint||"").length, paintPrefix:(d.paint||"").slice(0,22),
         stepIdx:d.stepIdx, subIdx:d.subIdx, stepDone:d.stepDone, allTraceDone:d.allTraceDone,
-        numDone:d.numDone, numDoneQ:d.numDoneQ, quadIdx:d.quadIdx, activeNum:d.activeNum, coveredLen:(d.covered||[]).length, brushScale:d.brushScale };
+        numDone:d.numDone, numDoneQ:d.numDoneQ, quadIdx:d.quadIdx, activeNum:d.activeNum, coveredLen:(d.covered||[]).length, brushScale:d.brushScale,
+        traceStyle:d.traceStyle, stylesLen:(d.styles||[]).length, stylesSample:(d.styles||[]).map(x => (x||"").slice(0,12)) };
     }catch(_){ return null; }
   },
   TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE, TRACE_CURSOR_AHEAD, NUM_QUAD_S, NUM_QUADS,
@@ -3205,7 +3928,23 @@ window.__kd = {
   inside(i, x, y){ return S.pic ? testCtx.isPointInPath(S.pic.owned[i], x, y, "evenodd") : false; },
   insideNum(n, x, y){ return S.numPic ? testCtx.isPointInPath(S.numPic.unionByNum[n], x, y, "evenodd") : false; },
   measureStage,
-  picCount: PICTURES.length, numCount: NUM_PICS.length
+  picCount: PICTURES.length, numCount: NUM_PICS.length,
+  dcCount: DC_PICS.length,
+  dcInfo(){ const p = (S.pic && S.pic.cat === "drawcolor") ? S.pic : null; return p ? { id:p.id, scene:p.scene, steps:p.steps.length, stepPaths:S.ranges.map(r => r.length), regions:p.regions.length, marks: S.traceSteps ? S.traceSteps.map((_, i) => S.ranges[i].map(r => { const st = S.coveredStyle[i], set = new Set(); for(let k=r.start;k<=r.end;k++) if(S.coveredArr[i][k]) set.add(st[k]); return [...set]; })) : null } : null; },
+  numInfo(){ return NUM_PICS.map(np => ({ id:np.id, regions:np.regions.length, numbers:np.order.length, quads: np._quads ? np._quads.nums.map(a => [...a]) : null, labels: np.labels ? np.labels.length : 0 })); },
+  dcScenes(){ return ["dino","rocket","snail"].map(k => ({ key:k, len: dcSceneSVG(k).length })); },
+  exclAudit(){
+    const out = [];
+    const check = (tag, pics) => pics.forEach(p => p.regions.forEach((r,i) => (r.excl||[]).forEach(j => {
+      let bad = 0;
+      for(let y=10;y<=758;y+=6) for(let x=10;x<=758;x+=6){
+        if(testCtx.isPointInPath(p.regionPaths[j], x, y, "nonzero") && !testCtx.isPointInPath(p.regionPaths[i], x, y, "nonzero")) bad++;
+      }
+      if(bad) out.push({tag, id:p.id, i, j, bad});
+    })));
+    check("NUM", NUM_PICS); check("PIC", DC_PICS);
+    return out;
+  }
 };
 
 /* ================= 시작 ================= */
