@@ -71,13 +71,18 @@
   #lineSvg{z-index:4;width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none;overflow:visible}
   #guideCanvas{z-index:5}
   #fxCanvas{z-index:6}
-  #fingerGuide{position:absolute;z-index:8;width:54px;height:54px;pointer-events:none;display:none;transform:translate(-18%,-12%)}
+  /* Phase 5b: 손가락 힌트는 유휴 시에만 페이드 인/아웃, 평소에는 완전히 숨김 */
+  #fingerGuide{position:absolute;z-index:8;width:54px;height:54px;pointer-events:none;display:none;opacity:0;transform:translate(-18%,-12%);transition:opacity .3s ease}
+  #fingerGuide.show{opacity:1}
   #fingerGuide svg{width:100%;height:100%;display:block}
-  #fingerGuide svg.bounce{animation:fingerBob .85s ease-in-out infinite alternate}
-  @keyframes fingerBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-8px) scale(1.07)}}
-  #startRing{position:absolute;z-index:7;display:none;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #FFC83D;
-    box-shadow:0 0 0 3px rgba(255,224,122,.55);animation:ringPulse .8s ease-in-out infinite alternate}
-  @keyframes ringPulse{from{transform:translate(-50%,-50%) scale(.9)}to{transform:translate(-50%,-50%) scale(1.12)}}
+  #fingerGuide svg.bounce{animation:none}
+  #fingerGuide.show svg.bounce{animation:fingerIn .28s cubic-bezier(.34,1.56,.64,1) both,fingerBob .9s .28s ease-in-out infinite alternate}
+  @keyframes fingerIn{from{opacity:.15;transform:scale(.55) translateY(5px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes fingerBob{from{transform:translateY(0) scale(1)}to{transform:translateY(-7px) scale(1.05)}}
+  /* Phase 5b: 시작/현재 커서 마커는 그림을 가리지 않는 작은 링 */
+  #startRing{position:absolute;z-index:7;display:none;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #FF7A00;
+    background:rgba(255,255,255,.95);box-shadow:0 0 0 1.5px rgba(255,255,255,.95),0 0 0 3.5px rgba(255,122,0,.22);animation:ringPulse 1s ease-in-out infinite alternate}
+  @keyframes ringPulse{from{transform:translate(-50%,-50%) scale(.92);opacity:.82}to{transform:translate(-50%,-50%) scale(1.08);opacity:1}}
 
   /* 좌상단 뒤로 버튼(캔버스) */
   #btnBack{position:absolute}
@@ -205,7 +210,7 @@
   @keyframes earR{from{transform:rotate(0)}to{transform:rotate(10deg)}}
   @keyframes tailWag{from{transform:rotate(-11deg)}to{transform:rotate(13deg)}}
   @media(prefers-reduced-motion:reduce){
-    #fingerGuide svg.bounce,#startRing,#tracePips .pip.active,.chip.active,
+    #fingerGuide.show svg.bounce,#startRing,#tracePips .pip.active,.chip.active,
     #lineSvg.celebrating #picRig,#lineSvg.celebrating #earL,#lineSvg.celebrating #earR,#lineSvg.celebrating #tailG,
     .win-star,#rotateOverlay svg{animation:none}
     .trash-modal.ok-anim .paper{animation:none;opacity:0}
@@ -344,13 +349,13 @@
     box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .34dvh #fff,0 0 0 .72dvh var(--ink),0 .38dvh 0 #C88A00,0 .7dvh 1dvh rgba(120,80,0,.24)}
   .thick-btn.active .thick-dot{fill:#4A3728}
 
-  /* ---------- 2. 따라 그리기 시작점 배지 · 손가락 힌트 강화 ---------- */
-  #startRing{border:6px solid #FF7A00;
-    background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.99) 0%,rgba(255,248,224,.96) 52%,rgba(255,226,130,.94) 100%);
-    box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 0 9px rgba(255,122,0,.26),0 0 22px rgba(255,140,0,.72)}
+  /* ---------- 2. 따라 그리기 시작점 배지 · 손가락 힌트 (Phase 5b: 작은 링 + 유휴 시에만 표시) ---------- */
+  #startRing{border:3px solid #FF7A00;
+    background:rgba(255,255,255,.95);
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.95),0 0 0 3.5px rgba(255,122,0,.22)}
   #startRing::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;border-radius:50%;background:#FF7A00;
-    transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(255,255,255,.85)}
-  #fingerGuide{filter:drop-shadow(0 .35dvh .5dvh rgba(0,0,0,.3))}
+    transform:translate(-50%,-50%)}
+  #fingerGuide{filter:drop-shadow(0 .3dvh .45dvh rgba(0,0,0,.28))}
   #fingerGuide svg path{stroke-width:4.2}
 
   /* ---------- 4. 숫자 색칠 완성: 보라 젤리 다시하기(↻) + 오리지널 마스코트(병아리) ---------- */
@@ -396,11 +401,12 @@
   #pickScreen[data-mode="drawcolor"] .pick-bg{background:linear-gradient(#FFE3A6 0%,#FFF0C9 46%,#FFF5D8 60%,#FFC978 100%)}
 
   /* ---------- 1. Stage 1: 오른쪽 컴팩트 무늬 붓 트레이 ---------- */
-  #dcBrushTray{position:absolute;right:1.8dvh;top:50%;transform:translateY(-50%);z-index:32;display:none;flex-direction:column;gap:1.05dvh;padding:1.1dvh .95dvh;border-radius:2.1dvh;
+  #dcBrushTray{position:absolute;right:1.8dvh;top:50%;transform:translateY(-50%);z-index:32;display:none;flex-direction:column;gap:.85dvh;padding:.95dvh .85dvh;border-radius:2.1dvh;
     background:linear-gradient(#FFFFFB 0%,#FFF9E4 60%,#FFF1C8 100%);border:.46dvh solid #fff;
     box-shadow:inset 0 .45dvh 0 rgba(255,255,255,.9),0 0 0 .32dvh #FFD24D,0 .55dvh 0 rgba(180,130,0,.35),0 1dvh 2dvh rgba(90,70,20,.22)}
   #dcBrushTray.show{display:flex;animation:jellyPop .3s cubic-bezier(.34,1.56,.64,1)}
-  .dc-brush{width:clamp(34px,8.6dvh,56px);height:clamp(34px,8.6dvh,56px);border-radius:1.5dvh;display:grid;place-items:center;flex:0 0 auto;
+  /* Phase 5b: 낮은 화면(360~390px)에서도 맨 아래 무지개 붓과 우하단 건너뛰기(>>)가 겹치지 않게 컴팩트하게 */
+  .dc-brush{width:clamp(32px,8.0dvh,52px);height:clamp(32px,8.0dvh,52px);border-radius:1.5dvh;display:grid;place-items:center;flex:0 0 auto;
     background:linear-gradient(#FFFFFF 0%,#FFF3E0 58%,#FFE2BA 100%);border:.34dvh solid #fff;
     box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.92),inset 0 -.4dvh 0 rgba(170,120,70,.18),0 .32dvh 0 rgba(170,120,70,.32),0 .6dvh .9dvh rgba(90,60,20,.14);
     transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
@@ -410,6 +416,7 @@
     box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .32dvh #fff,0 0 0 .68dvh var(--ink),0 .34dvh 0 #C88A00,0 .6dvh .9dvh rgba(120,80,0,.24)}
 
   /* ---------- 2. Stage 2 완성(▶) 초록 젤리 버튼 ---------- */
+  #drawScreen.mode-drawcolor #btnSkip{width:calc(var(--btn)*.9);height:calc(var(--btn)*.9);right:2.2dvh;bottom:1.8dvh}
   #btnDone .done-play{display:none}
   #drawScreen.mode-drawcolor #btnDone{background:radial-gradient(circle at 35% 28%,#F4FFD0 0%,#A6F08C 32%,#5EDB66 66%,#2FB24E 100%);
     box-shadow:inset 0 .5dvh 0 rgba(255,255,255,.78),inset 0 -.6dvh 0 rgba(10,90,40,.28),0 .5dvh 0 #1F8F3E,0 1dvh 1.7dvh rgba(10,70,30,.3);
@@ -1527,6 +1534,11 @@ const NUM_QUADS = [             // 좌상 → 우상 → 우하 → 좌하 순�
   {id:"lb", x0:0,   y0:384, x1:384, y1:768, cx:192, cy:576}
 ];
 const quadOfPoint = (x, y) => (y < 384 ? (x < 384 ? 0 : 1) : (x < 384 ? 3 : 2)); /* 0 LT · 1 RT · 2 RB · 3 LB */
+/* ================= 상수 (Phase 5b) ================= */
+const HINT_IDLE_MS = 2500;    // 터치 없이 이만큼 지나면 손가락 힌트 표시
+const HINT_SHOW_MS = 1600;    // 한 번 나타나 머무는 시간
+const HINT_REPEAT_MS = 4200;  // 힌트가 사라진 뒤 계속 입력이 없을 때 다시 나오는 간격
+const HINT_FADE_MS = 320;     // 페이드 아웃 시간(CSS transition과 동일)
 
 /* ================= DOM ================= */
 const $ = id => document.getElementById(id);
@@ -1584,7 +1596,9 @@ const S = {
   quadIdx: 0, numAllDone: false, numGen: 0, numCov: null,
   // phase 5 — 그리기와 색칠하기(무늬 붓·피날레) · 숫자 색칠 전체보기 인트로
   traceStyle: 0, coveredStyle: [], dcStamp: null, dcHue: 0, dcFinale: false, patAcc: 0, patN: 0,
-  numIntro: false, numIntroT0: 0
+  numIntro: false, numIntroT0: 0,
+  // phase 5b — 유휴 손가락 힌트 상태
+  hintOn: false, hintTimer: 0, hintHideTimer: 0, hintFadeTimer: 0
 };
 const cam = {cx:384, cy:384, s:1};
 const camTarget = {cx:384, cy:384, s:1};
@@ -1909,6 +1923,7 @@ function leaveDrawCleanup(){
   S.particles = [];
   if(S.fxDirty){ const d = S.fxDirty; fCtx.clearRect(d.x0, d.y0, d.x1-d.x0, d.y1-d.y0); S.fxDirty = null; }
   S.guideDirty = true;
+  hideFingerHint(true);
   fingerGuide.style.display = "none"; startRing.style.display = "none";
   closePanels(); winOverlay.classList.remove("show"); trashModal.classList.remove("open"); trashCard.classList.remove("ok-anim");
   hideNumFinale(); hideDcFinale();
@@ -2106,6 +2121,7 @@ function resetCanvases(){
   tCtx.clearRect(0,0,SIZE,SIZE); checkCtx.clearRect(0,0,SIZE,SIZE); fCtx.clearRect(0,0,SIZE,SIZE);
   S.particles = []; S.fxDirty = null; S.strokeDirty = null; S.strokeQueue = [];
   S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
+  hideFingerHint(true);
   S.clipOn = false; S.undoStack = []; S.hue = 0;
   S.paintGen++;
 }
@@ -2189,6 +2205,7 @@ function openPicture(pic, mode, tileEl){
   recordRecent(mode, pic.id);
   restoreDraftFor(mode, pic.id);
   updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+  armFingerHint();
   playTileZoom(zoomShot);
 }
 function openNumber(np, tileEl){
@@ -2308,6 +2325,7 @@ function openDrawColor(pic, tileEl){
   restoreDraftFor("drawcolor", pic.id);
   renderDcBrushTray();
   updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
+  armFingerHint();
   playTileZoom(zoomShot);
 }
 
@@ -2567,6 +2585,7 @@ function advanceAfterPart(){
     S.subIdx++;
     const nr1 = curRange(); S.cursorIdx = nr1 ? nr1.start : 0;
     sfxStep(); renderTracePips(); updateCameraTarget(); S.camMoving = true;
+    S.guideKey = ""; armFingerHint();
     return;
   }
   S.stepDone[S.stepIdx] = true;
@@ -2574,12 +2593,14 @@ function advanceAfterPart(){
     S.stepIdx++; S.subIdx = 0;
     const nr2 = curRange(); S.cursorIdx = nr2 ? nr2.start : 0;
     sfxStep(); renderTracePips(); updateDetailOpacity(); updateCameraTarget(); S.camMoving = true;
+    S.guideKey = ""; armFingerHint();
   }else{
     finishTrace();
   }
 }
 function finishTrace(){
   S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1; S.cursorIdx = 0;
+  hideFingerHint(true);
   if(S.mode === "drawcolor"){
     /* Stage 1 완료 → Stage 2: 추적한 무늬 선은 그대로 두고, 전체 보기로 줌아웃해 자유 색칠 전환 */
     S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
@@ -2622,6 +2643,7 @@ function celebratePic(on){
 }
 function traceDown(e, pt){
   if(S.activePtr !== null) return;
+  noteTraceInput();
   const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s); // 화면 1px당 768 좌표 단위
   const startR = 46*viewK;
@@ -2640,6 +2662,7 @@ function traceDown(e, pt){
 }
 function traceMove(ev){
   if(S.activePtr === null) return;
+  noteTraceInput();
   const pt = getPt(ev);
   const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s);
@@ -2658,6 +2681,7 @@ function traceMove(ev){
 function skipPart(){
   if(!isTracing()) return;
   const range = curRange(); if(!range) return;
+  hideFingerHint(true);
   fillPartGaps(range); advanceAfterPart(); sfxPop();
 }
 function updateCameraTarget(){
@@ -2672,7 +2696,75 @@ function updateCameraTarget(){
   const cl = v => Math.max(half-slack, Math.min(SIZE-half+slack, v));
   camTarget.cx = cl((b.x0+b.x1)/2); camTarget.cy = cl((b.y0+b.y1)/2); camTarget.s = sc;
 }
-/* Phase 4: 2겹 고대비 가이드 + 진행 커서 구간 강조 + 큰 시작 배지/손가락/화살표 */
+/* Phase 4: 2겹 고대비 가이드 + 진행 커서 구간 강조 + 화살표 (Phase 5b: 작은 마커·유휴 손가락 힌트) */
+/* ---------- Phase 5b: 작은 시작점 마커 + 유휴(idle) 시에만 잠깐 나타나는 손가락 힌트 ---------- */
+function placeGuideMarkers(){
+  const range = curRange(); if(!range) return;
+  const arr = S.dense[S.stepIdx]; if(!arr) return;
+  const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
+  const sp = arr[cur] || arr[range.start]; if(!sp) return;
+  const fp = arr[Math.min(range.end, cur + 1)] || sp;
+  /* 작은 시작/현재 커서 링 — 카메라 줌(cam.s)으로 나뉜 로컬 px이라 어떤 배율에서도 화면 기준 지름 20px로 일정(기존 57px의 약 1/3) */
+  startRing.style.display = "block";
+  startRing.style.left = ((sp[0]/SIZE)*100) + "%";
+  startRing.style.top = ((sp[1]/SIZE)*100) + "%";
+  const rs = Math.max(3, 20/cam.s);
+  startRing.style.width = rs + "px"; startRing.style.height = rs + "px";
+  startRing.style.borderWidth = Math.max(.7, 3/cam.s) + "px";
+  /* halo도 카메라 줌으로 나눠 항상 화면 기준 1.2px 흰 테두리 + 2.8px 옅은 주황 테두리로 유지 */
+  startRing.style.boxShadow = `0 0 0 ${(1.2/cam.s).toFixed(3)}px rgba(255,255,255,.95),0 0 0 ${(2.8/cam.s).toFixed(3)}px rgba(255,122,0,.20)`;
+  /* 손가락 힌트는 위치·크기만 갱신하고 표시 여부는 유휴 타이머가 결정 — 화면 기준 지름 56px로 일정 */
+  fingerGuide.style.left = ((fp[0]/SIZE)*100) + "%";
+  fingerGuide.style.top = ((fp[1]/SIZE)*100) + "%";
+  const fg = Math.max(6, 56/cam.s);
+  fingerGuide.style.width = fg + "px"; fingerGuide.style.height = fg + "px";
+  S.guideKey = sp[0].toFixed(1) + "," + sp[1].toFixed(1) + "," + cam.s.toFixed(3);
+}
+function clearHintTimers(){
+  clearTimeout(S.hintTimer); clearTimeout(S.hintHideTimer); clearTimeout(S.hintFadeTimer);
+  S.hintTimer = 0; S.hintHideTimer = 0; S.hintFadeTimer = 0;
+}
+function hideFingerHint(immediate){
+  clearHintTimers();
+  S.hintOn = false;
+  fingerGuide.classList.remove("show", "bounce");
+  if(immediate){
+    fingerGuide.style.display = "none";
+  }else{
+    S.hintFadeTimer = setTimeout(()=>{ S.hintFadeTimer = 0; if(!S.hintOn) fingerGuide.style.display = "none"; }, HINT_FADE_MS);
+  }
+}
+function scheduleFingerHint(delay = HINT_IDLE_MS){
+  clearTimeout(S.hintTimer);
+  S.hintTimer = setTimeout(showFingerHint, delay);
+}
+function showFingerHint(){
+  S.hintTimer = 0;
+  if(!isTracing() || S.screen !== "draw") return;
+  placeGuideMarkers();
+  clearTimeout(S.hintHideTimer); clearTimeout(S.hintFadeTimer); S.hintHideTimer = 0; S.hintFadeTimer = 0;
+  S.hintOn = true;
+  fingerGuide.style.display = "block";
+  fingerGuide.classList.remove("show", "bounce");
+  requestAnimationFrame(()=>{ if(S.hintOn) fingerGuide.classList.add("show", "bounce"); });
+  S.hintHideTimer = setTimeout(()=>{
+    S.hintHideTimer = 0;
+    if(!S.hintOn) return;
+    S.hintOn = false;
+    fingerGuide.classList.remove("show", "bounce");
+    S.hintFadeTimer = setTimeout(()=>{ S.hintFadeTimer = 0; if(!S.hintOn) fingerGuide.style.display = "none"; }, HINT_FADE_MS);
+    scheduleFingerHint(HINT_REPEAT_MS);   /* 계속 입력이 없으면 잠시 뒤 다시 한 번 나타났다가 사라짐 */
+  }, HINT_SHOW_MS);
+}
+function armFingerHint(){
+  hideFingerHint(true);
+  if(isTracing() && S.screen === "draw") scheduleFingerHint(HINT_IDLE_MS);
+}
+function noteTraceInput(){
+  if(!isTracing() || S.screen !== "draw") return;
+  if(S.hintOn || fingerGuide.style.display !== "none") hideFingerHint(true);
+  scheduleFingerHint(HINT_IDLE_MS);
+}
 function drawGuide(t){
   const range = curRange(); if(!range) return;
   gCtx.clearRect(0,0,SIZE,SIZE);
@@ -2724,24 +2816,10 @@ function drawGuide(t){
   gCtx.fillStyle = "#FF7A00"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 2.4; gCtx.fill(); gCtx.stroke();
   gCtx.restore();
   gCtx.restore();
-  /* (e) 시작/현재 커서 원형 배지 + 손가락 힌트 확대 */
+  /* (e) 작은 시작/현재 커서 링 — 손가락 힌트는 유휴 타이머(showFingerHint)가 표시 */
   const sp = arr[cur] || range.path[0];
   const key = sp[0].toFixed(1) + "," + sp[1].toFixed(1) + "," + cam.s.toFixed(3);
-  if(key !== S.guideKey){
-    S.guideKey = key;
-    const fp = arr[Math.min(range.end, cur + 1)] || sp;
-    fingerGuide.style.display = "block";
-    fingerGuide.style.left = ((fp[0]/SIZE)*100) + "%";
-    fingerGuide.style.top = ((fp[1]/SIZE)*100) + "%";
-    const fg = Math.max(14, Math.min(92, 74/cam.s));
-    fingerGuide.style.width = fg + "px"; fingerGuide.style.height = fg + "px";
-    startRing.style.display = "block";
-    startRing.style.left = ((sp[0]/SIZE)*100) + "%";
-    startRing.style.top = ((sp[1]/SIZE)*100) + "%";
-    const rs = Math.max(16, 62/cam.s);
-    startRing.style.width = rs + "px"; startRing.style.height = rs + "px";
-    startRing.style.borderWidth = Math.max(2, 6/cam.s) + "px";
-  }
+  if(key !== S.guideKey) placeGuideMarkers();
 }
 
 /* ================= 색칠 엔진 (오프스크린 버퍼 + 증분 dirty-rect 블릿) ================= */
@@ -3049,7 +3127,7 @@ function onPaintMove(e){
 function onPaintUp(e){
   if(S.activePtr !== e.pointerId) return;
   stopScratch();
-  if(isTracing()){ S.activePtr = null; S.traceTail = null; scheduleDraftSave(); return; }
+  if(isTracing()){ noteTraceInput(); S.activePtr = null; S.traceTail = null; scheduleDraftSave(); return; }
   if(S.strokeQueue.length){
     if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
     processQueue();
@@ -3721,8 +3799,9 @@ function tick(ts){
     applyCamera();
   }
   if(isTracing()){ drawGuide(t); S.guideDirty = true; }
-  else if(S.guideDirty){
+  else if(S.guideDirty || S.hintOn || S.hintTimer || S.hintHideTimer || S.hintFadeTimer || fingerGuide.style.display !== "none"){
     gCtx.clearRect(0, 0, SIZE, SIZE); S.guideDirty = false;
+    hideFingerHint(true);
     fingerGuide.style.display = "none"; startRing.style.display = "none"; S.guideKey = "";
   }
   if(S.checkAnim){
@@ -3761,9 +3840,16 @@ document.addEventListener("click", e=>{
 }, true));
 /* 패널 바깥 탭 → 닫힘 */
 drawScreen.addEventListener("pointerdown", e=>{
+  if(isTracing()) noteTraceInput();
   if(e.target.closest("#toolPanel,#colorPanel,#btnToolPanel,#btnColorPanel")) return;
   closePanels();
 }, true);
+/* 앱을 떠나거나 화면이 가려지면 유휴 힌트 타이머 정리 */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden) hideFingerHint(true);
+  else if(S.screen === "draw" && isTracing()) scheduleFingerHint(HINT_IDLE_MS);
+});
+window.addEventListener("pagehide", ()=> hideFingerHint(true));
 
 /* 허브·선택 타일 클릭 */
 function onTileClick(e){
@@ -3901,6 +3987,14 @@ window.__kd = {
       dcBrushActive: (()=>{ const a = dcBrushTray.querySelector(".dc-brush.active"); return a ? +a.dataset.brush : -1; })(),
       traceStyle: S.traceStyle,
       numIntro: S.numIntro,
+      hintOn: S.hintOn,
+      hintPending: !!(S.hintTimer || S.hintHideTimer || S.hintFadeTimer),
+      hintTimers: { idle: S.hintTimer, hide: S.hintHideTimer, fade: S.hintFadeTimer },
+      hintDisplay: getComputedStyle(fingerGuide).display,
+      hintShown: getComputedStyle(fingerGuide).display !== "none" && fingerGuide.classList.contains("show"),
+      hintOpacity: +getComputedStyle(fingerGuide).opacity,
+      ringBox: (()=>{ const b = startRing.getBoundingClientRect(); return { x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), display:getComputedStyle(startRing).display }; })(),
+      fingerBox: (()=>{ const b = fingerGuide.getBoundingClientRect(); return { x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), display:getComputedStyle(fingerGuide).display, opacity:+getComputedStyle(fingerGuide).opacity }; })(),
       bufScale: BUF_SCALE,
       canvasW: { paint: paintCanvas.width, buf: paintBuf.width, trace: traceCanvas.width, guide: guideCanvas.width, fx: fxCanvas.width, check: checkCanvas.width },
       paperReady: !!getComputedStyle(document.documentElement).getPropertyValue("--paper").trim()
