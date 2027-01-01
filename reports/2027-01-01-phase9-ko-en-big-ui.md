@@ -153,4 +153,10 @@
 
 ## 9. 배포 기록 (2027-01-01)
 
-- (커밋·Actions·라이브 확인 후 갱신)
+- **커밋**: `734a775` (`feat: Phase 9 — 한글 ㄱ~ㅎ·영어 A~Z 학습 모드 + 유아용 버튼·색상 확대…`) → `phase5-draw-color` 푸시 완료 (`a6ea475..734a775`)
+- **GitHub Actions**
+  - Pages build & deployment: run **53149290845** — completed **success** (2027-01-01T14:06:36Z 무렵)
+  - Build Android APK (Phase 5b): run **53149292361** — `Capacitor 6 · Gradle assembleDebug` 18단계 전부 success, completed **success**
+- **APK**: 릴리스 `phase5b-apk` 자산 `kids-drawing-app-phase5b.apk` — **4,384,689 bytes (약 4.18MB)**, 갱신 2027-01-01T14:07:46Z (Phase 8 4,266,558 bytes → +118,131)
+- **라이브 Pages**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` — 1,271,665 bytes, SHA-256 `862e4bc6338b7b6eb8c18da2493b0faf51c8e1c597cc82c9d088b588caf5c5fc` = 커밋 `734a775`의 `src/index.html`·`/workspace/downloads/kids-drawing-app-phase9.html`과 **일치**
+- **사본**: `/workspace/downloads/kids-drawing-app-phase9.html` (동일 SHA-256)
