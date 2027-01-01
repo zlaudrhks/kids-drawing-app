@@ -522,6 +522,11 @@
   #dcBrushTray .dc-brush.active{transform:scale(1.15);z-index:2;
     box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .32dvh #fff,0 0 0 .8dvh var(--ink),0 .34dvh 0 #C88A00,0 0 1.6dvh .12dvh rgba(255,200,40,.9),0 .6dvh .9dvh rgba(120,80,0,.26)}
 </style>
+
+<style id="phase5e-style">
+  /* Phase 5e: 피커 두 줄은 JS가 직접 스냅·동기화한다 — CSS proximity 스냅이 작은 휠 델타를 카드로 되돌리지 않도록 끈다 */
+  #pickScreen .tile-row{scroll-snap-type:none}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1375,7 +1380,8 @@ const SNAIL = {
      <g id="eyesHappy" style="display:none"><path d="M537 392 C542 380, 556 380, 561 392" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M595 386 C600 374, 614 374, 619 386" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
      <path d="M 560 452 C 556 430, 550 408, 548 398 M 596 446 C 600 414, 604 398, 606 392" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
      <path d="M 572 512 C 582 524, 598 524, 608 512" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
-     <g transform="translate(28.56 70.68) scale(0.82)"><path d="M 350 420 C 374 394, 416 402, 422 436 C 430 476, 384 504, 344 490 C 294 470, 284 408, 320 370 C 358 330, 432 336, 464 386 C 486 420, 480 462, 456 490" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M 350 420 C 360 408, 382 410, 386 428" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" opacity=".55"/></g>
+     <!-- Phase 5e: scale(0.82)로 18% 얇아진 소용돌이 선 굵기를 보정(9/0.82≈11, 8/0.82≈9.8)해 원래 시각 굵기 유지 -->
+     <g transform="translate(28.56 70.68) scale(0.82)"><path d="M 350 420 C 374 394, 416 402, 422 436 C 430 476, 384 504, 344 490 C 294 470, 284 408, 320 370 C 358 330, 432 336, 464 386 C 486 420, 480 462, 456 490" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" opacity=".55"/><path d="M 350 420 C 360 408, 382 410, 386 428" fill="none" stroke="${INK}" stroke-width="9.8" stroke-linecap="round" opacity=".55"/></g>
      <path d="M 242 592 C 286 600, 336 602, 382 596" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`]
 };
 const DC_PICS = [DINO, ROCKET, SNAIL];
@@ -2252,12 +2258,17 @@ function openPick(mode){
   flashFade();
   requestAnimationFrame(updatePickScroll);
 }
-/* ================= Phase 5d: 피커 스크롤 보강 (마우스 드래그 · 휠 · 좌우 버튼 · 두 줄 동기) ================= */
+/* ================= Phase 5d: 피커 스크롤 보강 (마우스 드래그 · 휠 · 좌우 버튼 · 두 줄 동기) =================
+   Phase 5e: CSS proximity 스냅이 작은 휠 델타를 카드로 되돌려 휠이 무반응이던 문제 수정 —
+   피커 두 줄의 CSS 스냅을 끄고 JS가 직접 스냅·동기화한다. 줄마다 최대 스크롤 폭이 달라도(7장 vs 6장)
+   비율 동기로 pickRow1의 7번째 카드까지 항상 도달한다. */
 const PICK_FIT_MAX_COLS = 5;      // 이 수 이하인 줄은 화면 폭에 맞춰 전 카드 표시
 let pickDrag = null, pickDragEndT = 0;
+let pickSmoothUntil = 0, pickWheelUntil = 0, pickSnapTimer = 0, pickEchoRow = null, pickEchoX = 0;
 function pickRows(){ return [pickRow1, pickRow2]; }
+function pickRowMax(r){ return Math.max(0, r.scrollWidth - r.clientWidth); }
 function pickMaxScroll(){
-  return Math.max(0, ...pickRows().map(r => r.scrollWidth - r.clientWidth));
+  return Math.max(0, ...pickRows().map(pickRowMax));
 }
 function updatePickNavState(){
   const max = pickMaxScroll(), x = pickRow1.scrollLeft;
@@ -2272,31 +2283,81 @@ function updatePickScroll(){
   pickNext.classList.toggle("show", overflow);
   updatePickNavState();
 }
-let pickSmoothUntil = 0;
+/* 다른 줄을 주도 줄(src)의 진행 비율에 맞춰 따라오게 한다 — 줄마다 최대 스크롤 폭이 달라도 끝 상태가 어긋나지 않는다 */
+function syncPickFollower(src){
+  const other = src === pickRow1 ? pickRow2 : pickRow1;
+  const ms = pickRowMax(src), mo = pickRowMax(other);
+  const target = ms > 0 ? Math.max(0, Math.min(1, src.scrollLeft / ms)) * mo : 0;
+  if(Math.abs(other.scrollLeft - target) > 0.5){
+    other.scrollLeft = target;
+    pickEchoRow = other; pickEchoX = other.scrollLeft;
+  }
+}
+/* pickRow1 기준 위치로 두 줄을 함께 옮긴다 */
+function applyPickScroll(x){
+  const max = pickMaxScroll();
+  x = Math.max(0, Math.min(max, x));
+  pickRow1.scrollLeft = x;
+  syncPickFollower(pickRow1);
+  updatePickNavState();
+  return x;
+}
 function scrollPickerTo(x, smooth){
   const max = pickMaxScroll();
   x = Math.max(0, Math.min(max, x));
+  clearTimeout(pickSnapTimer);
   if(smooth){
     pickSmoothUntil = performance.now() + 700;
-    try{ pickRow1.scrollTo({ left: x, behavior: "smooth" }); }catch(_){ pickRow1.scrollLeft = x; }
+    try{ pickRow1.scrollTo({ left: x, behavior: "smooth" }); }catch(_){ applyPickScroll(x); }
     setTimeout(updatePickNavState, 320);
   } else {
     pickSmoothUntil = 0;
-    pickRow1.scrollLeft = x; pickRow2.scrollLeft = x;
-    updatePickNavState();
+    applyPickScroll(x);
   }
+}
+/* 가장 가까운 카드 시작 위치 (CSS scroll-snap-type 제거를 대신하는 JS 스냅, scroll-padding 반영) */
+function pickSnapTargetAt(x){
+  const row = pickRow1, max = pickRowMax(row), cur = row.scrollLeft;
+  if(x == null) x = cur;
+  const tiles = [...row.children];
+  if(!tiles.length) return x;
+  const rr = row.getBoundingClientRect();
+  const padL = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
+  let best = x, bd = Infinity;
+  for(const t of tiles){
+    const tr = t.getBoundingClientRect();
+    /* 카드의 콘텐츠 좌표(현재 스크롤 위치 기준으로 역산)를 구해 목표 위치 x와 가장 가까운 스냅 위치를 고른다 */
+    const sx = Math.max(0, Math.min(max, tr.left - rr.left + cur - padL));
+    const d = Math.abs(sx - x);
+    if(d < bd - 0.5){ bd = d; best = sx; }
+  }
+  return best;
+}
+function schedulePickSnap(delay){
+  clearTimeout(pickSnapTimer);
+  pickSnapTimer = setTimeout(()=>{
+    if(!pickScreen.classList.contains("pick-scroll")) return;
+    if(pickDrag || performance.now() < pickSmoothUntil) return;
+    const x = pickRow1.scrollLeft, t = pickSnapTargetAt(x);
+    if(Math.abs(t - x) > 1) scrollPickerTo(t, true);
+  }, delay === undefined ? 160 : delay);
 }
 function scrollPickerBy(dir){
   const step = Math.max(140, pickScreen.clientWidth * 0.72) * dir;
-  scrollPickerTo(pickRow1.scrollLeft + step, true);
+  const raw = Math.max(0, Math.min(pickMaxScroll(), pickRow1.scrollLeft + step));
+  scrollPickerTo(pickSnapTargetAt(raw), true);
   sfxTap();
 }
 pickRows().forEach(row => {
-  /* 두 줄 스크롤 위치 동기화 — 부드러운 이동 중에는 기준 줄(pickRow1)만 주도하고 다른 줄이 되밀지 않게 한다 */
+  /* 두 줄 스크롤 위치 동기화 — 주도한 줄(또는 pickRow1)의 비율을 따라 다른 줄을 옮기고, 우리가 옮긴 줄의 에코 scroll 이벤트는 무시 */
   row.addEventListener("scroll", ()=>{
-    const other = row === pickRow1 ? pickRow2 : pickRow1;
-    const smoothActive = performance.now() < pickSmoothUntil;
-    if((row === pickRow1 || !smoothActive) && other && Math.abs(other.scrollLeft - row.scrollLeft) > 0.5) other.scrollLeft = row.scrollLeft;
+    const echo = row === pickEchoRow && Math.abs(row.scrollLeft - pickEchoX) <= 1;
+    if(row === pickEchoRow) pickEchoRow = null;
+    if(!echo){
+      if(row === pickRow1 || performance.now() >= pickSmoothUntil) syncPickFollower(row);
+      /* 휠은 멈춘 자리에 그대로 두고(작은 한 칸도 바로 반응), 드래그·터치 스와이프만 카드 경계로 스냅 */
+      if(performance.now() >= pickSmoothUntil && performance.now() >= pickWheelUntil && !pickDrag) schedulePickSnap();
+    }
     updatePickNavState();
   }, { passive: true });
   /* 마우스·펜 드래그 스크롤 (터치는 브라우저 기본 가로 스와이프 사용) */
@@ -2304,6 +2365,7 @@ pickRows().forEach(row => {
     if(!pickScreen.classList.contains("pick-scroll")) return;
     if(e.pointerType === "touch") return;
     if(e.button !== undefined && e.button !== 0) return;
+    pickSmoothUntil = 0; pickWheelUntil = 0; pickEchoRow = null; clearTimeout(pickSnapTimer);
     pickDrag = { id: e.pointerId, row, x0: e.clientX, s0: row.scrollLeft, moved: false };
   });
   row.addEventListener("pointermove", e => {
@@ -2319,7 +2381,7 @@ pickRows().forEach(row => {
     const moved = pickDrag.moved;
     pickDrag = null;
     row.classList.remove("dragging");
-    if(moved) pickDragEndT = performance.now();
+    if(moved){ pickDragEndT = performance.now(); schedulePickSnap(0); }
   };
   row.addEventListener("pointerup", endPickDrag);
   row.addEventListener("pointercancel", endPickDrag);
@@ -2328,13 +2390,19 @@ pickRows().forEach(row => {
 });
 pickPrev.onclick = (e)=>{ e.stopPropagation(); scrollPickerBy(-1); };
 pickNext.onclick = (e)=>{ e.stopPropagation(); scrollPickerBy(1); };
-/* 휠(세로 휠도 가로 스크롤로) */
+/* 터치 스와이프 시작 — 진행 중인 스냅·에코 상태를 정리해 터치한 줄이 주도하게 한다 */
+pickScreen.addEventListener("touchstart", ()=>{ clearTimeout(pickSnapTimer); pickSmoothUntil = 0; pickWheelUntil = 0; pickEchoRow = null; }, { passive: true });
+/* 휠(세로 휠도 가로 스크롤로) — deltaMode(줄/페이지) 보정, 작은 델타도 누적되어 끝 카드까지 이동 */
 pickScreen.addEventListener("wheel", e => {
   if(!pickScreen.classList.contains("pick-scroll")) return;
+  if(e.ctrlKey) return;   /* Ctrl+휠(핀치 줌)은 브라우저에 맡긴다 */
   const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   if(!d) return;
+  const unit = e.deltaMode === 1 ? 32 : (e.deltaMode === 2 ? pickScreen.clientWidth : 1);
   e.preventDefault();
-  scrollPickerTo(pickRow1.scrollLeft + d, false);
+  pickSmoothUntil = 0; pickEchoRow = null; clearTimeout(pickSnapTimer);
+  pickWheelUntil = performance.now() + 260;
+  applyPickScroll(pickRow1.scrollLeft + d * unit);
 }, { passive: false });
 function openGallery(){
   if(!gallery.length){
