@@ -85,4 +85,6 @@
 - **학습 빠른 드래그**: 한 이벤트 3점 상한이라 아주 빠르게 쓸면 커서가 손가락을 잠깐 뒤쫓는다(이어 그리면 됨, 자동완성은 90% 그대로). 실기 터치 샘플링(120Hz 코얼레스드)에서 체감 확인 권장.
 
 ## 5. 배포 기록 (2027-01-01)
-- 커밋·푸시·Actions 결과는 배포 후 추가 기록.
+- 커밋 **`ea1cc37`** → `phase5-draw-color` 푸시 완료 (기준 `4b6233c`).
+- **GitHub Pages** run `53121509647` **success** — 라이브 `https://zlaudrhks.github.io/kids-drawing-app/` 내려받은 `index.html` **710,093B · sha256 `0a3cf620eea235885b2e7b3cb12a821e35fd2ec5e93be18989beaa4d9773e229`** = 저장소 파일과 일치 확인(`tmp-phase7a/live_pages_index_7a.html`).
+- **Android APK** run `53121510870` **success** — artifact `kids-drawing-app-phase5b-apk`/prerelease `phase5b-apk`, 자산 `kids-drawing-app-phase5b.apk` **4,122,978B** (2027-01-01T09:50:19Z 갱신).
