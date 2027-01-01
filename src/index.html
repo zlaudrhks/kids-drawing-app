@@ -466,8 +466,33 @@
   #btnDcHome:active,#btnDcReplay:active{transform:translateY(.4dvh) scale(.88)}
   #btnDcHome svg,#btnDcReplay svg{width:60%;height:60%}
   @media(prefers-reduced-motion:reduce){
-    #dcFinale.show,#dcFinaleArtInner,#dcFinaleSvg #eyesOpen,#dcFinale .dc-tw,#dcFinale .dc-float,#dcFinale .dc-sway,#btnDcHome,#btnDcReplay,#dcBrushTray.show{animation:none}
+    #dcFinale.show,#dcFinaleArtInner,#dcFinaleSvg #eyesOpen,#dcFinale .dc-tw,#dcFinale .dc-float,#dcFinale .dc-sway,#btnDcHome,#btnDcReplay,#dcBrushTray.show,#traceColorTray.show{animation:none}
   }
+</style>
+
+<style id="phase5c-style">
+  /* ================= Phase 5c: 확대 선명(벡터 바탕·윈도우 고해상도 레이어) · 따라그리기 붓/색 트레이 · 첫 화면 모드만 ================= */
+  #baseSvg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;overflow:visible}
+  /* 따라그리기 추적·가이드 레이어는 "보이는 창"만 1536px 버퍼에 다시 그린다 → 어떤 배율에서도 화면 픽셀 밀도와 1:1 */
+  #camera .win-layer{right:auto;bottom:auto}
+  #traceColorTray{position:absolute;left:1.8dvh;top:50%;transform:translateY(-50%);z-index:32;display:none;grid-template-columns:repeat(3,1fr);gap:.55dvh;padding:.8dvh;border-radius:2.1dvh;
+    background:linear-gradient(#FFFFFB 0%,#F3FBFF 60%,#E2F3FF 100%);border:.46dvh solid #fff;
+    box-shadow:inset 0 .45dvh 0 rgba(255,255,255,.9),0 0 0 .32dvh #8FD3FF,0 .55dvh 0 rgba(40,110,170,.28),0 1dvh 2dvh rgba(30,80,130,.2)}
+  #traceColorTray.show{display:grid;animation:jellyPop .3s cubic-bezier(.34,1.56,.64,1)}
+  .tcolor{width:clamp(24px,6.2dvh,40px);height:clamp(24px,6.2dvh,40px);border-radius:50%;border:.32dvh solid #fff;position:relative;padding:0;
+    box-shadow:0 0 0 .2dvh rgba(74,55,40,.22),0 .28dvh .5dvh rgba(0,0,0,.16),inset 0 -.35dvh 0 rgba(0,0,0,.1);
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
+  .tcolor:active{transform:scale(.88)}
+  .tcolor.active{transform:scale(1.16);box-shadow:0 0 0 .28dvh #fff,0 0 0 .56dvh var(--ink),0 .3dvh .5dvh rgba(0,0,0,.2)}
+  .tcolor.rainbow{background:conic-gradient(#FF6B6B,#FFB366,#FFE07A,#7FE0B5,#7CC4FF,#B692FF,#FF94B4,#FF6B6B)}
+  .tcolor.auto{background:radial-gradient(circle at 34% 28%,#8A6A52 0%,#5A4030 55%,#3A2A22 100%);display:grid;place-items:center}
+  .tcolor.auto svg{width:58%;height:58%;display:block;pointer-events:none}
+  /* 첫 화면: 모드 선택 타일 한 줄만 — 4개가 화면 폭에 딱 맞게 */
+  #hubScreen .tile-row{justify-content:center}
+  #hubScreen .tile{height:min(64dvh, calc((100vw - 10dvh) / 4 / 0.94))}
+  /* Phase 5c: 따라그리기(trace) 중에는 아이가 그리는 유색·무늬 획이 밑그림(lineSvg) 위에 보이도록 */
+  #drawScreen.mode-trace #lineSvg{z-index:3}
+  #drawScreen.mode-trace #traceCanvas{z-index:4}
 </style>
 </head>
 <body>
@@ -488,7 +513,6 @@
     </svg>
     <div class="tile-scroll" id="hubScroll">
       <div class="tile-row" id="hubRow1"></div>
-      <div class="tile-row" id="hubRow2"></div>
     </div>
   </section>
 
@@ -519,11 +543,13 @@
       <div id="paperTex" aria-hidden="true"></div>
       <div id="camera">
         <!-- Phase 5: 내부 픽셀 해상도 1536x1536 (BUF_SCALE=2, 논리 좌표계는 768 유지) -->
+        <!-- Phase 5c: 그리기와 색칠하기 바탕 실루엣은 벡터 SVG → 확대해도 외곽선이 선명 -->
+        <svg id="baseSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="geometricPrecision"></svg>
         <canvas id="checkCanvas" class="layer" width="1536" height="1536"></canvas>
         <canvas id="paintCanvas" class="layer" width="1536" height="1536"></canvas>
-        <canvas id="traceCanvas" class="layer" width="1536" height="1536"></canvas>
+        <canvas id="traceCanvas" class="layer win-layer" width="1536" height="1536"></canvas>
         <svg id="lineSvg" viewBox="0 0 768 768" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" shape-rendering="geometricPrecision"></svg>
-        <canvas id="guideCanvas" class="layer" width="1536" height="1536"></canvas>
+        <canvas id="guideCanvas" class="layer win-layer" width="1536" height="1536"></canvas>
         <canvas id="fxCanvas" class="layer" width="1536" height="1536"></canvas>
         <div id="fingerGuide" aria-hidden="true">
           <svg class="bounce" viewBox="0 0 64 64">
@@ -584,8 +610,10 @@
       </svg>
     </button>
     <div id="chipTray" aria-label="번호 고르기"></div>
-    <!-- Phase 5: 그리기와 색칠하기 Stage 1 — 오른쪽 컴팩트 무늬 붓 트레이 -->
-    <div id="dcBrushTray" aria-label="무늬 붓 고르기"></div>
+    <!-- Phase 5: 그리기와 색칠하기 Stage 1 — 오른쪽 컴팩트 무늬 붓 트레이 (Phase 5c: 따라그리기 공용) -->
+    <div id="dcBrushTray" aria-label="따라그리기 붓 고르기"></div>
+    <!-- Phase 5c: 따라그리기 중에도 고를 수 있는 컴팩트 색 트레이(왼쪽) -->
+    <div id="traceColorTray" aria-label="따라그리기 색 고르기"></div>
     <!-- Phase 4: 숫자 색칠 완성 — 보라 젤리 다시 하기(↻) + 오리지널 마스코트(병아리) -->
     <button id="btnNumReplay" aria-label="다시 하기">
       <svg viewBox="0 0 44 44" aria-hidden="true">
@@ -1199,6 +1227,8 @@ const DINO_TAIL = CL([[588,430],[650,406],[716,358],[706,408],[652,458],[598,498
 const DINO_SPOTS = [[386,420,24],[474,398,21],[540,420,22],[360,290,18]];
 const DINO = {
   id:"dino", name:"아기 공룡", cat:"drawcolor", scene:"dino", strokeW:15,
+  /* Phase 5c: 단계/경로별 대응 region 인덱스 — 완성 시 앞쪽 부품(인덱스 작을수록 앞)이 뒤 부품의 겹침 선을 가린다 */
+  stepRegions: [[[0]],[[9]],[[10]],[[5]],[[6]],[[7]],[[1],[2],[3],[4]]],
   regions:[
     {name:"머리", base:"#BFE8FF", d:E(282,138,68,50)},
     {name:"무늬 1", base:"#FFE07A", d:E(386,420,24,24)},
@@ -1244,6 +1274,7 @@ const RK_FO   = CL([[340,562],[346,620],[362,670],[384,716],[406,670],[422,620],
 const RK_FI   = CL([[364,574],[372,614],[384,664],[396,614],[404,574],[394,584],[374,584]]);
 const ROCKET = {
   id:"drocket", name:"우주 로켓", cat:"drawcolor", scene:"rocket", strokeW:15,
+  stepRegions: [[[2]],[[3,9]],[[1]],[[7]],[[8]],[[4]],[[6],[5]]],
   regions:[
     {name:"창 유리", base:"#BDEBFF", d:E(384,300,42,42)},
     {name:"창 테두리", base:"#FFE07A", excl:[0], d:E(384,300,64,64)},
@@ -1288,6 +1319,7 @@ const SN_LEAF1 = CL([[150,660],[190,636],[246,640],[268,672],[228,692],[176,690]
 const SN_LEAF2 = CL([[590,650],[630,626],[686,632],[704,664],[664,684],[614,680]]);
 const SNAIL = {
   id:"dsnail", name:"꽃밭 달팽이", cat:"drawcolor", scene:"snail", strokeW:15,
+  stepRegions: [[[1]],[[0]],[[12]],[[11]],[[3],[2]],[[5],[4]],[[7],[6]]],
   regions:[
     {name:"껍데기 안쪽", base:"#FFE7A8", d:E(350,420,94,90)},
     {name:"껍데기 바깥", base:"#FFC6D6", d:E(350,420,158,152)},
@@ -1548,8 +1580,9 @@ const HINT_FADE_MS = 320;     // 페이드 아웃 시간(CSS transition과 동�
 /* ================= DOM ================= */
 const $ = id => document.getElementById(id);
 const hubScreen=$("hubScreen"), pickScreen=$("pickScreen"), galleryScreen=$("galleryScreen"), drawScreen=$("drawScreen");
-const hubRow1=$("hubRow1"), hubRow2=$("hubRow2"), pickRow1=$("pickRow1"), pickRow2=$("pickRow2"), galleryScroll=$("galleryScroll");
+const hubRow1=$("hubRow1"), pickRow1=$("pickRow1"), pickRow2=$("pickRow2"), galleryScroll=$("galleryScroll");
 const stageWrap=$("stageWrap"), cameraEl=$("camera");
+const baseSvg=$("baseSvg");
 const paintCanvas=$("paintCanvas"), pCtx=paintCanvas.getContext("2d");
 const traceCanvas=$("traceCanvas"), tCtx=traceCanvas.getContext("2d");
 const checkCanvas=$("checkCanvas"), checkCtx=checkCanvas.getContext("2d");
@@ -1562,7 +1595,7 @@ const tracePips=$("tracePips"), btnSkip=$("btnSkip"), chipTray=$("chipTray");
 const trashModal=$("trashModal"), trashCard=$("trashCard"), btnTrashNo=$("btnTrashNo"), btnTrashYes=$("btnTrashYes");
 const winOverlay=$("winOverlay"), btnWinHome=$("btnWinHome"), btnWinReplay=$("btnWinReplay");
 const fadeEl=$("fade");
-const dcBrushTray=$("dcBrushTray"), dcFinale=$("dcFinale"), dcFinaleBg=$("dcFinaleBg"), dcFinaleSvg=$("dcFinaleSvg"), dcFinalePaint=$("dcFinalePaint"), dcFinaleTrace=$("dcFinaleTrace");
+const dcBrushTray=$("dcBrushTray"), traceColorTray=$("traceColorTray"), dcFinale=$("dcFinale"), dcFinaleBg=$("dcFinaleBg"), dcFinaleSvg=$("dcFinaleSvg"), dcFinalePaint=$("dcFinalePaint"), dcFinaleTrace=$("dcFinaleTrace");
 
 /* 오프스크린 페인트 버퍼 (권위 있는 색칠 레이어) — Phase 5: 1536×1536 내부 해상도 */
 [paintCanvas, traceCanvas, checkCanvas, guideCanvas, fxCanvas].forEach(c => { c.width = BUF_PX; c.height = BUF_PX; });
@@ -1600,7 +1633,7 @@ const S = {
   brushScale: 1, cursorIdx: 0, numDoneQ: [new Set(), new Set(), new Set(), new Set()],
   quadIdx: 0, numAllDone: false, numGen: 0, numCov: null,
   // phase 5 — 그리기와 색칠하기(무늬 붓·피날레) · 숫자 색칠 전체보기 인트로
-  traceStyle: 0, coveredStyle: [], dcStamp: null, dcHue: 0, dcFinale: false, patAcc: 0, patN: 0,
+  traceStyle: 0, traceColor: "auto", coveredStyle: [], dcStamp: null, dcHue: 0, dcFinale: false, patAcc: 0, patN: 0,
   numIntro: false, numIntroT0: 0,
   // phase 5b — 유휴 손가락 힌트 상태
   hintOn: false, hintTimer: 0, hintHideTimer: 0, hintFadeTimer: 0
@@ -1624,8 +1657,9 @@ function ensureAudio(){
   return actx;
 }
 function unlockAudio(){
-  const a = ensureAudio();
-  if(a && a.state === "suspended"){ try{ a.resume(); }catch(_){} }
+  const a = ensureAudio(); if(!a) return;
+  if(a.state === "suspended"){ try{ a.resume().then(()=>{ tryStartBgm(); }).catch(()=>{}); }catch(_){} }
+  else if(a.state === "running") tryStartBgm();
 }
 function playTone(freq, dur=0.12, type="triangle", vol=0.1, delay=0, to=null){
   if(!sfxOn) return;
@@ -1703,7 +1737,8 @@ function stopScratch(){
 }
 function setSfx(on, persist){
   sfxOn = !!on;
-  if(!sfxOn) stopScratch();
+  if(!sfxOn){ stopScratch(); stopBgm(); }
+  else tryStartBgm();
   if(persist){ try{ lsSet(MUTE_KEY, sfxOn ? "0" : "1"); }catch(_){} }
   updateMuteUI();
 }
@@ -1712,22 +1747,147 @@ function initAudioPrefs(){
   updateMuteUI();
 }
 
+/* ================= Phase 5c: 무료 배경음악(BGM) — Web Audio 자체 합성 오르골/마림바 루프 =================
+   · 외부 파일·네트워크·저작권 없음. 16마디(4/4, 88BPM) 오리지널 밝고 잔잔한 멜로디 + 부드러운 아르페지오/베이스.
+   · iOS Safari/Android WebView 자동재생 정책 → 첫 터치/클릭(unlockAudio)에서 시작, 음소거 버튼과 연동, 화면이 가려지면 멈춤. */
+const BGM_BPM = 88, BGM_BEAT = 60 / BGM_BPM, BGM_LOOP_BEATS = 64, BGM_BUS_GAIN = 0.55;
+const BGM_CHORDS = (()=>{
+  const C  = { bass:48, arp:[60,64,67,72] };
+  const Am = { bass:45, arp:[57,60,64,69] };
+  const F  = { bass:41, arp:[53,57,60,65] };
+  const G  = { bass:43, arp:[55,59,62,67] };
+  const Dm = { bass:50, arp:[57,62,65,69] };
+  return [C, Am, F, G, C, Am, Dm, G, F, C, Dm, G, Am, F, G, C];
+})();
+/* [시작 박, 길이(박), MIDI 음] — C 장조, 8~16마디(여기서는 16마디 A+B) */
+const BGM_MELODY = [
+  [0,1,76],[1,1,79],[2,1.5,84],[3.5,0.5,83],
+  [4,1,81],[5,1,79],[6,2,76],
+  [8,1,77],[9,1,81],[10,1,84],[11,1,81],
+  [12,1.5,79],[13.5,0.5,81],[14,1,79],[15,1,74],
+  [16,1,76],[17,1,79],[18,1,84],[19,1,86],
+  [20,1.5,88],[21.5,0.5,86],[22,1,84],[23,1,81],
+  [24,1,81],[25,1,77],[26,1,79],[27,1,83],
+  [28,1.5,83],[29.5,0.5,81],[30,2,79],
+  [32,1,81],[33,1,84],[34,1,81],[35,1,77],
+  [36,1,79],[37,1,76],[38,1.5,79],[39.5,0.5,76],
+  [40,1,77],[41,1,81],[42,1,86],[43,1,84],
+  [44,1.5,83],[45.5,0.5,81],[46,2,79],
+  [48,1,84],[49,1,88],[50,1,84],[51,1,81],
+  [52,1,81],[53,1,79],[54,1,77],[55,1,81],
+  [56,1,79],[57,1,83],[58,1.5,86],[59.5,0.5,83],
+  [60,1.5,84],[61.5,0.5,79],[62,2,84]
+];
+const BGM_EVENTS = (()=>{
+  const ev = [];
+  BGM_MELODY.forEach(([b, d, m]) => ev.push({ b, kind:"mel", midi:m, dur:d }));
+  const pat = [0,1,2,3,2,1,2,1];
+  BGM_CHORDS.forEach((ch, bar)=>{
+    const b0 = bar * 4;
+    ev.push({ b:b0, kind:"bass", midi:ch.bass, dur:4 });
+    pat.forEach((ci, k) => ev.push({ b:b0 + k*0.5, kind:"arp", midi:ch.arp[ci], dur:0.5 }));
+  });
+  ev.sort((x, y) => x.b - y.b);
+  return ev;
+})();
+let bgmBus = null, bgmOn = false, bgmTimer = 0, bgmStartT = 0, bgmEvN = 0;
+function bgmMidi(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function ensureBgmBus(a){
+  if(bgmBus) return bgmBus;
+  try{
+    bgmBus = a.createGain(); bgmBus.gain.value = BGM_BUS_GAIN;
+    const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.4;
+    bgmBus.connect(lp); lp.connect(masterGain || a.destination);
+  }catch(_){ bgmBus = null; }
+  return bgmBus;
+}
+/* 오르골/마림바 음색: 부드러운 사인·트라이앵글, 짧은 어택 + 길게 감쇠(귀가 덜 피곤한 톤) + 3배음 반짝임 */
+function bgmTone(a, when, freq, dur, vol, type, shimmer){
+  try{
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + 0.016);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(bgmBus);
+    o.start(when); o.stop(when + dur + 0.06);
+    if(shimmer > 0){
+      const sd = Math.min(dur, 0.26);
+      const o2 = a.createOscillator(), g2 = a.createGain();
+      o2.type = "sine"; o2.frequency.setValueAtTime(freq * 3, when);
+      g2.gain.setValueAtTime(0.0001, when);
+      g2.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * shimmer), when + 0.01);
+      g2.gain.exponentialRampToValueAtTime(0.0001, when + sd);
+      o2.connect(g2); g2.connect(bgmBus);
+      o2.start(when); o2.stop(when + sd + 0.05);
+    }
+  }catch(_){}
+}
+function bgmPlayEvent(a, ev, when){
+  if(ev.kind === "mel"){
+    const dur = Math.max(0.5, Math.min(2.1, ev.dur * BGM_BEAT * 1.55));
+    bgmTone(a, when, bgmMidi(ev.midi), dur, 0.085, "triangle", 0.16);
+    bgmTone(a, when, bgmMidi(ev.midi), dur * 0.9, 0.042, "sine", 0);
+  } else if(ev.kind === "arp"){
+    bgmTone(a, when, bgmMidi(ev.midi), 0.55, 0.036, "sine", 0.10);
+  } else {
+    bgmTone(a, when, bgmMidi(ev.midi), 1.9, 0.05, "sine", 0);
+  }
+}
+function bgmSchedule(){
+  const a = actx; if(!a || !bgmOn) return;
+  if(a.state !== "running") return;
+  let guard = 0;
+  while(guard++ < 48){
+    const cycle = Math.floor(bgmEvN / BGM_EVENTS.length);
+    const ev = BGM_EVENTS[bgmEvN % BGM_EVENTS.length];
+    const when = bgmStartT + (cycle * BGM_LOOP_BEATS + ev.b) * BGM_BEAT;
+    if(when > a.currentTime + 0.5) break;
+    if(when > a.currentTime - 0.05) bgmPlayEvent(a, ev, Math.max(when, a.currentTime + 0.02));
+    bgmEvN++;
+  }
+}
+function startBgm(){
+  if(bgmOn || !sfxOn || document.hidden) return;
+  const a = ensureAudio(); if(!a || a.state !== "running") return;
+  if(!ensureBgmBus(a)) return;
+  try{ bgmBus.gain.cancelScheduledValues(a.currentTime); bgmBus.gain.setValueAtTime(BGM_BUS_GAIN, a.currentTime); }catch(_){}
+  bgmOn = true;
+  bgmStartT = a.currentTime + 0.25;
+  bgmEvN = 0;
+  bgmSchedule();
+  clearInterval(bgmTimer);
+  bgmTimer = setInterval(bgmSchedule, 140);
+}
+function stopBgm(){
+  if(!bgmOn) return;
+  bgmOn = false;
+  clearInterval(bgmTimer); bgmTimer = 0;
+  try{
+    if(bgmBus && actx){
+      const t = actx.currentTime;
+      bgmBus.gain.cancelScheduledValues(t);
+      bgmBus.gain.setTargetAtTime(0.0001, t, 0.12);
+    }
+  }catch(_){}
+}
+function tryStartBgm(){
+  if(!sfxOn || bgmOn || document.hidden) return;
+  const a = ensureAudio(); if(!a) return;
+  if(a.state === "running") startBgm();
+  else if(a.resume){ try{ a.resume().then(()=>{ if(sfxOn && !bgmOn && !document.hidden) startBgm(); }).catch(()=>{}); }catch(_){} }
+}
+
 /* ================= 저장 ================= */
 const LS_KEYS = { done:"kids-drawing-app-phase2:v1:done", gallery:"kids-drawing-app-phase2:v1:gallery", recent:"kids-drawing-app-phase2:v1:recent", draft:"kids-drawing-app-phase3:v1:draft" };
 let doneIds = new Set(), gallery = [], recent = [];
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(_){ return false; } }
 function loadSaved(){
-  try{ const a = JSON.parse(lsGet(LS_KEYS.done) || "[]"); if(Array.isArray(a)) a.forEach(id=>{ if(typeof id === "string") doneIds.add(id); }); }catch(_){}
-  try{ const g = JSON.parse(lsGet(LS_KEYS.gallery) || "[]"); if(Array.isArray(g)) g.slice(0,6).forEach(it=>{ if(it && typeof it.url === "string" && it.url.startsWith("data:image/") && typeof it.name === "string") gallery.push(it); }); }catch(_){}
-  try{ const r = JSON.parse(lsGet(LS_KEYS.recent) || "[]"); if(Array.isArray(r)) r.slice(0,8).forEach(it=>{ if(it && ["trace","free","number","drawcolor"].includes(it.mode) && typeof it.id === "string") recent.push(it); }); }catch(_){}
+  /* Phase 5c: 첫 화면은 모드 선택만 — 예전 즐겨찾기(별)·최근 작품·갤러리 복원은 더 이상 쓰지 않는다 */
 }
-function markDone(id){ doneIds.add(id); lsSet(LS_KEYS.done, JSON.stringify([...doneIds])); }
-function recordRecent(mode, id){
-  recent = recent.filter(r => !(r.mode === mode && r.id === id));
-  recent.unshift({mode, id}); if(recent.length > 8) recent.pop();
-  lsSet(LS_KEYS.recent, JSON.stringify(recent));
-}
+function markDone(id){ /* Phase 5c: 즐겨찾기/별 배지 등록 제거(호환용 빈 함수) */ }
+function recordRecent(mode, id){ /* Phase 5c: 첫 화면 최근 목록 제거(호환용 빈 함수) */ }
 
 /* ================= Phase 3: 중간 자동 저장 · 복원 ================= */
 const DRAFT_KEY = LS_KEYS.draft;
@@ -1744,13 +1904,24 @@ function loadDraft(mode, id){
   }catch(_){ return null; }
 }
 function encCovered(a){
+  /* Phase 5c: 바이트를 항상 2자리 16진수로 고정 — 기존에는 16 이상 바이트가 2글자로 늘어나 복원 시 비트가 어긋났다 */
   let s = "";
-  for(let i=0;i<a.length;i+=8){ let b = 0; for(let k=0;k<8 && i+k<a.length;k++) if(a[i+k]) b |= (1<<k); s += b.toString(16); }
+  for(let i=0;i<a.length;i+=8){ let b = 0; for(let k=0;k<8 && i+k<a.length;k++) if(a[i+k]) b |= (1<<k); s += b.toString(16).padStart(2, "0"); }
   return s;
 }
 function decCovered(s, len){
   const a = new Uint8Array(len);
-  if(typeof s === "string") for(let i=0;i<s.length;i++){
+  if(typeof s !== "string") return a;
+  const bytes = Math.ceil(len / 8);
+  if(s.length === bytes * 2){
+    for(let i=0;i<bytes;i++){
+      const b = parseInt(s.slice(i*2, i*2 + 2), 16) || 0;
+      for(let k=0;k<8;k++){ const idx = i*8 + k; if(idx < len && (b & (1<<k))) a[idx] = 1; }
+    }
+    return a;
+  }
+  /* 구버전(가변 1·2글자) 초안 호환 읽기 */
+  for(let i=0;i<s.length;i++){
     const b = parseInt(s[i], 16) || 0;
     for(let k=0;k<8;k++){ const idx = i*8 + k; if(idx < len && (b & (1<<k))) a[idx] = 1; }
   }
@@ -1791,7 +1962,7 @@ function saveDraftNow(){
       d.allTraceDone = S.allTraceDone;
       d.stepIdx = S.stepIdx; d.subIdx = S.subIdx; d.stepDone = [...S.stepDone];
       d.covered = S.coveredArr.map(encCovered);
-      if(S.mode === "drawcolor"){ d.traceStyle = S.traceStyle; d.styles = (S.coveredStyle || []).map(encStyles); }
+      d.traceStyle = S.traceStyle; d.traceColor = S.traceColor; d.styles = (S.coveredStyle || []).map(encStyles);
     } else if(S.mode === "number"){
       /* Phase 4: 4분할(구역별 완료 번호) — 구버전 numDone(전역)도 함께 남겨 호환 */
       d.numDoneQ = S.numDoneQ.map(s => [...s]); d.quadIdx = S.quadIdx;
@@ -1812,30 +1983,23 @@ function restoreDraftFor(mode, id){
   if(mode === "number") S.tool = "crayon";
   else if((mode === "trace" || mode === "drawcolor") && !d.allTraceDone) S.tool = "trace";
   else if(typeof d.tool === "string" && TOOL_DEFS.some(t => t.id === d.tool)) S.tool = d.tool;
-  if(mode === "drawcolor"){
+  if(mode === "trace" || mode === "drawcolor"){
     if(typeof d.traceStyle === "number" && d.traceStyle >= 0 && d.traceStyle < DC_TRACE_STYLES.length) S.traceStyle = d.traceStyle | 0;
-    renderDcBrushTray();
+    if(typeof d.traceColor === "string" && (d.traceColor === "auto" || d.traceColor === "rainbow" || COLORS.includes(d.traceColor))) S.traceColor = d.traceColor;
+    renderDcBrushTray(); renderTraceColorTray();
   }
   updateToolUI(); updateColorBtn();
   if((mode === "trace" || mode === "drawcolor") && S.traceSteps){
     const isDc = mode === "drawcolor";
-    if(isDc) S.coveredStyle = S.ranges.map((parts, s) => decStyles(d.styles && d.styles[s], S.dense[s].length));
+    S.coveredStyle = S.ranges.map((parts, s) => decStyles(d.styles && d.styles[s], S.dense[s].length));
     if(d.allTraceDone){
       S.allTraceDone = true; S.stepDone = S.traceSteps.map(()=>true);
       S.stepIdx = S.traceSteps.length - 1; S.subIdx = 0;
       S.coveredArr.forEach(a => a.fill(1));
-      tCtx.clearRect(0, 0, SIZE, SIZE);
+      for(let s=0; s<S.coveredStyle.length; s++){ const st = S.coveredStyle[s]; for(let i=0;i<st.length;i++) st[i] = st[i] | 0; }
       S.tool = (typeof d.tool === "string" && TOOL_DEFS.some(t => t.id === d.tool)) ? d.tool : "crayon";
-      if(isDc){
-        for(let s=0; s<S.coveredStyle.length; s++){
-          const st = S.coveredStyle[s];
-          for(let i=0;i<st.length;i++) if(!st[i] && st[i] !== 0) st[i] = 0;
-        }
-        for(let s=0; s<S.ranges.length; s++) for(let pp=0; pp<S.ranges[s].length; pp++){
-          const r = S.ranges[s][pp]; styleRunsDraw(s, r, r.start, r.end);
-        }
-        if(isDc){ S.stepDone = S.traceSteps.map(()=>true); updateCameraTarget(); snapCamToTarget(); }
-      }
+      if(isDc){ S.stepDone = S.traceSteps.map(()=>true); updateCameraTarget(); snapCamToTarget(); }
+      renderTraceWindow();
       updateToolUI();
     } else {
       const si = Math.max(0, Math.min(S.traceSteps.length - 1, (d.stepIdx | 0)));
@@ -1846,21 +2010,12 @@ function restoreDraftFor(mode, id){
       S.stepDone = S.traceSteps.map((_, i) => !!(d.stepDone && d.stepDone[i]));
       S.coveredArr = S.ranges.map((parts, s) => decCovered(d.covered && d.covered[s], S.dense[s].length));
       { const r0 = S.ranges[S.stepIdx][S.subIdx], c0 = S.coveredArr[S.stepIdx];
-        let cur0 = r0.start - 1;
-        for(let i = r0.start; i <= r0.end; i++){ if(c0[i]) cur0 = i; else break; }
-        S.cursorIdx = Math.max(r0.start, cur0); }
-      tCtx.clearRect(0, 0, SIZE, SIZE);
-      for(let s=0; s<S.ranges.length; s++){
-        for(let pp=0; pp<S.ranges[s].length; pp++){
-          const r = S.ranges[s][pp];
-          if(S.stepDone[s] || s < S.stepIdx || (s === S.stepIdx && pp < S.subIdx)){
-            if(isDc) styleRunsDraw(s, r, r.start, r.end); else drawFullPathOnTrace(r, s);
-          }
-          else if(s === S.stepIdx && pp === S.subIdx) redrawTraceFromCoverage(s, r);
-        }
-      }
+        let anchor = r0.start;
+        for(let i = r0.start; i <= r0.end; i++){ if(c0[i]) anchor = i; else if(i > r0.start && c0[i-1]) break; }
+        S.cursorIdx = anchor; updateSuggestedCursor(anchor); }
       S.dcStamp = { acc:0, n:0 };
       updateCameraTarget(); snapCamToTarget(); S.guideDirty = true;
+      renderTraceWindow();
     }
     renderTracePips(); updateDetailOpacity(); updateDrawChrome();
   }
@@ -1934,7 +2089,8 @@ function leaveDrawCleanup(){
   hideNumFinale(); hideDcFinale();
   S.pic = null; S.numPic = null; S.mode = null; S.numBusy = false; S.numFinishing = false; S.activeNum = null;
   S.numDoneQ = [new Set(), new Set(), new Set(), new Set()]; S.quadIdx = 0; S.numAllDone = false; S.numCov = null; S.numGen++; S.numIntro = false;
-  S.traceStyle = 0; S.coveredStyle = []; S.dcStamp = null; S.dcHue = 0;
+  S.traceStyle = 0; S.traceColor = "auto"; S.coveredStyle = []; S.dcStamp = null; S.dcHue = 0;
+  winClear(tCtx); winClear(gCtx);
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; cam.cx = 384; cam.cy = 384; cam.s = 1; S.camMoving = false;
   camApplied = ""; applyCamera();
 }
@@ -2002,14 +2158,12 @@ function quickTileHTML(mode, id){
     <span class="tname">${p.name}</span></button>`;
 }
 function renderHub(){
+  /* Phase 5c: 첫 화면은 작업 가능한 모드 선택 타일만 — 즐겨찾기(별)·최근 작품·내 그림 갤러리 타일/목록 제거 */
   hubRow1.innerHTML =
     modeTileHTML("drawcolor", picThumbInner(DINO, "base")) +
     modeTileHTML("trace", picThumbInner(findPic("cat"), "pastel")) +
     modeTileHTML("free", picThumbInner(FAIRY, "pastel")) +
-    modeTileHTML("number", numThumbInner(NUM_PICS[0], {color:true, numbers:true})) +
-    galleryTileHTML();
-  const quick = recent.length ? recent.slice(0,8).map(r => [r.mode, r.id]) : DEFAULT_QUICK;
-  hubRow2.innerHTML = quick.map(([m,id]) => quickTileHTML(m,id)).join("");
+    modeTileHTML("number", numThumbInner(NUM_PICS[0], {color:true, numbers:true}));
 }
 function openPick(mode){
   S.pickMode = mode;
@@ -2064,6 +2218,7 @@ function applyCamera(){
   camApplied = str;
   cameraEl.style.transform = str;
   cameraEl.classList.toggle("zooming", Math.abs(cam.s - 1) > 0.01);
+  syncWinLayers();
   return true;
 }
 function resetCam(){
@@ -2083,6 +2238,39 @@ function logicalToClient(lx, ly){
   return [ r.left + (0.5 + cam.s*(lx - cam.cx)/SIZE)*r.width, r.top + (0.5 + cam.s*(ly - cam.cy)/SIZE)*r.height ];
 }
 
+/* ---------- Phase 5c: 고해상도 "보이는 창" 레이어 ----------
+   traceCanvas·guideCanvas는 전체 768 논리 좌표를 1536px 버퍼 한 장에 굽지 않고,
+   현재 카메라가 비추는 창(768/cam.s)만 1536px 버퍼에 매번 다시 그린다.
+   → 확대할수록 버퍼 밀도가 올라가 화면 픽셀과 1:1 이상이 되므로 계단·번짐이 사라진다. */
+const WIN_PX = BUF_PX;
+let winApplied = "";
+function winRect(){
+  const w = SIZE / cam.s;
+  return { x0: cam.cx - w/2, y0: cam.cy - w/2, w, k: WIN_PX / w };
+}
+function winSetTransform(ctx){
+  const r = winRect();
+  ctx.setTransform(r.k, 0, 0, r.k, -r.x0 * r.k, -r.y0 * r.k);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+}
+function winClear(ctx){
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, WIN_PX, WIN_PX); ctx.restore();
+}
+function winLayout(el){
+  const r = winRect();
+  el.style.left = (r.x0 / SIZE * 100).toFixed(4) + "%";
+  el.style.top = (r.y0 / SIZE * 100).toFixed(4) + "%";
+  el.style.width = (r.w / SIZE * 100).toFixed(4) + "%";
+  el.style.height = (r.w / SIZE * 100).toFixed(4) + "%";
+}
+function syncWinLayers(){
+  const key = cam.cx.toFixed(2) + "," + cam.cy.toFixed(2) + "," + cam.s.toFixed(4);
+  if(key === winApplied) return;
+  winApplied = key;
+  winLayout(traceCanvas); winLayout(guideCanvas);
+  if(S.screen === "draw" && S.pic && S.traceSteps && (S.mode === "trace" || S.mode === "drawcolor")) renderTraceWindow();
+}
+
 /* ================= 그림 준비 ================= */
 function lineMarkupForPic(pic){
   const rev = [...pic.regions].map((r,i)=>i).reverse();
@@ -2092,14 +2280,21 @@ function lineMarkupForPic(pic){
   s += `</g>`;
   return s;
 }
-/* Phase 5: 그리기와 색칠하기 바탕 실루엣(파스텔 바탕색)은 checkCanvas(맨 아래 레이어)에 칠해 둔다 — 자식 색칠이 그 위를 덮는다 */
+/* Phase 5c: 그리기와 색칠하기 바탕 실루엣(파스텔 바탕색)은 벡터 SVG(baseSvg, 맨 아래 레이어)로 그린다 → 확대해도 외곽선이 선명 */
 function paintDcBase(pic){
-  checkCtx.clearRect(0, 0, SIZE, SIZE);
+  checkCtx.clearRect(0, 0, SIZE, SIZE); winClear(gCtx);
+  if(!baseSvg) return;
+  if(!pic){ baseSvg.innerHTML = ""; return; }
+  const rev = [...pic.regions].map((r,i)=>i).reverse();
+  baseSvg.innerHTML = rev.map(idx => { const r = pic.regions[idx]; return `<path d="${r.d}" fill="${r.base || "#FFFFFF"}"/>`; }).join("");
+}
+/* 피날레 캔버스에 같은 바탕색을 래스터로 재현 */
+function paintDcBaseTo(ctx, pic){
   if(!pic) return;
   const rev = [...pic.regions].map((r,i)=>i).reverse();
-  checkCtx.save();
-  rev.forEach(idx => { const r = pic.regions[idx]; checkCtx.fillStyle = r.base || "#FFFFFF"; checkCtx.fill(pic.regionPaths[idx]); });
-  checkCtx.restore();
+  ctx.save();
+  rev.forEach(idx => { const r = pic.regions[idx]; ctx.fillStyle = r.base || "#FFFFFF"; ctx.fill(pic.regionPaths[idx]); });
+  ctx.restore();
 }
 /* Phase 5: 그리기와 색칠하기 얼굴·디테일만 — 캐릭터 외곽선은 자식이 무늬 붓으로 따라 그린 선(traceCanvas)이 그대로 외곽선이 된다 */
 function dcDetailsMarkup(pic){
@@ -2123,7 +2318,7 @@ function resetCanvases(){
   if(S.checkRAF){ cancelAnimationFrame(S.checkRAF); S.checkRAF = 0; }
   S.checkAnim = null;
   bCtx.clearRect(0,0,SIZE,SIZE); pCtx.clearRect(0,0,SIZE,SIZE);
-  tCtx.clearRect(0,0,SIZE,SIZE); checkCtx.clearRect(0,0,SIZE,SIZE); fCtx.clearRect(0,0,SIZE,SIZE);
+  winClear(tCtx); winClear(gCtx); checkCtx.clearRect(0,0,SIZE,SIZE); fCtx.clearRect(0,0,SIZE,SIZE);
   S.particles = []; S.fxDirty = null; S.strokeDirty = null; S.strokeQueue = [];
   S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
   hideFingerHint(true);
@@ -2188,8 +2383,9 @@ function openPicture(pic, mode, tileEl){
   S.tool = (mode === "trace") ? "trace" : "crayon";
   S.color = "rainbow";
   S.traceSteps = null;
-  S.dense = []; S.ranges = []; S.stepIdx = 0; S.subIdx = 0; S.stepDone = []; S.coveredArr = [];
+  S.dense = []; S.ranges = []; S.stepIdx = 0; S.subIdx = 0; S.stepDone = []; S.coveredArr = []; S.coveredStyle = [];
   S.lastBestIdx = -1; S.traceTail = null; S.guideBoost = 0; S.guideKey = "";
+  S.traceStyle = 0; S.traceColor = "auto";
   if(mode === "trace"){
     const tsteps = pic.smoothSteps || pic.steps;
     S.traceSteps = tsteps;
@@ -2197,18 +2393,20 @@ function openPicture(pic, mode, tileEl){
     S.ranges = buildRanges(pic);
     S.stepDone = tsteps.map(()=>false);
     S.coveredArr = S.dense.map(a => new Uint8Array(a.length));
+    S.coveredStyle = S.dense.map(a => new Uint8Array(a.length));
     S.cursorIdx = S.ranges[0][0].start;
   }
   lineSvg.innerHTML = lineMarkupForPic(pic);
   lineSvg.classList.remove("celebrating");
+  if(baseSvg) baseSvg.innerHTML = "";
   setScreen("draw");
   measureStage();
   closePanels();
   chipTray.classList.remove("show");
   if(mode === "trace"){ updateCameraTarget(); snapCamToTarget(); S.guideDirty = true; }
   else resetCam();
-  recordRecent(mode, pic.id);
   restoreDraftFor(mode, pic.id);
+  renderDcBrushTray(); renderTraceColorTray();
   updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
   armFingerHint();
   playTileZoom(zoomShot);
@@ -2227,6 +2425,7 @@ function openNumber(np, tileEl){
   S.numGen++;
   lineSvg.innerHTML = numLineMarkup(np);
   lineSvg.classList.remove("celebrating");
+  if(baseSvg) baseSvg.innerHTML = "";
   ensureNumSamples(np);
   buildChips(np);
   setScreen("draw");
@@ -2236,7 +2435,6 @@ function openNumber(np, tileEl){
   cam.cx = 384; cam.cy = 384; cam.s = 1;
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1;
   S.camMoving = false; camApplied = ""; applyCamera();
-  recordRecent("number", np.id);
   const restored = restoreDraftFor("number", np.id);
   if(!restored){
     S.quadIdx = 0; S.numCov = np._quads.samples[0];
@@ -2297,6 +2495,33 @@ function renderDcBrushTray(){
     };
   });
 }
+/* Phase 5c: 따라그리기 중 고를 수 있는 컴팩트 색 트레이 — 기본(auto)·무지개 + 단색 10종 */
+const TRACE_COLOR_AUTO_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.8L20 10l-5.8 2.2L12 18l-2.2-5.8L4 10l5.8-2.2Z" fill="#FFE07A" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+function renderTraceColorTray(){
+  if(!traceColorTray) return;
+  const cur = S.traceColor || "auto";
+  const items = [{c:"auto", label:"기본 색"}, {c:"rainbow", label:"무지개 색"}]
+    .concat(COLORS.map((c, i) => ({ c, label: COLOR_NAMES[i] + " 색" })));
+  traceColorTray.innerHTML = items.map(it => {
+    const on = it.c === cur;
+    const cls = it.c === "auto" ? " tcolor auto" : it.c === "rainbow" ? " tcolor rainbow" : " tcolor";
+    const style = (it.c !== "auto" && it.c !== "rainbow") ? ` style="background:${it.c}"` : "";
+    const inner = it.c === "auto" ? TRACE_COLOR_AUTO_SVG : "";
+    return `<button class="${cls.trim()}${on ? " active" : ""}" data-tcolor="${it.c}" aria-label="${it.label}" aria-pressed="${on ? "true" : "false"}"${style}>${inner}</button>`;
+  }).join("");
+  traceColorTray.querySelectorAll(".tcolor").forEach(b => {
+    b.onclick = (e)=>{
+      e.stopPropagation();
+      const c = b.dataset.tcolor;
+      if(S.traceColor === c) return;
+      S.traceColor = c; sfxPop();
+      traceColorTray.querySelectorAll(".tcolor").forEach(x => {
+        const on2 = x.dataset.tcolor === c;
+        x.classList.toggle("active", on2); x.setAttribute("aria-pressed", on2 ? "true" : "false");
+      });
+    };
+  });
+}
 function openDrawColor(pic, tileEl){
   const zoomShot = captureTileRect(tileEl);
   S.mode = "drawcolor"; S.pic = pic; S.numPic = null;
@@ -2307,7 +2532,7 @@ function openDrawColor(pic, tileEl){
   S.brushScale = 1; updateThickUI();
   S.cursorIdx = 0; S.allTraceDone = false;
   S.tool = "trace"; S.color = "rainbow"; S.hue = Math.random()*360;
-  S.traceStyle = 0; S.dcStamp = { acc:0, n:0 }; S.dcHue = 0;
+  S.traceStyle = 0; S.traceColor = "auto"; S.dcStamp = { acc:0, n:0 }; S.dcHue = 0;
   const tsteps = pic.smoothSteps || pic.steps;
   S.traceSteps = tsteps;
   S.dense = tsteps.map(s => densifyPaths(s.paths));
@@ -2326,9 +2551,8 @@ function openDrawColor(pic, tileEl){
   closePanels();
   chipTray.classList.remove("show");
   updateCameraTarget(); snapCamToTarget(); S.guideDirty = true;
-  recordRecent("drawcolor", pic.id);
   restoreDraftFor("drawcolor", pic.id);
-  renderDcBrushTray();
+  renderDcBrushTray(); renderTraceColorTray();
   updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
   armFingerHint();
   playTileZoom(zoomShot);
@@ -2376,108 +2600,161 @@ function nearestOnStep(pt){
   }
   return { best, bd, arr };
 }
-/* ---------- Phase 4: 엄격한 순차 추적 (cursorIdx) ----------
-   · 진행 커서(S.cursorIdx)는 현재 미완료 구간(range) 안에서 "앞으로만" 한 점씩 전진한다.
-   · 손가락이 커서 바로 앞 좁은 윈도우 [cursorIdx-1, cursorIdx+TRACE_CURSOR_AHEAD] 안에 있을 때만 인정 →
-     중간만 콕 찍거나 끝부분을 건너뛰어 탭해도 멀리 있는 점선은 절대 칠해지지 않고 커서가 점프하지 않는다.
-   · 한 번에 칠하는 범위도 윈도우 폭 만큼(≈27px)으로 제한, 아직 지나지 않은 앞쪽은 미리 칠해지지 않는다. */
-function nearestNearCursor(pt, ahead = TRACE_CURSOR_AHEAD){
+/* ---------- Phase 5c: 자유 시작점 추적 ----------
+   · 점선(현재 구간) 위 아무 곳이나 터치해 그 지점부터 그릴 수 있고, 어느 방향으로 쓸어도 손가락이 지나간 점선이 채워진다.
+   · 완료 판정은 기존 그대로: 커버리지 95% 이상 + 미커버 연속 공백 8점 이하.
+   · S.cursorIdx는 "다음에 그리면 좋은 점선 지점"(제안 커서)으로만 쓰인다 — 작은 링·주황 강조·화살표·유휴 손가락 힌트 위치. */
+function nearestOnRange(pt){
   const range = curRange(); if(!range) return { best:-1, bd:Infinity, arr:null };
   const arr = S.dense[S.stepIdx];
-  const lo = Math.max(range.start, S.cursorIdx - 1), hi = Math.min(range.end, S.cursorIdx + ahead);
   let best = -1, bd = Infinity;
-  for(let i = lo; i <= hi; i++){
+  for(let i = range.start; i <= range.end; i++){
     const d = Math.hypot(pt[0] - arr[i][0], pt[1] - arr[i][1]);
     if(d < bd){ bd = d; best = i; }
   }
   return { best, bd, arr };
 }
-function drawTraceDot(i){
-  const arr = S.dense[S.stepIdx], p = arr && arr[i]; if(!p) return;
-  tCtx.save(); tCtx.fillStyle = INK; tCtx.beginPath();
-  tCtx.arc(p[0], p[1], traceWidth()/2, 0, 6.2832); tCtx.fill(); tCtx.restore();
-}
-function drawTraceSlice(a, b){
-  const arr = S.dense[S.stepIdx]; if(!arr || b < a) return;
-  if(b === a){ drawTraceDot(a); return; }
-  tCtx.save(); tCtx.lineCap = "round"; tCtx.lineJoin = "round"; tCtx.strokeStyle = INK; tCtx.lineWidth = traceWidth();
-  tCtx.beginPath(); tCtx.moveTo(arr[a][0], arr[a][1]);
-  for(let i = a + 1; i <= b; i++) tCtx.lineTo(arr[i][0], arr[i][1]);
-  tCtx.stroke(); tCtx.restore();
-}
-/* 커서를 idx까지 순차적으로만 전진(뒤로·앞으로 점프 불가). 새로 칠했으면 true */
-function advanceCursorTo(idx){
-  const range = curRange(); if(!range) return false;
+function coverRadiusIdx(viewK){ return Math.max(1, Math.round(16 * viewK / 9)); } // 화면 반경 ~16px에 해당하는 점선 점 수
+function updateSuggestedCursor(anchorIdx){
+  const range = curRange(); if(!range) return;
   const c = S.coveredArr[S.stepIdx];
-  const prev = S.cursorIdx;
-  const target = Math.max(prev, Math.min(range.end, idx));
-  if(target <= prev && c[prev]) return false;
-  for(let i = prev; i <= target; i++) c[i] = 1;
-  S.cursorIdx = target;
-  if(S.mode === "drawcolor"){
-    /* Phase 5: 그리기와 색칠하기 — 점별 무늬 붓 번호를 기록하고 선택한 붓 모양으로 그린다 */
-    const st = S.coveredStyle[S.stepIdx];
-    if(st) for(let i = prev; i <= target; i++) st[i] = S.traceStyle;
-    if(!S.dcStamp) S.dcStamp = { acc:0, n:0 };
-    drawDcTraceRun(S.stepIdx, prev, target, S.traceStyle, S.dcStamp);
-  } else drawTraceSlice(prev, target);
-  return true;
+  let a = (anchorIdx === undefined || anchorIdx === null) ? S.cursorIdx : anchorIdx;
+  a = Math.max(range.start, Math.min(range.end, a | 0));
+  if(!c[a]){ S.cursorIdx = a; return; }
+  for(let i = a + 1; i <= range.end; i++) if(!c[i]){ S.cursorIdx = i; return; }
+  for(let i = a - 1; i >= range.start; i--) if(!c[i]){ S.cursorIdx = i; return; }
+  S.cursorIdx = range.end;
 }
-/* ---------- Phase 5: 무늬 붓 추적 렌더 (실선·반짝이·하트·별·방울·무지개) ---------- */
-function dcStampShape(ctx, x, y, size, style, n){
+/* 아직 안 칠한 연속 구간 [a,b]를 칠하고 선택한 붓 모양으로 그린다 */
+function markTraceRun(a, b){
+  const c = S.coveredArr[S.stepIdx], st = S.coveredStyle[S.stepIdx];
+  if(!c || b < a) return;
+  for(let i = a; i <= b; i++){ c[i] = 1; if(st) st[i] = S.traceStyle; }
+  if(!S.dcStamp) S.dcStamp = { acc:0, n:0 };
+  /* 바로 앞 점이 이미 칠해져 있으면 한 점 더 붙여 그어 선·도장이 끊기지 않게(단, 같은 구간 안에서만) */
+  const range = curRange();
+  let a2 = a;
+  if(range && a2 > range.start && c[a2 - 1]) a2--;
+  drawDcTraceRun(S.stepIdx, a2, b, S.traceStyle, S.dcStamp, tCtx);
+}
+/* [a,b] 안의 미커버 구간들을 모두 칠한다. 새로 칠했으면 true */
+function coverTraceRange(a, b){
+  const range = curRange(); if(!range) return false;
+  let lo = Math.min(a, b), hi = Math.max(a, b);
+  lo = Math.max(range.start, lo); hi = Math.min(range.end, hi);
+  if(lo > hi) return false;
+  const c = S.coveredArr[S.stepIdx];
+  let i = lo, any = false;
+  while(i <= hi){
+    if(c[i]){ i++; continue; }
+    let j = i; while(j + 1 <= hi && !c[j+1]) j++;
+    markTraceRun(i, j);
+    i = j + 1; any = true;
+  }
+  return any;
+}
+function traceSuggestDir(range){
+  const c = S.coveredArr[S.stepIdx];
+  const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
+  if(cur > range.start && c[cur-1] && !(cur < range.end && !c[cur+1])) return -1;
+  return 1;
+}
+/* ---------- Phase 5/5c: 무늬 붓 추적 렌더 (실선·반짝이·하트·별·방울·무지개 + 선택한 색) ---------- */
+const TRACE_AUTO_COLORS = ["#3A2A22", "#2E2440", "#FF9EC4", "#FFE07A", "#9EE4FF", "#FF6B6B"];
+function mixWhite(hex, t){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if(!m) return hex;
+  const n = parseInt(m[1], 16), r = (n>>16)&255, g = (n>>8)&255, b = n&255;
+  const mix = v => Math.round(v + (255 - v) * t);
+  return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+}
+function traceHue(stepIdx, i){ return (i * 6.75 + stepIdx * 47) % 360; } // 점 인덱스 기반 결정론적 무지개 색(재렌더해도 같은 색)
+function dcStampShape(ctx, x, y, size, style, n, col, hue){
+  const tc = S.traceColor || "auto";
+  const alt = (n % 2);
+  const hueCol = `hsl(${(hue | 0)},88%,60%)`;
   ctx.save(); ctx.translate(x, y);
   if(style === 1){
-    ctx.fillStyle = (n % 2) ? "#FFFFFF" : "#FFE07A";
+    ctx.fillStyle = tc === "auto" ? (alt ? "#FFFFFF" : "#FFE07A") : tc === "rainbow" ? (alt ? "#FFFFFF" : hueCol) : (alt ? "#FFFFFF" : col);
     ctx.beginPath();
     for(let i=0;i<8;i++){ const a = i*Math.PI/4, r = (i % 2) ? size*0.36 : size; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
     ctx.closePath(); ctx.fill();
   } else if(style === 2){
     const k = size/10; ctx.scale(k, k);
     ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(-12, -1, -8, -10, 0, -4); ctx.bezierCurveTo(8, -10, 12, -1, 0, 8); ctx.closePath();
-    ctx.fillStyle = (n % 2) ? "#FF4F92" : "#FF7FB0"; ctx.fill();
+    ctx.fillStyle = tc === "auto" ? (alt ? "#FF4F92" : "#FF7FB0") : tc === "rainbow" ? hueCol : col;
+    ctx.fill();
     ctx.lineWidth = 1.6; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
   } else if(style === 3){
     ctx.rotate((n % 5) * 0.42);
     ctx.beginPath();
     for(let i=0;i<5;i++){ const a1 = i*2*Math.PI/5 - Math.PI/2, a2 = a1 + Math.PI/5; ctx.lineTo(Math.cos(a1)*size, Math.sin(a1)*size); ctx.lineTo(Math.cos(a2)*size*0.45, Math.sin(a2)*size*0.45); }
-    ctx.closePath(); ctx.fillStyle = (n % 2) ? "#FF9F00" : "#FFC53D"; ctx.fill();
+    ctx.closePath();
+    ctx.fillStyle = tc === "auto" ? (alt ? "#FF9F00" : "#FFC53D") : tc === "rainbow" ? hueCol : col;
+    ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
   } else if(style === 4){
     ctx.beginPath(); ctx.arc(0, 0, size*0.88, 0, 6.2832);
     ctx.lineWidth = size*0.42; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, size*0.88, 0, 6.2832);
-    ctx.lineWidth = size*0.22; ctx.strokeStyle = "#2FA8E0"; ctx.stroke();
+    ctx.lineWidth = size*0.22;
+    ctx.strokeStyle = tc === "auto" ? "#2FA8E0" : tc === "rainbow" ? hueCol : col;
+    ctx.stroke();
     ctx.beginPath(); ctx.arc(-size*0.3, -size*0.3, size*0.16, 0, 6.2832); ctx.fillStyle = "#FFFFFF"; ctx.fill();
   }
   ctx.restore();
 }
-function drawDcTraceRun(stepIdx, a, b, styleIdx, stamp){
+function drawDcTraceRun(stepIdx, a, b, styleIdx, stamp, ctx){
+  ctx = ctx || tCtx;
   const arr = S.dense[stepIdx]; if(!arr || b < a) return;
   const w = traceWidth() * 1.18;
-  const baseCol = ["#3A2A22", "#2E2440", "#FF9EC4", "#FFE07A", "#9EE4FF", "#FF6B6B"][styleIdx] || "#3A2A22";
+  const tc = S.traceColor || "auto";
+  const autoCol = TRACE_AUTO_COLORS[styleIdx] || "#3A2A22";
+  const solidCol = tc === "auto" ? autoCol : tc === "rainbow" ? null : tc;
   if(a === b){
-    tCtx.save(); tCtx.fillStyle = baseCol; tCtx.beginPath(); tCtx.arc(arr[a][0], arr[a][1], w*0.5, 0, 6.2832); tCtx.fill(); tCtx.restore(); return;
+    ctx.save(); ctx.fillStyle = solidCol || `hsl(${traceHue(stepIdx, a).toFixed(0)},88%,60%)`;
+    ctx.beginPath(); ctx.arc(arr[a][0], arr[a][1], w*0.5, 0, 6.2832); ctx.fill(); ctx.restore();
+    return;
   }
-  tCtx.save(); tCtx.lineCap = "round"; tCtx.lineJoin = "round";
-  if(styleIdx >= 0 && styleIdx <= 4){
-    tCtx.strokeStyle = baseCol; tCtx.lineWidth = w;
-    tCtx.beginPath(); tCtx.moveTo(arr[a][0], arr[a][1]);
-    for(let i=a+1;i<=b;i++) tCtx.lineTo(arr[i][0], arr[i][1]);
-    tCtx.stroke();
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if(styleIdx === 0){
+    if(tc === "rainbow"){
+      /* 실선 + 무지개: 점마다 색이 흐르는 한 줄 */
+      ctx.lineWidth = w;
+      for(let i=a; i<b; i++){
+        const p0 = arr[i], p1 = arr[i+1];
+        ctx.strokeStyle = `hsl(${traceHue(stepIdx, i).toFixed(0)},88%,60%)`;
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = solidCol || autoCol; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(arr[a][0], arr[a][1]);
+      for(let i=a+1;i<=b;i++) ctx.lineTo(arr[i][0], arr[i][1]);
+      ctx.stroke();
+    }
+  } else if(styleIdx >= 1 && styleIdx <= 4){
+    /* 반짝이·하트·별·방울: 바탕 실선 위에 도장을 찍는다 — 단색을 고르면 바탕선을 밝은 같은 색으로 낮춰 도장이 또렷하게
+       (획이 점마다 여러 번 겹쳐 그려지므로 반투명 alpha 대신 불투명 파스텔 혼합색을 쓴다 → 겹침 자국 없음) */
+    const lineCol = tc === "rainbow" ? `hsl(${traceHue(stepIdx, a).toFixed(0)},80%,76%)`
+      : tc === "auto" ? autoCol : mixWhite(solidCol, 0.55);
+    ctx.strokeStyle = lineCol; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(arr[a][0], arr[a][1]);
+    for(let i=a+1;i<=b;i++) ctx.lineTo(arr[i][0], arr[i][1]);
+    ctx.stroke();
   } else if(styleIdx === 5){
+    /* 무지개 붓: 3줄 레인보우 리본 + 반짝이 점 */
     for(let i=a; i<b; i++){
       const p0 = arr[i], p1 = arr[i+1];
       const dx = p1[0]-p0[0], dy = p1[1]-p0[1], L = Math.hypot(dx, dy) || 1;
-      S.dcHue = (S.dcHue + L*0.75) % 360;
       const nx = -dy/L, ny = dx/L;
-      [[-0.32, S.dcHue], [0, S.dcHue+80], [0.32, S.dcHue+160]].forEach(([off, h])=>{
-        tCtx.strokeStyle = `hsl(${h.toFixed(0)},88%,60%)`; tCtx.lineWidth = w*0.46;
-        tCtx.beginPath(); tCtx.moveTo(p0[0]+nx*off*w, p0[1]+ny*off*w); tCtx.lineTo(p1[0]+nx*off*w, p1[1]+ny*off*w); tCtx.stroke();
+      const h0 = traceHue(stepIdx, i);
+      [[-0.32, h0], [0, h0+80], [0.32, h0+160]].forEach(([off, h])=>{
+        ctx.strokeStyle = `hsl(${h.toFixed(0)},88%,60%)`; ctx.lineWidth = w*0.46;
+        ctx.beginPath(); ctx.moveTo(p0[0]+nx*off*w, p0[1]+ny*off*w); ctx.lineTo(p1[0]+nx*off*w, p1[1]+ny*off*w); ctx.stroke();
       });
-      if(i % 3 === 0){ tCtx.fillStyle = "rgba(255,255,255,.85)"; tCtx.beginPath(); tCtx.arc(p1[0], p1[1], w*0.13, 0, 6.2832); tCtx.fill(); }
+      if(i % 3 === 0){ ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(p1[0], p1[1], w*0.13, 0, 6.2832); ctx.fill(); }
     }
   }
-  tCtx.restore();
+  ctx.restore();
   if(styleIdx >= 1 && styleIdx <= 4){
     const spacing = [0, w*1.5, w*1.8, w*1.55, w*1.32][styleIdx];
     const szBase = [0, w*0.46, w*0.52, w*0.46, w*0.44][styleIdx];
@@ -2491,7 +2768,8 @@ function drawDcTraceRun(stepIdx, a, b, styleIdx, stamp){
         const t = Math.max(0, Math.min(1, need / seg));
         const sx = px + (p[0]-px)*t, sy = py + (p[1]-py)*t;
         stamp.n++;
-        dcStampShape(tCtx, sx, sy, szBase * ((stamp.n % 2) ? 1 : 0.82), styleIdx, stamp.n);
+        const hue = (stamp.n * 37 + stepIdx * 53) % 360;
+        dcStampShape(ctx, sx, sy, szBase * ((stamp.n % 2) ? 1 : 0.82), styleIdx, stamp.n, solidCol || autoCol, hue);
         px = sx; py = sy; stamp.acc = 0;
         seg = Math.hypot(p[0]-px, p[1]-py);
       }
@@ -2500,18 +2778,59 @@ function drawDcTraceRun(stepIdx, a, b, styleIdx, stamp){
     }
   }
 }
-/* 커버된 점들을 같은 붓 번호끼리 이어 그린다 (복원·빈틈 채우기용) */
-function styleRunsDraw(stepIdx, range, from, to){
+/* Phase 5c: 완성 화면 이음새 정리 — drawcolor에서 앞쪽 부품(region 인덱스가 작을수록 앞)이 뒤 부품의 겹침 선을 가리는 클립 */
+function dcMaskClipFor(pic, stepIdx, pathIdx){
+  const sr = pic && pic.stepRegions && pic.stepRegions[stepIdx] && pic.stepRegions[stepIdx][pathIdx];
+  if(!sr || !sr.length) return null;
+  const cache = pic._dcMask || (pic._dcMask = {});
+  const key = stepIdx + ":" + pathIdx;
+  if(key in cache) return cache[key];
+  const traced = new Set();
+  pic.stepRegions.forEach(stp => stp.forEach(rg => rg.forEach(r => traced.add(r))));
+  const own = new Set(sr), maxOwn = Math.max.apply(null, sr);
+  const front = [];
+  traced.forEach(r => { if(!own.has(r) && r < maxOwn) front.push(r); });
+  let q = null;
+  if(front.length){
+    q = new Path2D(); q.rect(0, 0, SIZE, SIZE);
+    front.forEach(r => q.addPath(pic.owned[r]));
+  }
+  cache[key] = q;
+  return q;
+}
+/* 커버된 점들을 같은 붓 번호끼리 이어 그린다 (복원·윈도우 재렌더·빈틈 채우기·피날레용) */
+function styleRunsDraw(stepIdx, range, from, to, pathIdx, masked, ctx){
+  ctx = ctx || tCtx;
   const cov = S.coveredArr[stepIdx], st = S.coveredStyle[stepIdx]; if(!cov || !st) return;
   let i = Math.max(range.start, from);
   const end = Math.min(range.end, to);
+  const clip = masked ? dcMaskClipFor(S.pic, stepIdx, pathIdx | 0) : null;
   while(i <= end){
     if(!cov[i]){ i++; continue; }
     const s = st[i] | 0; let j = i;
     while(j + 1 <= end && cov[j+1] && (st[j+1] | 0) === s) j++;
-    drawDcTraceRun(stepIdx, i, j, s, { acc:0, n:0 });
+    if(clip){ ctx.save(); ctx.clip(clip, "evenodd"); drawDcTraceRun(stepIdx, i, j, s, { acc:0, n:0 }, ctx); ctx.restore(); }
+    else drawDcTraceRun(stepIdx, i, j, s, { acc:0, n:0 }, ctx);
     i = j + 1;
   }
+}
+function drawAllTraceRuns(ctx, masked){
+  if(!S.pic || !S.traceSteps || !S.ranges.length) return;
+  for(let s = 0; s < S.ranges.length; s++){
+    for(let p = 0; p < S.ranges[s].length; p++){
+      const r = S.ranges[s][p];
+      styleRunsDraw(s, r, r.start, r.end, p, !!masked, ctx);
+    }
+  }
+}
+/* Phase 5c: 현재 카메라 창(768/cam.s)만 1536px 윈도우 버퍼에 다시 그린다 → 확대해도 선명 */
+function renderTraceWindow(){
+  winClear(tCtx);
+  if(!(S.mode === "trace" || S.mode === "drawcolor") || !S.pic || !S.traceSteps) return;
+  if(S.mode === "trace" && S.allTraceDone) return;   // 일반 따라그리기는 완성 순간 추적 흔적을 지운다(기존 동작)
+  winSetTransform(tCtx);
+  drawAllTraceRuns(tCtx, S.mode === "drawcolor" && S.allTraceDone);
+  winSetTransform(tCtx);
 }
 function rangeCoveredCount(){
   const range = curRange(); if(!range) return 0;
@@ -2537,46 +2856,18 @@ function traceCoverage(){
   let hit = 0; for(let i=range.start;i<=range.end;i++) hit += c[i];
   return hit/(range.end - range.start + 1);
 }
-function strokeRangePath(ctx, range, width){
-  ctx.save();
-  ctx.strokeStyle = INK; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  ctx.beginPath();
-  range.path.forEach((q,i)=> i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
-  ctx.stroke(); ctx.restore();
-}
-function drawFullPathOnTrace(range, stepIdx = S.stepIdx){
-  strokeRangePath(tCtx, range, traceWidth());
-}
-/* 중간 저장 복원용: 커버된 점 구간을 이어 그려 흔적 재현 */
-function redrawTraceFromCoverage(stepIdx, range){
-  if(S.mode === "drawcolor"){ styleRunsDraw(stepIdx, range, range.start, range.end); return; }
-  const arr = S.dense[stepIdx], cov = S.coveredArr[stepIdx];
-  if(!arr || !cov) return;
-  const w = traceWidth();
-  let run = [];
-  const flush = ()=>{ if(run.length > 1) strokeRangePath(tCtx, { path: run }, w); run = []; };
-  for(let i=range.start; i<=range.end; i++){
-    if(cov[i]) run.push(arr[i]); else flush();
-  }
-  flush();
-}
 function fillPartGaps(range){
   const c = S.coveredArr[S.stepIdx];
-  const st = S.coveredStyle[S.stepIdx];
-  let gap = false;
-  for(let i=range.start;i<=range.end;i++) if(!c[i]){ gap = true; break; }
-  if(gap && S.mode === "drawcolor" && st){
-    for(let i=range.start;i<=range.end;i++){ if(!c[i]) st[i] = S.traceStyle; c[i] = 1; }
-    styleRunsDraw(S.stepIdx, range, range.start, range.end);
-    return;
+  let i = range.start;
+  while(i <= range.end){
+    if(c[i]){ i++; continue; }
+    let j = i; while(j + 1 <= range.end && !c[j+1]) j++;
+    markTraceRun(i, j);
+    i = j + 1;
   }
-  for(let i=range.start;i<=range.end;i++) c[i] = 1;
-  if(gap) drawFullPathOnTrace(range);
 }
 function checkAdvance(){
   const range = curRange(); if(!range) return;
-  /* 끝점 근처(마지막 1~2점)까지 손가락이 오면 남은 꼬리를 자연스럽게 마무리 */
-  if(S.cursorIdx >= range.end - 1 && S.cursorIdx < range.end) advanceCursorTo(range.end);
   if(!tracePartDone(range)) return;
   fillPartGaps(range);
   advanceAfterPart();
@@ -2607,7 +2898,8 @@ function finishTrace(){
   S.allTraceDone = true; S.subIdx = 0; S.activePtr = null; S.traceTail = null; S.lastBestIdx = -1; S.cursorIdx = 0;
   hideFingerHint(true);
   if(S.mode === "drawcolor"){
-    /* Stage 1 완료 → Stage 2: 추적한 무늬 선은 그대로 두고, 전체 보기로 줌아웃해 자유 색칠 전환 */
+    /* Stage 1 완료 → Stage 2: 추적한 선은 그대로 두되, 겹치는 이음새를 앞쪽 부품 기준으로 마스킹한 "정리된 완성본"으로 다시 그린다 */
+    renderTraceWindow();
     S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
     camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
     updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
@@ -2618,7 +2910,7 @@ function finishTrace(){
     scheduleDraftSave();
     return;
   }
-  tCtx.clearRect(0,0,SIZE,SIZE);
+  renderTraceWindow();   /* 일반 따라그리기: 완성 순간 추적 흔적을 지운다(기존 동작, 윈도우 버퍼도 비움) */
   S.tool = "crayon"; S.color = "rainbow"; S.hue = Math.random()*360;
   camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; S.camMoving = true;
   updateDrawChrome(); updateToolUI(); updateColorBtn(); updateUndoPill();
@@ -2626,8 +2918,6 @@ function finishTrace(){
   spawnPaperConfetti(30);
   celebratePic(true);
   sfxWin();
-  markDone(S.pic.id);
-  saveGallery(S.pic.id, S.pic.name);
   scheduleDraftSave();
 }
 let celebrateTimer = 0;
@@ -2651,17 +2941,20 @@ function traceDown(e, pt){
   noteTraceInput();
   const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s); // 화면 1px당 768 좌표 단위
-  const startR = 46*viewK;
-  /* 커서 주변 좁은 윈도우 안에서만 시작 허용 — 중간/끝부분만 콕 찍으면 아무것도 칠해지지 않는다 */
-  const nr = nearestNearCursor(pt, TRACE_CURSOR_AHEAD);
+  const startR = 48*viewK;
+  /* Phase 5c: 자유 시작점 — 점선(현재 구간) 어느 지점을 눌러도 그 근처부터 시작할 수 있다 */
+  const nr = nearestOnRange(pt);
   if(nr.best >= 0 && nr.bd <= startR){
     e.preventDefault();
     S.activePtr = e.pointerId;
     try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
-    const adv = advanceCursorTo(nr.best);
     S.lastBestIdx = nr.best;
+    S.dcStamp = { acc:0, n:0 };
     const sp = nr.arr[nr.best]; S.traceTail = [sp, sp, sp];
-    if(adv){ spawnSparkles(sp[0], sp[1], 4); sfxSparkle(); }
+    const rad = coverRadiusIdx(viewK);
+    const any = coverTraceRange(nr.best - rad, nr.best + rad);
+    if(any){ spawnSparkles(sp[0], sp[1], 4); sfxSparkle(); }
+    updateSuggestedCursor(nr.best);
     checkAdvance();
   }else S.guideBoost = 1;
 }
@@ -2671,15 +2964,21 @@ function traceMove(ev){
   const pt = getPt(ev);
   const range = curRange(); if(!range) return;
   const viewK = SIZE/(S.stageRect.width*cam.s);
-  const moveR = 40*viewK;
-  const nr = nearestNearCursor(pt, TRACE_CURSOR_AHEAD);
-  if(nr.best < 0 || nr.bd > moveR){ S.guideBoost = 1; return; }
-  if(nr.best <= S.cursorIdx) return; // 제자리/뒤로 — 새로 칠하지 않음(커서는 앞으로만)
-  if(advanceCursorTo(nr.best)){
-    S.lastBestIdx = S.cursorIdx;
-    const sp = nr.arr[S.cursorIdx];
+  const moveR = 44*viewK;
+  const nr = nearestOnRange(pt);
+  if(nr.best < 0 || nr.bd > moveR){ S.guideBoost = 1; S.lastBestIdx = -1; return; }
+  const rad = coverRadiusIdx(viewK);
+  let any = false;
+  if(S.lastBestIdx >= 0 && Math.abs(nr.best - S.lastBestIdx) <= 28){
+    if(coverTraceRange(Math.min(S.lastBestIdx, nr.best), Math.max(S.lastBestIdx, nr.best))) any = true;
+  }
+  if(coverTraceRange(nr.best - rad, nr.best + rad)) any = true;
+  S.lastBestIdx = nr.best;
+  if(any){
+    const sp = nr.arr[nr.best];
     const tail = S.traceTail; if(tail){ tail.push(sp); if(tail.length > 3) tail.shift(); }
     if(Math.random() < 0.3){ spawnSparkles(sp[0], sp[1], 1); if(Math.random() < 0.25) sfxSparkle(); }
+    updateSuggestedCursor(nr.best);
     checkAdvance();
   }
 }
@@ -2707,16 +3006,16 @@ function placeGuideMarkers(){
   const range = curRange(); if(!range) return;
   const arr = S.dense[S.stepIdx]; if(!arr) return;
   const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
+  const dir = traceSuggestDir(range);
   const sp = arr[cur] || arr[range.start]; if(!sp) return;
-  const fp = arr[Math.min(range.end, cur + 1)] || sp;
-  /* 작은 시작/현재 커서 링 — 카메라 줌(cam.s)으로 나뉜 로컬 px이라 어떤 배율에서도 화면 기준 지름 20px로 일정(기존 57px의 약 1/3) */
+  const fp = arr[Math.max(range.start, Math.min(range.end, cur + dir))] || sp;
+  /* 작은 시작/제안 커서 링 — 카메라 줌(cam.s)으로 나뉜 로컬 px이라 어떤 배율에서도 화면 기준 지름 20px로 일정 */
   startRing.style.display = "block";
   startRing.style.left = ((sp[0]/SIZE)*100) + "%";
   startRing.style.top = ((sp[1]/SIZE)*100) + "%";
   const rs = Math.max(3, 20/cam.s);
   startRing.style.width = rs + "px"; startRing.style.height = rs + "px";
   startRing.style.borderWidth = Math.max(.7, 3/cam.s) + "px";
-  /* halo도 카메라 줌으로 나눠 항상 화면 기준 1.2px 흰 테두리 + 2.8px 옅은 주황 테두리로 유지 */
   startRing.style.boxShadow = `0 0 0 ${(1.2/cam.s).toFixed(3)}px rgba(255,255,255,.95),0 0 0 ${(2.8/cam.s).toFixed(3)}px rgba(255,122,0,.20)`;
   /* 손가락 힌트는 위치·크기만 갱신하고 표시 여부는 유휴 타이머가 결정 — 화면 기준 지름 56px로 일정 */
   fingerGuide.style.left = ((fp[0]/SIZE)*100) + "%";
@@ -2772,12 +3071,20 @@ function noteTraceInput(){
 }
 function drawGuide(t){
   const range = curRange(); if(!range) return;
-  gCtx.clearRect(0,0,SIZE,SIZE);
+  const arr = S.dense[S.stepIdx]; if(!arr) return;
+  const c = S.coveredArr[S.stepIdx];
+  /* Phase 5c: 지금 비추는 창만 고해상도 윈도우 버퍼에 벡터 좌표로 다시 그린다 */
+  winClear(gCtx); winSetTransform(gCtx);
   const flowT = reduceMotion ? 0 : t;
   const K = SIZE/((S.stageRect ? S.stageRect.width : SIZE)*cam.s); // 화면 1px = 논리 K 단위(줌에 따라 자동 보정)
   S.guideBoost = Math.max(0, S.guideBoost - 0.03);
-  const arr = S.dense[S.stepIdx], c = S.coveredArr[S.stepIdx];
-  const slicePath = (a, b) => { gCtx.beginPath(); for(let i = a; i <= b; i++){ const p = arr[i]; i === a ? gCtx.moveTo(p[0], p[1]) : gCtx.lineTo(p[0], p[1]); } };
+  /* 아직 안 칠한 구간(연속 run) 목록 — 자유 시작점이라 어디든 비어 있을 수 있다 */
+  const runs = [];
+  for(let i = range.start; i <= range.end; ){
+    if(c[i]){ i++; continue; }
+    let j = i; while(j + 1 <= range.end && !c[j+1]) j++;
+    runs.push([i, j]); i = j + 1;
+  }
   gCtx.save(); gCtx.lineCap = "round"; gCtx.lineJoin = "round";
   /* (a) 같은 단계의 다른 선 — 아주 옅게 */
   const others = S.traceSteps[S.stepIdx].paths.filter(q => q !== range.path);
@@ -2787,11 +3094,17 @@ function drawGuide(t){
     others.forEach(pts=>{ gCtx.beginPath(); pts.forEach((p,i)=> i ? gCtx.lineTo(p[0],p[1]) : gCtx.moveTo(p[0],p[1])); gCtx.stroke(); });
     gCtx.restore();
   }
-  const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
-  /* (b) 남은 구간: 넓은 흰 반투명 받침선(halo) 위에 진한 파랑 굵은 점선 — 배경/그림과 확실히 분리 */
-  const remA = Math.min(range.end, cur + 1);
-  if(remA <= range.end){
-    slicePath(remA, range.end);
+  const addRunsPath = (list) => {
+    gCtx.beginPath();
+    list.forEach(([a, b]) => {
+      gCtx.moveTo(arr[a][0], arr[a][1]);
+      if(b === a) gCtx.lineTo(arr[a][0] + 0.01, arr[a][1]);
+      else for(let i = a + 1; i <= b; i++) gCtx.lineTo(arr[i][0], arr[i][1]);
+    });
+  };
+  /* (b) 남은 구간 전체: 넓은 흰 반투명 받침선(halo) 위에 진한 파랑 굵은 점선 — 배경/그림과 확실히 분리 */
+  if(runs.length){
+    addRunsPath(runs);
     gCtx.setLineDash([]);
     gCtx.strokeStyle = "rgba(255,255,255,0.93)"; gCtx.lineWidth = (28 + S.guideBoost*8)*K; gCtx.stroke();
     gCtx.strokeStyle = "#1C4FD8"; gCtx.lineWidth = (12 + S.guideBoost*3)*K;
@@ -2800,29 +3113,36 @@ function drawGuide(t){
     gCtx.setLineDash([4*K, 18*K]); gCtx.lineDashOffset = -(flowT*40)*K; gCtx.stroke();
     gCtx.setLineDash([]);
   }
-  /* (c) 현재 진행 구간: 커서부터 앞쪽 짧은 구간을 밝은 주황으로 숨쉬듯 강조 */
-  const winEnd = Math.min(range.end, cur + 6);
-  if(cur < range.end){
-    const pulse = 0.5 + 0.5*Math.sin(flowT*5.2);
-    slicePath(cur, winEnd);
-    gCtx.setLineDash([]);
-    gCtx.strokeStyle = "rgba(255,255,255,0.97)"; gCtx.lineWidth = (23 + pulse*4)*K; gCtx.stroke();
-    gCtx.strokeStyle = "#FF7A00"; gCtx.lineWidth = (14 + pulse*2.4)*K; gCtx.stroke();
+  /* (c)+(d) 제안 커서가 있는 "남은 구간"의 짧은 창을 밝은 주황으로 숨쉬듯 강조 + 흐르는 화살표 */
+  if(runs.length){
+    const cur = Math.max(range.start, Math.min(range.end, S.cursorIdx));
+    let run = runs.find(([a, b]) => cur >= a && cur <= b) || runs[0];
+    const base = (cur < run[0] || cur > run[1]) ? run[0] : cur;
+    let hiA, hiB, dir;
+    if(base === run[1] && run[0] < run[1]){ dir = -1; hiB = base; hiA = Math.max(run[0], base - 6); }
+    else { dir = 1; hiA = base; hiB = Math.min(run[1], base + 6); }
+    if(hiA < hiB){
+      const pulse = 0.5 + 0.5*Math.sin(flowT*5.2);
+      gCtx.beginPath(); gCtx.moveTo(arr[hiA][0], arr[hiA][1]);
+      for(let i = hiA + 1; i <= hiB; i++) gCtx.lineTo(arr[i][0], arr[i][1]);
+      gCtx.setLineDash([]);
+      gCtx.strokeStyle = "rgba(255,255,255,0.97)"; gCtx.lineWidth = (23 + pulse*4)*K; gCtx.stroke();
+      gCtx.strokeStyle = "#FF7A00"; gCtx.lineWidth = (14 + pulse*2.4)*K; gCtx.stroke();
+      const n = hiB - hiA, k = Math.floor((flowT*11) % n);
+      const fromI = dir === 1 ? hiA + k : hiB - k;
+      const toI = dir === 1 ? Math.min(hiB, fromI + 1) : Math.max(hiA, fromI - 1);
+      const a = arr[fromI], b = arr[toI];
+      gCtx.save(); gCtx.translate(a[0], a[1]); gCtx.rotate(Math.atan2(b[1]-a[1], b[0]-a[0]) || 0);
+      const as = 1.18*K; gCtx.scale(as, as);
+      gCtx.beginPath(); gCtx.moveTo(19,0); gCtx.lineTo(-12,-12); gCtx.lineTo(-5,0); gCtx.lineTo(-12,12); gCtx.closePath();
+      gCtx.fillStyle = "#FFE27A"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 5; gCtx.lineJoin = "round"; gCtx.stroke();
+      gCtx.fillStyle = "#FF7A00"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 2.4; gCtx.fill(); gCtx.stroke();
+      gCtx.restore();
+    }
   }
-  /* (d) 움직이는 화살표 — 커서 앞 구간을 따라 흐르며 다음 지점 안내(크게) */
-  const winLen = Math.max(1, winEnd - cur);
-  let ai = cur + Math.floor((flowT*11) % winLen);
-  if(ai >= range.end && range.end > cur) ai = Math.max(cur, range.end - 1);
-  const a = arr[ai], b = arr[Math.min(range.end, ai + 1)];
-  gCtx.save(); gCtx.translate(a[0], a[1]); gCtx.rotate(Math.atan2(b[1]-a[1], b[0]-a[0]) || 0);
-  const as = 1.18*K; gCtx.scale(as, as);
-  gCtx.beginPath(); gCtx.moveTo(19,0); gCtx.lineTo(-12,-12); gCtx.lineTo(-5,0); gCtx.lineTo(-12,12); gCtx.closePath();
-  gCtx.fillStyle = "#FFE27A"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 5; gCtx.lineJoin = "round"; gCtx.stroke();
-  gCtx.fillStyle = "#FF7A00"; gCtx.strokeStyle = "#FFFFFF"; gCtx.lineWidth = 2.4; gCtx.fill(); gCtx.stroke();
   gCtx.restore();
-  gCtx.restore();
-  /* (e) 작은 시작/현재 커서 링 — 손가락 힌트는 유휴 타이머(showFingerHint)가 표시 */
-  const sp = arr[cur] || range.path[0];
+  /* (e) 작은 시작/제안 커서 링 — 손가락 힌트는 유휴 타이머(showFingerHint)가 표시 */
+  const sp = arr[Math.max(range.start, Math.min(range.end, S.cursorIdx))] || range.path[0];
   const key = sp[0].toFixed(1) + "," + sp[1].toFixed(1) + "," + cam.s.toFixed(3);
   if(key !== S.guideKey) placeGuideMarkers();
 }
@@ -3394,8 +3714,6 @@ function completeNumber(np, gen){
   if(reduceMotion) snapCamToTarget(); else S.camMoving = true;
   sfxWin();
   celebratePic(true);
-  markDone(np.id);
-  saveGallery(np.id, np.name);
   scheduleDraftSave();
   showNumFinale(); /* 보라 젤리 다시하기(↻) + 오리지널 마스코트 등장 */
   updateDrawChrome();
@@ -3523,8 +3841,6 @@ function completeColor(){
   celebratePic(true);
   spawnFirework(384, 300, 34); spawnFirework(210, 430, 16); spawnFirework(558, 430, 16);
   spawnPaperConfetti(32);
-  markDone(S.pic.id);
-  saveGallery(S.pic.id, S.pic.name);
   scheduleDraftSave();
   setTimeout(()=>{ if(S.screen === "draw" && S.pic && (S.mode === "free" || S.allTraceDone)) winOverlay.classList.add("show"); }, 640);
 }
@@ -3621,17 +3937,26 @@ function completeDrawColor(){
   dcFinalePaint.width = dcFinalePaint.height = BUF_PX;
   dcFinaleTrace.width = dcFinaleTrace.height = BUF_PX;
   const fp = dcFinalePaint.getContext("2d");
+  fp.setTransform(1, 0, 0, 1, 0, 0);
   fp.clearRect(0, 0, BUF_PX, BUF_PX);
-  fp.drawImage(checkCanvas, 0, 0, BUF_PX, BUF_PX);   /* 바탕 실루엣 */
-  fp.drawImage(paintBuf, 0, 0, BUF_PX, BUF_PX);      /* 자식이 칠한 색 */
-  dcFinaleTrace.getContext("2d").drawImage(traceCanvas, 0, 0, BUF_PX, BUF_PX); /* 무늬 붓으로 따라 그린 외곽선 */
+  fp.setTransform(BUF_SCALE, 0, 0, BUF_SCALE, 0, 0);
+  paintDcBaseTo(fp, pic);                              /* 벡터 바탕 실루엣을 래스터로 재현 */
+  fp.setTransform(1, 0, 0, 1, 0, 0);
+  fp.drawImage(paintBuf, 0, 0, BUF_PX, BUF_PX);        /* 자식이 칠한 색 */
+  /* Phase 5c: 무늬 붓 외곽선 — 앞쪽 부품이 뒤쪽 겹침 선을 가리는 마스킹을 적용해 피날레에도 깔끔하게 */
+  const dtc = dcFinaleTrace.getContext("2d");
+  dtc.setTransform(1, 0, 0, 1, 0, 0);
+  dtc.clearRect(0, 0, BUF_PX, BUF_PX);
+  dtc.setTransform(BUF_SCALE, 0, 0, BUF_SCALE, 0, 0);
+  dtc.imageSmoothingEnabled = true; dtc.imageSmoothingQuality = "high";
+  const savedCamS = cam.s; cam.s = 1;   /* 피날레 획 굵기는 전체보기(1.0) 기준으로 고정 */
+  drawAllTraceRuns(dtc, true);
+  cam.s = savedCamS;
   dcFinaleSvg.innerHTML = dcDetailsMarkup(pic);
   dcFinaleBg.innerHTML = dcSceneSVG(pic.scene);
   dcFinale.classList.add("show");
   S.dcFinale = true;
   sfxWin();
-  markDone(pic.id);
-  saveGallery(pic.id, pic.name);
   scheduleDraftSave();
   updateDrawChrome();
 }
@@ -3709,7 +4034,8 @@ function updateDrawChrome(){
   drawScreen.classList.toggle("mode-drawcolor", S.mode === "drawcolor");
   tracePips.classList.toggle("show", tracing);
   btnSkip.classList.toggle("show", tracing);
-  dcBrushTray.classList.toggle("show", S.mode === "drawcolor" && tracing);
+  dcBrushTray.classList.toggle("show", tracing);
+  if(traceColorTray) traceColorTray.classList.toggle("show", tracing);
   chipTray.classList.toggle("show", S.mode === "number" && !S.numAllDone && !S.numIntro);
   const canDone = (S.mode === "free") || (S.mode === "trace" && S.allTraceDone && !!S.pic) || dcColor;
   $("btnDone").classList.toggle("show", canDone);
@@ -3790,7 +4116,7 @@ function saveGallery(id, name){
 function tick(ts){
   requestAnimationFrame(tick);
   if(S.screen !== "draw"){
-    if(S.guideDirty){ gCtx.clearRect(0, 0, SIZE, SIZE); S.guideDirty = false; }
+    if(S.guideDirty){ winClear(gCtx); S.guideDirty = false; }
     if(S.particles.length || S.fxDirty) fxStep();
     return;
   }
@@ -3805,7 +4131,7 @@ function tick(ts){
   }
   if(isTracing()){ drawGuide(t); S.guideDirty = true; }
   else if(S.guideDirty || S.hintOn || S.hintTimer || S.hintHideTimer || S.hintFadeTimer || fingerGuide.style.display !== "none"){
-    gCtx.clearRect(0, 0, SIZE, SIZE); S.guideDirty = false;
+    winClear(gCtx); S.guideDirty = false;
     hideFingerHint(true);
     fingerGuide.style.display = "none"; startRing.style.display = "none"; S.guideKey = "";
   }
@@ -3851,10 +4177,13 @@ drawScreen.addEventListener("pointerdown", e=>{
 }, true);
 /* 앱을 떠나거나 화면이 가려지면 유휴 힌트 타이머 정리 */
 document.addEventListener("visibilitychange", ()=>{
-  if(document.hidden) hideFingerHint(true);
-  else if(S.screen === "draw" && isTracing()) scheduleFingerHint(HINT_IDLE_MS);
+  if(document.hidden){ hideFingerHint(true); stopBgm(); }
+  else {
+    if(S.screen === "draw" && isTracing()) scheduleFingerHint(HINT_IDLE_MS);
+    if(sfxOn) tryStartBgm();
+  }
 });
-window.addEventListener("pagehide", ()=> hideFingerHint(true));
+window.addEventListener("pagehide", ()=>{ hideFingerHint(true); stopBgm(); });
 
 /* 허브·선택 타일 클릭 */
 function onTileClick(e){
@@ -3971,14 +4300,21 @@ window.__kd = {
       pillsShown: getComputedStyle(document.querySelector(".left-pills")).display !== "none",
       topRightShown: getComputedStyle(document.querySelector(".top-right")).display !== "none",
       chipTrayShown: getComputedStyle(chipTray).display !== "none",
-      cam: { cx: cam.cx, cy: cam.cy, s: cam.s },
+      cam: { cx: cam.cx, cy: cam.cy, s: cam.s }, camMoving: S.camMoving, camTarget: { cx: camTarget.cx, cy: camTarget.cy, s: camTarget.s },
       stageRect: S.stageRect ? { left: S.stageRect.left, top: S.stageRect.top, width: S.stageRect.width, height: S.stageRect.height } : null,
       sfxOn, scratchOn: !!scratch, celebrating: lineSvg.classList.contains("celebrating"),
+      /* Phase 5c */
+      bgmOn, bgmEvents: BGM_EVENTS.length, bgmScheduled: bgmEvN, bgmBeat: bgmOn ? (actx ? (actx.currentTime - bgmStartT) / BGM_BEAT : 0) : -1,
+      audioState: actx ? actx.state : "none",
+      traceColor: S.traceColor, brushTrayShown: dcBrushTray.classList.contains("show"), colorTrayShown: traceColorTray ? traceColorTray.classList.contains("show") : false,
+      hubTiles: [...hubRow1.querySelectorAll(".tile")].map(t => t.dataset.mode), hubRow2Exists: !!document.getElementById("hubRow2"), baseSvgPaths: baseSvg ? baseSvg.querySelectorAll("path").length : 0,
+      win: (()=>{ const r = winRect(); return { x0:+r.x0.toFixed(1), y0:+r.y0.toFixed(1), w:+r.w.toFixed(1), k:+r.k.toFixed(2) }; })(),
+      winBox: (()=>{ const b = traceCanvas.getBoundingClientRect(); return { x:+b.x.toFixed(1), y:+b.y.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1) }; })(),
       doneBtnShown: getComputedStyle($("btnDone")).display !== "none",
       muteShown: getComputedStyle($("btnMute")).display !== "none",
       zoomActive: !!document.getElementById("zoomClone"),
       paintGen: S.paintGen || 0,
-      brushScale: S.brushScale, cursorIdx: S.cursorIdx, rangeCovered: rangeCoveredCount(),
+      brushScale: S.brushScale, cursorIdx: S.cursorIdx, rangeCovered: rangeCoveredCount(), covLens: S.coveredArr.map(a => a.length), denseLens: S.dense.map(a => a.length),
       range: (()=>{ const r = curRange(); return r ? { start:r.start, end:r.end, len:r.end-r.start+1 } : null; })(),
       quadIdx: S.quadIdx, numAllDone: S.numAllDone,
       numDoneQ: S.numDoneQ.map(set => [...set]),
@@ -4012,7 +4348,7 @@ window.__kd = {
       return { mode:d.mode, id:d.id, tool:d.tool, color:d.color, paintLen:(d.paint||"").length, paintPrefix:(d.paint||"").slice(0,22),
         stepIdx:d.stepIdx, subIdx:d.subIdx, stepDone:d.stepDone, allTraceDone:d.allTraceDone,
         numDone:d.numDone, numDoneQ:d.numDoneQ, quadIdx:d.quadIdx, activeNum:d.activeNum, coveredLen:(d.covered||[]).length, brushScale:d.brushScale,
-        traceStyle:d.traceStyle, stylesLen:(d.styles||[]).length, stylesSample:(d.styles||[]).map(x => (x||"").slice(0,12)) };
+        traceStyle:d.traceStyle, traceColor:d.traceColor, stylesLen:(d.styles||[]).length, stylesSample:(d.styles||[]).map(x => (x||"").slice(0,12)) };
     }catch(_){ return null; }
   },
   TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE, TRACE_CURSOR_AHEAD, NUM_QUAD_S, NUM_QUADS,
