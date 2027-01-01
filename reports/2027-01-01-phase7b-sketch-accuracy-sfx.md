@@ -185,6 +185,7 @@
 ---
 
 ## 7. 배포 기록 (2027-01-01)
-- 커밋 (아래 '배포 결과'에 기록) → `phase5-draw-color` 푸시.
-- **GitHub Pages** run — (배포 후 기록)
-- **Android APK** run — (배포 후 기록)
+- 커밋 **`5dcb3ac`** → `phase5-draw-color` 푸시 완료 (기준 `d96045e`).
+- **GitHub Pages** run **`53127422806`** **success** — 라이브 `https://zlaudrhks.github.io/kids-drawing-app/index.html` 내려받은 파일 **685,629B · sha256 `1be2664c2dbcb40159f3153e825b5846f53546e9cb5d96ab4a1fddc66cb6c074`** = 저장소 `index.html`과 일치 확인(`tmp-phase7b/live_pages_index_7b.html`).
+- **Android APK** run **`53127424827`** **success** — artifact `kids-drawing-app-phase5b-apk`/prerelease `phase5b-apk`, 자산 `kids-drawing-app-phase5b.apk` **4,089,368B** (2027-01-01T10:46:41Z 갱신; Phase 7a 4,122,978B보다 -33,610B — 효과음 교체로 번들 축소).
+- 단일 HTML 사본: `/workspace/downloads/kids-drawing-app-phase7b.html` (685,629B, 저장소 `index.html`과 동일).
