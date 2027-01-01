@@ -86,3 +86,9 @@
 - **BGM 덕킹**: `bgmBus`가 아직 생성되지 않은 상태(첫 소리 이전)면 덕킹은 무동작. 학습 피커에 들어오면 첫 탭으로 `unlockAudio()`→BGM 시작.
 - **iPad 회전·리사이즈**: `resize`/`orientationchange`에서 학습 캔버스 크기를 다시 계산하고 추적 중 포인터를 해제(진행 중 반영된 커버리지는 유지).
 - **향후 40자 확장**: `LEARN_NUM_DEFS`와 같은 구조로 `LEARN_KO_DEFS`/`LEARN_EN_DEFS`를 추가하고 `setLearnTab`의 준비 중 패널을 그리드로 교체하면 됨. 음성 파일은 같은 base64 표에 추가.
+
+## 6. 배포
+
+- **커밋**: `0239bbf140e2c954ff6e0d7d9a4660c8089e1ebc` (`phase5-draw-color`, 푸시 완료)
+- **GitHub Pages**: `https://zlaudrhks.github.io/kids-drawing-app/` — `pages-build-deployment` run [53114814146](https://github.com/zlaudrhks/kids-drawing-app/actions/runs/53114814146) `success`. 배포본을 내려받아 sha256 `f5161064…fa3ed` = 커밋본과 일치 확인(HTTP 200, 404,784B).
+- **Android APK**: `Build Android APK (Phase 5b)` run [53114815688](https://github.com/zlaudrhks/kids-drawing-app/actions/runs/53114815688) `success` (1m33s, Capacitor 6 Gradle assembleDebug). 프리릴리스 `phase5b-apk` 자산 `kids-drawing-app-phase5b.apk` 3,907,965B가 2027-01-01 08:45:51Z에 새 빌드로 갱신됨.
