@@ -1,0 +1,81 @@
+name: Build Android APK (Phase 5b)
+
+on:
+  push:
+    branches: [phase5-draw-color]
+    paths:
+      - 'src/index.html'
+      - 'android-capacitor/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Capacitor 6 · Gradle assembleDebug
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Capacitor dependencies
+        working-directory: android-capacitor
+        run: npm install --no-audit --no-fund
+      - name: Sync latest web build
+        working-directory: android-capacitor
+        run: |
+          mkdir -p www
+          cp ../src/index.html www/index.html
+      - name: Add Android platform
+        working-directory: android-capacitor
+        run: npx cap add android
+      - name: Apply landscape overrides
+        working-directory: android-capacitor
+        run: |
+          cp android-overrides/app/src/main/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/java/com/ihyun/drawing
+          cp android-overrides/app/src/main/java/com/ihyun/drawing/MainActivity.java android/app/src/main/java/com/ihyun/drawing/MainActivity.java
+          mkdir -p android/app/src/main/res/values
+          cp android-overrides/app/src/main/res/values/phase3-colors.xml android/app/src/main/res/values/phase3-colors.xml
+      - name: Capacitor sync
+        working-directory: android-capacitor
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android-capacitor/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android-capacitor/android/app/build/outputs/apk/debug/app-debug.apk dist/kids-drawing-app-phase5b.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kids-drawing-app-phase5b-apk
+          path: dist/kids-drawing-app-phase5b.apk
+          retention-days: 90
+      - name: Attach APK to prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: phase5b-apk
+          name: "Phase 5b APK (자동 빌드)"
+          prerelease: true
+          files: dist/kids-drawing-app-phase5b.apk
