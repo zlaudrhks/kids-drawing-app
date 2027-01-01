@@ -38,14 +38,14 @@
 - `openPick`의 `wheel` 핸들러는 `scrollPickerTo(pickRow1.scrollLeft + d, false)`로 `scrollLeft`를 직접 옮겼지만, `.tile-row`에 걸린 `scroll-snap-type:x proximity`(기본 CSS `:37`)가 **프로그램적 `scrollLeft` 이동 직후 Chromium이 가장 가까운 스냅 지점으로 되감아** 버렸다.
 - 카드 간격(pitch)은 1024×600에서 260.6px(카드 250.4 + 간격 10.2), 스냅 반경은 약 절반(≈130px). 실제 마우스 휠 한 칸(≈100px)은 늘 0번 카드로 스냅백 → 아무리 굴려도 `scrollLeft`가 0에 머물러 **무반응**으로 보였다. `deltaMode=1`(줄 단위, `deltaY=3`)도 같은 이유로 0.
 - 재현(수정 전 `bc90dd4`, `repro_wheel.py`): 1024×600 자유 모드에서 `mouse.wheel(0,100)` 12회 연속 → `scrollLeft [0,0]` 12회 모두 그대로. `deltaMode=1, deltaY=3` 5회 → `[0,0]`. 단일 큰 델타 400만 521로 이동.
-- **수정**: `<style id="phase5e-style">`(`src/index.html:526`)에서 `#pickScreen .tile-row{scroll-snap-type:none}`로 피커 두 줄의 CSS 스냅을 끄고, JS가 직접 스냅·동기화한다(`src/index.html:2259–2407`).
+- **수정**: `<style id="phase5e-style">`(`src/index.html:526`)에서 `#pickScreen .tile-row{scroll-snap-type:none}`로 피커 두 줄의 CSS 스냅을 끄고, JS가 직접 스냅·동기화한다(`src/index.html:2261–2406`).
   - 휠: `deltaMode` 보정(줄=×32, 페이지=×화면 폭), `Ctrl+휠`(핀치 줌)은 브라우저에 양보. 작은 델타도 누적해 그대로 이동하고 **휠은 멈춘 자리에 그대로 둔다**(한 칸=100px도 바로 반응, 스냅백 없음).
   - 드래그·터치 스와이프·좌우 화살표만 가장 가까운 카드 시작 위치로 스냅(`pickSnapTargetAt`, `scroll-padding-left` 반영, `src/index.html:2319`). 화살표는 목표 위치를 먼저 카드 경계로 스냅한 뒤 부드럽게 이동.
   - 터치 스와이프는 기존처럼 브라우저 기본 가로 팬을 쓰고, 스크롤이 멈추면 160ms 뒤 JS 스냅.
 
 ### B. 두 줄 스크롤 동기화 — **절대값 동기 → 비율 동기**
 - 1024×600에서 `pickRow1`(7장) `scrollWidth` 1,989 → `max 965`, `pickRow2`(6장) 1,729 → `max 705`. 기존 절대값 동기(`other.scrollLeft = row.scrollLeft`)에서는 `pickRow2`가 705에서 막혀 `pickRow1`의 7번째 카드(필요 `scrollLeft 965`)까지 도달할 수 없었고, 휠로 705를 넘기면 `pickRow2`의 scroll 이벤트가 `pickRow1`을 705로 되끌었다.
-- **수정**: `syncPickFollower`(`src/index.html:2284`)가 주도한 줄의 진행 비율(`scrollLeft / max`)을 다른 줄의 최대 스크롤 폭에 곱해 옮긴다. 우리가 옮긴 줄의 에코 scroll 이벤트는 `pickEchoRow/pickEchoX`로 구분해 무시. 어느 줄을 드래그·스와이프해도 두 줄이 함께 끝까지 도달한다.
+- **수정**: `syncPickFollower`(`src/index.html:2287`)가 주도한 줄의 진행 비율(`scrollLeft / max`)을 다른 줄의 최대 스크롤 폭에 곱해 옮긴다. 우리가 옮긴 줄의 에코 scroll 이벤트는 `pickEchoRow/pickEchoX`로 구분해 무시. 어느 줄을 드래그·스와이프해도 두 줄이 함께 끝까지 도달한다.
 
 ### C. 달팽이 소용돌이 선 굵기 보정
 - `SNAIL.details`의 `<g transform="translate(28.56 70.68) scale(0.82)">` 안 `stroke-width="9"`/`"8"`이 실제로는 `7.38`/`6.56`로 18% 얇게 렌더됐다.
