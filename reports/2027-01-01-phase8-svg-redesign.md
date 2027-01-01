@@ -128,4 +128,10 @@ ART8[key] = { i: 선화 path, r: [[파스텔 색, 닫힌 path d], ...], d: [디�
 
 ## 7. 배포 기록 (2027-01-01)
 
-(아래 배포 항목은 커밋·푸시 후 실측값으로 채웁니다)
+- **커밋**: `7dac890` (`feat: Phase 8 — 16종 비미부급 원화 생성·순수 SVG 벡터 리디자인…`) → `phase5-draw-color` 푸시 완료 (`0fb3537..7dac890`)
+- **GitHub Actions**
+  - Pages build & deployment: run **53145944299** — `build success` · `deploy success` · `report-build-status success` (completed success)
+  - Build Android APK (Phase 5b): run **53145945666** — `Capacitor 6 · Gradle assembleDebug success` (completed success)
+- **APK**: 릴리스 `phase5b-apk` 자산 `kids-drawing-app-phase5b.apk` — **4,266,558 bytes (약 4.07MB)**, 갱신 2027-01-01T13:37:10Z
+- **라이브 Pages**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` — 1,085,829 bytes, SHA-256 `5292c10c5d5f623534041dd070cd8ec1cefa8cbc5cdad5cef11bbf715eedcd5a` = 커밋 `7dac890`의 `src/index.html`과 **일치**
+- **사본**: `/workspace/downloads/kids-drawing-app-phase8.html` (동일 SHA-256)
