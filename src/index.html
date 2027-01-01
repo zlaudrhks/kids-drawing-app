@@ -494,6 +494,34 @@
   #drawScreen.mode-trace #lineSvg{z-index:3}
   #drawScreen.mode-trace #traceCanvas{z-index:4}
 </style>
+
+<style id="phase5d-style">
+  /* ================= Phase 5d: 피커 전 카드 한눈에 맞춤 + 넘칠 때 드래그·화살표 스크롤 · 활성 선택 대비 강화 ================= */
+  /* 카드가 5장 이하인 줄(trace 5+5 · drawcolor 2+1 · number 2+1)은 화면 폭에 맞춰 크기를 줄여 오른쪽 끝 카드가 잘리지 않게 한다 */
+  #pickScreen{--cols:5}
+  #pickScreen.fit .tile-row{justify-content:center}
+  #pickScreen.fit .tile{height:min(calc(50dvh - 5.6dvh), calc((100vw - 4.4dvh - (var(--cols) - 1) * 1.7dvh) / var(--cols) / 0.94 - 1px))}
+  /* 넘치는 줄(free 7+6 등)은 마우스 드래그·휠·좌우 버튼으로 넘기고, 좌우 화살표 아래에 카드가 가리지 않도록 안쪽 여백 확보 */
+  #pickScreen .tile-row{touch-action:pan-x}
+  #pickScreen .tile-row.can-scroll{cursor:grab;padding-left:calc(2.2dvh + var(--btn)*1.08);padding-right:calc(2.2dvh + var(--btn)*1.08);
+    scroll-padding-left:calc(2.2dvh + var(--btn)*1.08);scroll-padding-right:calc(2.2dvh + var(--btn)*1.08)}
+  #pickScreen .tile-row.dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+  #pickScreen .tile-row.dragging .tile{pointer-events:none}
+  .pick-nav{position:absolute;top:50%;transform:translateY(-50%);width:calc(var(--btn)*.95);height:calc(var(--btn)*.95);border-radius:50%;z-index:41;display:none;place-items:center;
+    background:radial-gradient(circle at 35% 28%,#FFF7C2 0%,#FFD84D 55%,#F2B400 100%);border:.42dvh solid #fff;
+    box-shadow:0 .5dvh 0 rgba(160,110,0,.4),0 1dvh 1.8dvh rgba(0,0,0,.24);transition:transform .12s,opacity .15s}
+  .pick-nav svg{width:52%;height:52%;display:block}
+  .pick-nav.show{display:grid}
+  .pick-nav:active{transform:translateY(-50%) scale(.9)}
+  .pick-nav.off{opacity:.25;pointer-events:none}
+  #pickPrev{left:1.2dvh}
+  #pickNext{right:1.2dvh}
+  /* 활성 선택 대비: 외곽 링을 더 굵고 넓게 + 살짝 떠오르는 스케일·그림자·발광 */
+  #traceColorTray .tcolor.active{transform:scale(1.2);z-index:2;
+    box-shadow:0 0 0 .3dvh #fff,0 0 0 .78dvh var(--ink),0 0 1.4dvh .1dvh rgba(255,214,70,.95),0 .5dvh .9dvh rgba(0,0,0,.32)}
+  #dcBrushTray .dc-brush.active{transform:scale(1.15);z-index:2;
+    box-shadow:inset 0 .35dvh 0 rgba(255,255,255,.9),inset 0 -.4dvh 0 rgba(170,110,0,.22),0 0 0 .32dvh #fff,0 0 0 .8dvh var(--ink),0 .34dvh 0 #C88A00,0 0 1.6dvh .12dvh rgba(255,200,40,.9),0 .6dvh .9dvh rgba(120,80,0,.26)}
+</style>
 </head>
 <body>
 <div id="app">
@@ -522,6 +550,8 @@
     <button class="back-btn" id="btnPickBack" aria-label="뒤로">
       <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8 8 8"/></svg>
     </button>
+    <button class="pick-nav" id="pickPrev" aria-label="이전 그림"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6l-8 8 8 8"/></svg></button>
+    <button class="pick-nav" id="pickNext" aria-label="다음 그림"><svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l8 8-8 8"/></svg></button>
     <div class="tile-scroll">
       <div class="tile-row" id="pickRow1"></div>
       <div class="tile-row" id="pickRow2"></div>
@@ -1260,8 +1290,7 @@ const DINO = {
      <path d="M 470 352 L 486 306 L 508 356 Z" fill="#FFE07A" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/>
      <path d="M 522 364 L 542 322 L 562 380 Z" fill="#FFE07A" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"/>
      <path d="M 316 638 C 322 646, 326 650, 334 652 M 344 642 C 346 648, 350 652, 356 654 M 470 648 C 474 654, 478 656, 486 658 M 498 648 C 502 654, 506 656, 514 658" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
-     <path d="M 580 448 C 590 438, 604 428, 616 422" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/>
-     <path d="M 280 534 C 320 560, 350 566, 384 566 M 480 566 C 516 566, 548 556, 578 534" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".3"/>`]
+     <path d="M 608 452 C 620 444, 634 436, 648 425" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>`]
 };
 
 /* ----- 우주 로켓 ----- */
@@ -1306,9 +1335,7 @@ const ROCKET = {
      <g id="eyesHappy" style="display:none"><path d="M356 298 C362 286, 376 286, 382 298" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><path d="M388 298 C394 286, 408 286, 414 298" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/></g>
      <path d="M 374 314 C 380 323, 390 323, 396 314" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
      <ellipse cx="344" cy="314" rx="11" ry="6.5" fill="#FF94B4" opacity=".55"/><ellipse cx="424" cy="314" rx="11" ry="6.5" fill="#FF94B4" opacity=".55"/>
-     <path d="M 324 244 C 350 232, 420 232, 446 244" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".65"/>
      <circle cx="330" cy="420" r="6" fill="${INK}" opacity=".3"/><circle cx="438" cy="420" r="6" fill="${INK}" opacity=".3"/>
-     <path d="M 316 506 C 350 520, 420 520, 454 506" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" opacity=".3"/>
      <ellipse cx="120" cy="180" rx="30" ry="10" fill="none" stroke="#fff" stroke-width="5" opacity=".7" transform="rotate(-18 120 180)"/>
      <path d="M 606 642 C 620 636, 636 636, 650 642" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".3"/>`]
 };
@@ -1348,9 +1375,8 @@ const SNAIL = {
      <g id="eyesHappy" style="display:none"><path d="M537 392 C542 380, 556 380, 561 392" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M595 386 C600 374, 614 374, 619 386" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></g>
      <path d="M 560 452 C 556 430, 550 408, 548 398 M 596 446 C 600 414, 604 398, 606 392" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
      <path d="M 572 512 C 582 524, 598 524, 608 512" fill="none" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/>
-     <path d="M 350 420 C 374 394, 416 402, 422 436 C 430 476, 384 504, 344 490 C 294 470, 284 408, 320 370 C 358 330, 432 336, 464 386 C 486 420, 480 462, 456 490" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".55"/>
-     <path d="M 350 420 C 360 408, 382 410, 386 428" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" opacity=".55"/>
-     <path d="M 240 568 C 280 580, 330 586, 380 584" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`]
+     <g transform="translate(28.56 70.68) scale(0.82)"><path d="M 350 420 C 374 394, 416 402, 422 436 C 430 476, 384 504, 344 490 C 294 470, 284 408, 320 370 C 358 330, 432 336, 464 386 C 486 420, 480 462, 456 490" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M 350 420 C 360 408, 382 410, 386 428" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" opacity=".55"/></g>
+     <path d="M 242 592 C 286 600, 336 602, 382 596" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`]
 };
 const DC_PICS = [DINO, ROCKET, SNAIL];
 DC_PICS.forEach(p => PICTURES.push(p));
@@ -1580,7 +1606,7 @@ const HINT_FADE_MS = 320;     // 페이드 아웃 시간(CSS transition과 동�
 /* ================= DOM ================= */
 const $ = id => document.getElementById(id);
 const hubScreen=$("hubScreen"), pickScreen=$("pickScreen"), galleryScreen=$("galleryScreen"), drawScreen=$("drawScreen");
-const hubRow1=$("hubRow1"), pickRow1=$("pickRow1"), pickRow2=$("pickRow2"), galleryScroll=$("galleryScroll");
+const hubRow1=$("hubRow1"), pickRow1=$("pickRow1"), pickRow2=$("pickRow2"), galleryScroll=$("galleryScroll"), pickPrev=$("pickPrev"), pickNext=$("pickNext");
 const stageWrap=$("stageWrap"), cameraEl=$("camera");
 const baseSvg=$("baseSvg");
 const paintCanvas=$("paintCanvas"), pCtx=paintCanvas.getContext("2d");
@@ -1791,6 +1817,9 @@ const BGM_EVENTS = (()=>{
   return ev;
 })();
 let bgmBus = null, bgmOn = false, bgmTimer = 0, bgmStartT = 0, bgmEvN = 0;
+const bgmNodes = new Set();   /* Phase 5d: 스케줄된 오실레이터 추적 — 음소거/정지 시 즉시 끊는다 */
+function bgmTrack(o){ bgmNodes.add(o); o.onended = ()=>{ bgmNodes.delete(o); }; }
+function bgmStopNodes(){ bgmNodes.forEach(o => { try{ o.stop(); }catch(_){} }); bgmNodes.clear(); }
 function bgmMidi(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function ensureBgmBus(a){
   if(bgmBus) return bgmBus;
@@ -1810,7 +1839,7 @@ function bgmTone(a, when, freq, dur, vol, type, shimmer){
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), when + 0.016);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     o.connect(g); g.connect(bgmBus);
-    o.start(when); o.stop(when + dur + 0.06);
+    o.start(when); o.stop(when + dur + 0.06); bgmTrack(o);
     if(shimmer > 0){
       const sd = Math.min(dur, 0.26);
       const o2 = a.createOscillator(), g2 = a.createGain();
@@ -1819,7 +1848,7 @@ function bgmTone(a, when, freq, dur, vol, type, shimmer){
       g2.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * shimmer), when + 0.01);
       g2.gain.exponentialRampToValueAtTime(0.0001, when + sd);
       o2.connect(g2); g2.connect(bgmBus);
-      o2.start(when); o2.stop(when + sd + 0.05);
+      o2.start(when); o2.stop(when + sd + 0.05); bgmTrack(o2);
     }
   }catch(_){}
 }
@@ -1834,16 +1863,25 @@ function bgmPlayEvent(a, ev, when){
     bgmTone(a, when, bgmMidi(ev.midi), 1.9, 0.05, "sine", 0);
   }
 }
+/* Phase 5d: 밀린 음표 폭주 방지 — 기준 시각(bgmStartT)을 현재 currentTime으로 다시 맞추고 예약된 음을 끊는다 */
+function bgmResync(){
+  const a = actx; if(!a || !bgmOn) return;
+  bgmStopNodes();
+  bgmStartT = a.currentTime + 0.08;
+  bgmEvN = 0;
+}
 function bgmSchedule(){
   const a = actx; if(!a || !bgmOn) return;
   if(a.state !== "running") return;
+  const now = a.currentTime;
   let guard = 0;
   while(guard++ < 48){
     const cycle = Math.floor(bgmEvN / BGM_EVENTS.length);
     const ev = BGM_EVENTS[bgmEvN % BGM_EVENTS.length];
     const when = bgmStartT + (cycle * BGM_LOOP_BEATS + ev.b) * BGM_BEAT;
-    if(when > a.currentTime + 0.5) break;
-    if(when > a.currentTime - 0.05) bgmPlayEvent(a, ev, Math.max(when, a.currentTime + 0.02));
+    if(when > now + 0.5) break;
+    if(when < now - 0.35){ bgmResync(); return; }   /* 0.35초 넘게 밀린 음표는 건너뛰고 현재 기준으로 재시작 */
+    if(when > now - 0.05) bgmPlayEvent(a, ev, Math.max(when, now + 0.02));
     bgmEvN++;
   }
 }
@@ -1851,6 +1889,7 @@ function startBgm(){
   if(bgmOn || !sfxOn || document.hidden) return;
   const a = ensureAudio(); if(!a || a.state !== "running") return;
   if(!ensureBgmBus(a)) return;
+  bgmStopNodes();
   try{ bgmBus.gain.cancelScheduledValues(a.currentTime); bgmBus.gain.setValueAtTime(BGM_BUS_GAIN, a.currentTime); }catch(_){}
   bgmOn = true;
   bgmStartT = a.currentTime + 0.25;
@@ -1860,14 +1899,16 @@ function startBgm(){
   bgmTimer = setInterval(bgmSchedule, 140);
 }
 function stopBgm(){
-  if(!bgmOn) return;
+  const wasOn = bgmOn;
   bgmOn = false;
   clearInterval(bgmTimer); bgmTimer = 0;
+  bgmStopNodes();               /* Phase 5d: 음소거 시 예약된 BGM 음을 즉시 정지, 스케줄러도 멈춘다 */
+  if(!wasOn) return;
   try{
     if(bgmBus && actx){
       const t = actx.currentTime;
       bgmBus.gain.cancelScheduledValues(t);
-      bgmBus.gain.setTargetAtTime(0.0001, t, 0.12);
+      bgmBus.gain.setTargetAtTime(0.0001, t, 0.08);
     }
   }catch(_){}
 }
@@ -1891,16 +1932,25 @@ function recordRecent(mode, id){ /* Phase 5c: 첫 화면 최근 목록 제거(�
 
 /* ================= Phase 3: 중간 자동 저장 · 복원 ================= */
 const DRAFT_KEY = LS_KEYS.draft;
+const DRAFT_V = 2;   /* Phase 5d: 초안 포맷 버전 — v2부터 covered를 2자리 16진수 고정폭으로 저장 */
 let draftTimer = 0, draftPending = false;
 function draftId(){ return S.mode === "number" ? (S.numPic && S.numPic.id) : (S.pic && S.pic.id); }
 function clearDraft(){ clearTimeout(draftTimer); draftTimer = 0; draftPending = false; try{ localStorage.removeItem(DRAFT_KEY); }catch(_){} }
 function loadDraft(mode, id){
   try{
     const raw = lsGet(DRAFT_KEY); if(!raw) return null;
-    const d = JSON.parse(raw);
-    if(!d || d.v !== 1 || d.mode !== mode || d.id !== id) return null;
-    if(typeof d.paint !== "string" || d.paint.indexOf("data:image/") !== 0) return null;
-    return d;
+    let d = null, broken = false;
+    try{ d = JSON.parse(raw); }catch(_){ broken = true; }   /* 깨진 JSON → 폐기 */
+    if(broken || !d || typeof d !== "object"){ try{ localStorage.removeItem(DRAFT_KEY); }catch(_){} return null; }
+    if(d.mode !== mode || d.id !== id) return null;
+    if(typeof d.paint !== "string" || d.paint.indexOf("data:image/") !== 0){ try{ localStorage.removeItem(DRAFT_KEY); }catch(_){} return null; }
+    if(d.v === DRAFT_V) return d;
+    /* Phase 5d: 구버전(v1) 초안 — 따라그리기/그리기와 색칠하기는 Phase 5c 이전 encCovered 가변 길이 버그로
+       점선 진행률(covered)이 어긋나 있어 신뢰할 수 없으므로 폐기한다. 자유 색칠·숫자 색칠은 covered가 없어
+       손상되지 않으므로 v2로 변환해 이어 쓴다. */
+    if(d.v === 1 && (mode === "free" || mode === "number")){ d.v = DRAFT_V; return d; }
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(_){}
+    return null;
   }catch(_){ return null; }
 }
 function encCovered(a){
@@ -1957,7 +2007,7 @@ function saveDraftNow(){
     let url = "";
     try{ url = tmp.toDataURL("image/webp", 0.72); }catch(_){}
     if(!url || url.indexOf("data:image/webp") !== 0) url = tmp.toDataURL("image/png");
-    const d = { v:1, mode:S.mode, id, tool:S.tool, color:S.color, paint:url, ts:Date.now(), brushScale:S.brushScale };
+    const d = { v:DRAFT_V, mode:S.mode, id, tool:S.tool, color:S.color, paint:url, ts:Date.now(), brushScale:S.brushScale };
     if((S.mode === "trace" || S.mode === "drawcolor") && S.traceSteps){
       d.allTraceDone = S.allTraceDone;
       d.stepIdx = S.stepIdx; d.subIdx = S.subIdx; d.stepDone = [...S.stepDone];
@@ -1975,6 +2025,10 @@ function saveDraftNow(){
   }catch(_){}
 }
 function restoreDraftFor(mode, id){
+  /* Phase 5d: 손상된 초안 데이터가 열기 흐름을 막지 않도록 예외를 삼키고 false(새로 시작) 처리 */
+  try{ return restoreDraftForInner(mode, id); }catch(_){ return false; }
+}
+function restoreDraftForInner(mode, id){
   const d = loadDraft(mode, id); if(!d) return false;
   const gen = S.paintGen;
   if(typeof d.color === "string" && (d.color === "rainbow" || COLORS.includes(d.color))) S.color = d.color;
@@ -2188,9 +2242,100 @@ function openPick(mode){
   pickRow1.innerHTML = list.slice(0, half).map(html).join("");
   pickRow2.innerHTML = list.slice(half).map(html).join("");
   pickScreen.dataset.mode = mode;
+  /* Phase 5d: 한 줄 최대 카드 수 → 5장 이하면 화면 폭에 맞춰 전 카드가 한눈에 들어오도록 크기 조정 */
+  const cols = Math.max(pickRow1.children.length, pickRow2.children.length, 1);
+  pickScreen.style.setProperty("--cols", String(cols));
+  pickScreen.classList.toggle("fit", cols <= PICK_FIT_MAX_COLS);
+  pickScreen.classList.remove("pick-scroll");
+  [pickRow1, pickRow2].forEach(r => { r.scrollLeft = 0; r.classList.remove("dragging", "can-scroll"); });
   setScreen("pick");
   flashFade();
+  requestAnimationFrame(updatePickScroll);
 }
+/* ================= Phase 5d: 피커 스크롤 보강 (마우스 드래그 · 휠 · 좌우 버튼 · 두 줄 동기) ================= */
+const PICK_FIT_MAX_COLS = 5;      // 이 수 이하인 줄은 화면 폭에 맞춰 전 카드 표시
+let pickDrag = null, pickDragEndT = 0;
+function pickRows(){ return [pickRow1, pickRow2]; }
+function pickMaxScroll(){
+  return Math.max(0, ...pickRows().map(r => r.scrollWidth - r.clientWidth));
+}
+function updatePickNavState(){
+  const max = pickMaxScroll(), x = pickRow1.scrollLeft;
+  pickPrev.classList.toggle("off", x <= 2);
+  pickNext.classList.toggle("off", x >= max - 2);
+}
+function updatePickScroll(){
+  const overflow = pickMaxScroll() > 2;
+  pickScreen.classList.toggle("pick-scroll", overflow);
+  pickRows().forEach(r => r.classList.toggle("can-scroll", overflow));
+  pickPrev.classList.toggle("show", overflow);
+  pickNext.classList.toggle("show", overflow);
+  updatePickNavState();
+}
+let pickSmoothUntil = 0;
+function scrollPickerTo(x, smooth){
+  const max = pickMaxScroll();
+  x = Math.max(0, Math.min(max, x));
+  if(smooth){
+    pickSmoothUntil = performance.now() + 700;
+    try{ pickRow1.scrollTo({ left: x, behavior: "smooth" }); }catch(_){ pickRow1.scrollLeft = x; }
+    setTimeout(updatePickNavState, 320);
+  } else {
+    pickSmoothUntil = 0;
+    pickRow1.scrollLeft = x; pickRow2.scrollLeft = x;
+    updatePickNavState();
+  }
+}
+function scrollPickerBy(dir){
+  const step = Math.max(140, pickScreen.clientWidth * 0.72) * dir;
+  scrollPickerTo(pickRow1.scrollLeft + step, true);
+  sfxTap();
+}
+pickRows().forEach(row => {
+  /* 두 줄 스크롤 위치 동기화 — 부드러운 이동 중에는 기준 줄(pickRow1)만 주도하고 다른 줄이 되밀지 않게 한다 */
+  row.addEventListener("scroll", ()=>{
+    const other = row === pickRow1 ? pickRow2 : pickRow1;
+    const smoothActive = performance.now() < pickSmoothUntil;
+    if((row === pickRow1 || !smoothActive) && other && Math.abs(other.scrollLeft - row.scrollLeft) > 0.5) other.scrollLeft = row.scrollLeft;
+    updatePickNavState();
+  }, { passive: true });
+  /* 마우스·펜 드래그 스크롤 (터치는 브라우저 기본 가로 스와이프 사용) */
+  row.addEventListener("pointerdown", e => {
+    if(!pickScreen.classList.contains("pick-scroll")) return;
+    if(e.pointerType === "touch") return;
+    if(e.button !== undefined && e.button !== 0) return;
+    pickDrag = { id: e.pointerId, row, x0: e.clientX, s0: row.scrollLeft, moved: false };
+  });
+  row.addEventListener("pointermove", e => {
+    if(!pickDrag || pickDrag.id !== e.pointerId || pickDrag.row !== row) return;
+    const dx = e.clientX - pickDrag.x0;
+    if(!pickDrag.moved && Math.abs(dx) < 6) return;
+    if(!pickDrag.moved){ pickDrag.moved = true; row.classList.add("dragging"); try{ row.setPointerCapture(e.pointerId); }catch(_){} }
+    e.preventDefault();
+    row.scrollLeft = pickDrag.s0 - dx;
+  });
+  const endPickDrag = e => {
+    if(!pickDrag || pickDrag.id !== e.pointerId) return;
+    const moved = pickDrag.moved;
+    pickDrag = null;
+    row.classList.remove("dragging");
+    if(moved) pickDragEndT = performance.now();
+  };
+  row.addEventListener("pointerup", endPickDrag);
+  row.addEventListener("pointercancel", endPickDrag);
+  row.addEventListener("lostpointercapture", endPickDrag);
+  row.addEventListener("dragstart", e => e.preventDefault());
+});
+pickPrev.onclick = (e)=>{ e.stopPropagation(); scrollPickerBy(-1); };
+pickNext.onclick = (e)=>{ e.stopPropagation(); scrollPickerBy(1); };
+/* 휠(세로 휠도 가로 스크롤로) */
+pickScreen.addEventListener("wheel", e => {
+  if(!pickScreen.classList.contains("pick-scroll")) return;
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if(!d) return;
+  e.preventDefault();
+  scrollPickerTo(pickRow1.scrollLeft + d, false);
+}, { passive: false });
 function openGallery(){
   if(!gallery.length){
     galleryScroll.innerHTML = `<div class="gallery-empty">아직 완성한 그림이 없어요</div>`;
@@ -2614,7 +2759,7 @@ function nearestOnRange(pt){
   }
   return { best, bd, arr };
 }
-function coverRadiusIdx(viewK){ return Math.max(1, Math.round(16 * viewK / 9)); } // 화면 반경 ~16px에 해당하는 점선 점 수
+function coverRadiusIdx(viewK){ return Math.max(1, Math.round(TRACE_COVER_PX * viewK / 9)); } // 화면 반경 16 CSS px에 해당하는 점선 점 수
 function updateSuggestedCursor(anchorIdx){
   const range = curRange(); if(!range) return;
   const c = S.coveredArr[S.stepIdx];
@@ -2936,12 +3081,16 @@ function celebratePic(on){
     if(eo && eh){ eo.style.display = "block"; eh.style.display = "none"; }
   }
 }
+/* Phase 5d: 허용 반경은 화면 CSS px 기준 고정 — 화면 1 CSS px에 해당하는 world(768) 단위 수로 정확히 환산한다.
+   (줌 cam.s가 커질수록 world 환산값이 작아져 화면에서는 항상 같은 48px/44px/16px) */
+function traceViewK(){ return SIZE / (((S.stageRect && S.stageRect.width) || SIZE) * cam.s); }
+const TRACE_START_PX = 48, TRACE_MOVE_PX = 44, TRACE_COVER_PX = 16;
 function traceDown(e, pt){
   if(S.activePtr !== null) return;
   noteTraceInput();
   const range = curRange(); if(!range) return;
-  const viewK = SIZE/(S.stageRect.width*cam.s); // 화면 1px당 768 좌표 단위
-  const startR = 48*viewK;
+  const viewK = traceViewK();
+  const startR = TRACE_START_PX*viewK;
   /* Phase 5c: 자유 시작점 — 점선(현재 구간) 어느 지점을 눌러도 그 근처부터 시작할 수 있다 */
   const nr = nearestOnRange(pt);
   if(nr.best >= 0 && nr.bd <= startR){
@@ -2960,11 +3109,12 @@ function traceDown(e, pt){
 }
 function traceMove(ev){
   if(S.activePtr === null) return;
+  if(ev.pointerId !== undefined && ev.pointerId !== S.activePtr) return;   /* Phase 5d: 활성 포인터 하나만 추적 */
   noteTraceInput();
   const pt = getPt(ev);
   const range = curRange(); if(!range) return;
-  const viewK = SIZE/(S.stageRect.width*cam.s);
-  const moveR = 44*viewK;
+  const viewK = traceViewK();
+  const moveR = TRACE_MOVE_PX*viewK;
   const nr = nearestOnRange(pt);
   if(nr.best < 0 || nr.bd > moveR){ S.guideBoost = 1; S.lastBestIdx = -1; return; }
   const rad = coverRadiusIdx(viewK);
@@ -4151,6 +4301,7 @@ paintCanvas.addEventListener("pointerdown", onPaintDown);
 paintCanvas.addEventListener("pointermove", onPaintMove);
 paintCanvas.addEventListener("pointerup", onPaintUp);
 paintCanvas.addEventListener("pointercancel", onPaintUp);
+paintCanvas.addEventListener("lostpointercapture", onPaintUp);  /* Phase 5d: 캡처가 끊겨도 활성 포인터 정리 */
 /* 두 번째 손가락의 UI 버튼 탭 차단(획 중 오작동 방지) */
 const blockedPtrs = new Set();
 document.addEventListener("pointerdown", e=>{
@@ -4175,15 +4326,30 @@ drawScreen.addEventListener("pointerdown", e=>{
   if(e.target.closest("#toolPanel,#colorPanel,#btnToolPanel,#btnColorPanel")) return;
   closePanels();
 }, true);
+/* Phase 5d: 화면이 가려지거나 앱이 숨겨질 때 진행 중인 포인터(획·추적)를 안전하게 놓는다 */
+function releaseActivePointer(){
+  if(S.activePtr === null) return;
+  stopScratch();
+  if(isTracing()){
+    S.activePtr = null; S.traceTail = null;
+    scheduleDraftSave();
+    return;
+  }
+  if(S.strokeRAF){ cancelAnimationFrame(S.strokeRAF); S.strokeRAF = 0; }
+  S.strokeQueue.length = 0;
+  if(S.strokeKind !== "num") endStrokeClip();
+  S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
+}
 /* 앱을 떠나거나 화면이 가려지면 유휴 힌트 타이머 정리 */
 document.addEventListener("visibilitychange", ()=>{
-  if(document.hidden){ hideFingerHint(true); stopBgm(); }
+  if(document.hidden){ hideFingerHint(true); releaseActivePointer(); stopBgm(); }
   else {
     if(S.screen === "draw" && isTracing()) scheduleFingerHint(HINT_IDLE_MS);
+    if(bgmOn) bgmResync();          /* Phase 5d: 복귀 시 기준 시각을 currentTime으로 재설정 — 밀린 음표 폭주 방지 */
     if(sfxOn) tryStartBgm();
   }
 });
-window.addEventListener("pagehide", ()=>{ hideFingerHint(true); stopBgm(); });
+window.addEventListener("pagehide", ()=>{ hideFingerHint(true); releaseActivePointer(); stopBgm(); });
 
 /* 허브·선택 타일 클릭 */
 function onTileClick(e){
@@ -4200,6 +4366,7 @@ function onTileClick(e){
 }
 hubScreen.addEventListener("click", onTileClick);
 pickScreen.addEventListener("click", e=>{
+  if(performance.now() - pickDragEndT < 320) return;   /* Phase 5d: 드래그 스크롤 직후의 오클릭 방지 */
   const t = e.target.closest(".tile");
   if(t && t.dataset.pic){ sfxTap(); openByRef(pickScreen.dataset.mode, t.dataset.pic, t); }
 });
@@ -4258,8 +4425,9 @@ btnWinReplay.onclick = ()=>{
   if(np && m === "number") openNumber(np, null);
   else if(p) openPicture(p, m, null);
 };
-/* 첫 터치에서 오디오 잠금 해제(안드로이드 WebView/iOS 정책) */
-window.addEventListener("pointerdown", unlockAudio, { capture:true, passive:true });
+/* 첫 터치에서 오디오 잠금 해제(안드로이드 WebView/iOS 정책)
+   Phase 5d: 브라우저가 pointerdown을 사용자 활성화로 인정하지 않는 경우가 있어 pointerup·touchend에서도 resume() */
+["pointerdown","pointerup","touchend"].forEach(t => window.addEventListener(t, unlockAudio, { capture:true, passive:true }));
 
 /* 방향 잠금 시도(실패 시 조용히 무시) */
 let triedLock = false;
@@ -4274,7 +4442,10 @@ function tryLockLandscape(){
 }
 window.addEventListener("pointerdown", tryLockLandscape, { once:true });
 
-window.addEventListener("resize", ()=>{ if(S.screen === "draw") measureStage(); });
+window.addEventListener("resize", ()=>{
+  if(S.screen === "draw") measureStage();
+  if(S.screen === "pick"){ updatePickScroll(); scrollPickerTo(pickRow1.scrollLeft, false); }
+});
 window.addEventListener("orientationchange", ()=>{ setTimeout(()=>{ if(S.screen === "draw") measureStage(); }, 250); });
 
 /* ================= 디버그/검증 훅 (읽기 전용) ================= */
@@ -4345,13 +4516,25 @@ window.__kd = {
     try{
       const raw = localStorage.getItem(DRAFT_KEY); if(!raw) return null;
       const d = JSON.parse(raw);
-      return { mode:d.mode, id:d.id, tool:d.tool, color:d.color, paintLen:(d.paint||"").length, paintPrefix:(d.paint||"").slice(0,22),
+      return { v:d.v, mode:d.mode, id:d.id, tool:d.tool, color:d.color, paintLen:(d.paint||"").length, paintPrefix:(d.paint||"").slice(0,22),
         stepIdx:d.stepIdx, subIdx:d.subIdx, stepDone:d.stepDone, allTraceDone:d.allTraceDone,
         numDone:d.numDone, numDoneQ:d.numDoneQ, quadIdx:d.quadIdx, activeNum:d.activeNum, coveredLen:(d.covered||[]).length, brushScale:d.brushScale,
         traceStyle:d.traceStyle, traceColor:d.traceColor, stylesLen:(d.styles||[]).length, stylesSample:(d.styles||[]).map(x => (x||"").slice(0,12)) };
     }catch(_){ return null; }
   },
   TRACE_RATIO, TRACE_GAP_MAX, AUTO_FILL_RATIO, SIZE, TRACE_CURSOR_AHEAD, NUM_QUAD_S, NUM_QUADS,
+  DRAFT_V, PICK_FIT_MAX_COLS,
+  traceTolerance(){ const k = traceViewK(); return { startCssPx:TRACE_START_PX, moveCssPx:TRACE_MOVE_PX, coverCssPx:TRACE_COVER_PX, viewK:+k.toFixed(4), startWorld:+(TRACE_START_PX*k).toFixed(2), moveWorld:+(TRACE_MOVE_PX*k).toFixed(2), camS:cam.s, stageW:S.stageRect ? S.stageRect.width : null }; },
+  bgmInfo(){ return { on:bgmOn, timer:!!bgmTimer, nodes:bgmNodes.size, evN:bgmEvN, startT:bgmStartT, now:actx ? actx.currentTime : null, state:actx ? actx.state : "none" }; },
+  audio(){ return actx; },
+  bgmTick(){ bgmSchedule(); },
+  pickInfo(){ const rows=[pickRow1,pickRow2]; const m = pickMaxScroll();
+    return { fit:pickScreen.classList.contains("fit"), scrollable:pickScreen.classList.contains("pick-scroll"), cols:pickScreen.style.getPropertyValue("--cols"),
+      navShown:[pickPrev.classList.contains("show"), pickNext.classList.contains("show")], prevOff:pickPrev.classList.contains("off"), nextOff:pickNext.classList.contains("off"),
+      scrollLeft:rows.map(r=>Math.round(r.scrollLeft)), maxScroll:Math.round(m),
+      rows: rows.map(r=>{ const ts=[...r.querySelectorAll(".tile")]; const a=ts[0]&&ts[0].getBoundingClientRect(), b=ts.length&&ts[ts.length-1].getBoundingClientRect(); const rr=r.getBoundingClientRect();
+        return { n:ts.length, clientW:r.clientWidth, scrollW:r.scrollWidth, firstX:a?+a.left.toFixed(1):null, lastRight:b?+b.right.toFixed(1):null, rowLeft:+rr.left.toFixed(1), rowRight:+rr.right.toFixed(1), tileH:a?+a.height.toFixed(1):null, tileW:a?+a.width.toFixed(1):null, lastFullyVisible: b ? (b.left >= rr.left-1 && b.right <= rr.right+1) : null }; }) };
+  },
   quadTarget(q){ return quadCamTarget(q); },
   quadOfPoint(x, y){ return quadOfPoint(x, y); },
   labelInQuad(n, q){ const l = labelInQuad(n, q); return l ? { x:l.x, y:l.y } : null; },
