@@ -87,3 +87,8 @@
 - **BGM 체감 음량**: 실효 약 2.1배로 올렸으나 iPad 스피커에서 효과음·학습 음성과 밸런스가 맞는지 실기 확인 필요(필요 시 `BGM_BUS_GAIN`·개별 음 조정).
 - **메모리**: `paintBuf` 2304²(21MB)·창 캔버스 5장 1536²(9.4MB×5)·undo 최대 6×1536²(56MB)·피날레 2×2304²(42MB) → 피크 약 160~170MB. iPad 구형(2GB) 실기에서 장시간 사용 시 확인 필요.
 - **번호 색칠 1.65×**: 사분면 경계 여유 81.5단위로 늘었지만 화면 가장자리(그림 0/768 쪽)는 스테이지 둥근 모서리에 닿을 수 있음. 색칠 영역 판정(`NUM_QUADS`)은 기존 그대로라 진행·완료 판정 변화 없음(검증 완료).
+
+## 5. 배포 기록 (2027-01-01)
+- 커밋 **`af60df2`** → `phase5-draw-color` 푸시 완료 (기준 `b42a239`).
+- **GitHub Pages** run `53116842773` **success** — 라이브 `https://zlaudrhks.github.io/kids-drawing-app/` 내려받은 `index.html` 471,134B · sha256 `212bc25ecea20d945df19a083170fef2cb4f5496673e723f51a901dff03e3419` = 저장소 파일과 일치 확인.
+- **Android APK** run `53116843958` **success** — artifact `kids-drawing-app-phase5b-apk` / prerelease `phase5b-apk`.
