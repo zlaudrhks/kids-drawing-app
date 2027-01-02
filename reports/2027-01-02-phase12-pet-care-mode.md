@@ -128,5 +128,10 @@
 - 겹침 판정은 버튼 박스 기준(알 8개 1~3px 간격). 그림자는 시각 요소로만 겹침.
 - `main` 브랜치 머지 여부는 여전히 사용자 결정.
 
-## 9. 배포 기록
-(푸시·GitHub Actions 확인 후 아래에 기록)
+## 9. 배포 기록 (2027-01-02)
+
+- **커밋**: `32b8ff4` — `feat: Phase 12 — 유니콘·동물 키우기 방 모드(pet)…` → `phase5-draw-color` 푸시 완료 (`520269b..32b8ff4`).
+- **GitHub Actions**: Pages `53240019976` **success** · Android APK `53240021560` **success** (headSha `32b8ff4`).
+- **라이브 확인**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` 내려받아 SHA-256 계산 → `e25f610a62474a2a70dc726c6497ca0bb351c1d398aea9ade64ee868af3395c7` (1,951,217 bytes) = 로컬 `src/index.html`·`index.html`·`downloads/kids-drawing-app-phase12.html` 과 일치.
+- **APK**: Release `phase5b-apk` → `kids-drawing-app-phase5b.apk` **4,679,731 bytes** (sha256 `7cdd7f84dd4ae472748f11d737b0b638c6c87a5999f838352a985507a5f89e8d`, 2027-01-02 03:10 UTC 갱신).
+- 아이패드 홈 화면 앱은 완전히 닫았다 다시 열어야 새 버전이 열림.
