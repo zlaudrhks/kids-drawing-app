@@ -1129,6 +1129,140 @@
     #petScreen .pet-bubble,#petScreen .pet-bob,#petScreen .pet-mobile svg,#petScreen .pf-art,#petScreen .ps-art,#petScreen .pt-art{animation:none}
   }
 </style>
+<style id="phase13-style">
+  /* ================= Phase 13 ================= */
+  /* 무지개 펜 타일 — 56색 팔레트 맨 위 전체 폭 (8열 그리드 첫 줄) */
+  #colorPanel .csw-rainbow{ grid-column:1 / -1; width:auto; height:clamp(32px, 6.6dvh, 50px); border-radius:999px; display:flex; align-items:center; justify-content:center; overflow:visible }
+  #colorPanel .csw-rainbow .csw-rain-lbl{ display:flex; align-items:center; gap:.8dvh; font-weight:900; color:#fff; font-size:clamp(12px, 2.7dvh, 20px); letter-spacing:.02em; text-shadow:0 .18dvh .35dvh rgba(70,20,90,.5); pointer-events:none; white-space:nowrap }
+  #colorPanel .csw-rainbow .csw-rain-lbl svg{ width:clamp(26px, 5.4dvh, 42px); height:auto; display:block; filter:drop-shadow(0 .15dvh .2dvh rgba(70,20,90,.35)) }
+
+  /* ================= Phase 13: 펫 키우기 — 활동 선택 트레이 · 표정 오버레이 · 화장실 문 ================= */
+  #petScreen .pet-artwrap{position:relative; display:block}
+  #petScreen .pet-face{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; overflow:visible;
+    transform-origin:50% 100%; transform:scale(var(--grow,1)); transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+  #petScreen .pet-face .pf-g{display:none}
+  #petChar.fx-happy .pf-g-happy, #petChar.fx-eat .pf-g-eat, #petChar.fx-gulp .pf-g-gulp,
+  #petChar.fx-strain .pf-g-strain, #petChar.fx-closed .pf-g-closed, #petChar.fx-smile .pf-g-smile{display:block}
+  #petScreen .pet-face .pf-chomp{transform-origin:center; transform-box:fill-box; animation:pfChomp .32s ease-in-out infinite alternate}
+  @keyframes pfChomp{0%{transform:scaleY(1) scaleX(1)}100%{transform:scaleY(.2) scaleX(1.14)}}
+  #petScreen .pet-face .pf-cheek{transform-origin:center; transform-box:fill-box; animation:pfCheek .32s ease-in-out infinite alternate}
+  @keyframes pfCheek{0%{transform:scale(1)}100%{transform:scale(1.22)}}
+  #petScreen .pet-face .pf-sweat{animation:pfSweat .78s ease-in-out infinite}
+  @keyframes pfSweat{0%{opacity:0; transform:translateY(-7px)}28%{opacity:1}100%{opacity:0; transform:translateY(13px)}}
+  #petScreen .pet-face .pf-gulp{transform-origin:center; transform-box:fill-box; animation:pfGulpAnim .3s ease-in-out infinite alternate}
+  @keyframes pfGulpAnim{0%{transform:scaleY(1)}100%{transform:scaleY(.42) scaleX(1.18)}}
+  #petScreen .pet-face .pf-bulge{transform-origin:center; transform-box:fill-box; animation:pfBulge .42s ease-in-out infinite alternate}
+  @keyframes pfBulge{0%{transform:scale(1)}100%{transform:scale(1.14)}}
+  #petScreen .pet-face .pf-twinkle{animation:pfTwinkle .8s ease-in-out infinite alternate}
+  @keyframes pfTwinkle{0%{opacity:.35; transform:scale(.8)}100%{opacity:1; transform:scale(1.12)}}
+
+  /* 선택 트레이 (하단 돌보기 버튼 자리를 대신해 펼쳐짐) */
+  #petScreen .pet-care{transition:opacity .2s, transform .22s}
+  #petScreen .pet-care.tray-open{opacity:0; pointer-events:none; transform:translateX(-50%) translateY(2.2dvh)}
+  #petScreen .pet-tray{position:absolute; left:var(--pet-cx); bottom:1.4dvh; transform:translateX(-50%) translateY(1.6dvh) scale(.9); z-index:24; display:none; align-items:center; justify-content:center; gap:clamp(6px,1.5dvh,15px);
+    padding:.9dvh 1.5dvh; border-radius:999px; background:linear-gradient(#FFFFFF,#FFF1D6); border:.55dvh solid #FFD24D;
+    box-shadow:0 .55dvh 0 rgba(170,120,0,.3), 0 1dvh 2dvh rgba(90,70,20,.28); opacity:0; transition:opacity .18s, transform .24s cubic-bezier(.34,1.56,.64,1); pointer-events:none}
+  #petScreen .pet-tray.show{display:flex; opacity:1; transform:translateX(-50%) translateY(0) scale(1); pointer-events:auto}
+  #petScreen .pet-tray .pt-pick{position:relative; width:clamp(48px, 11.2dvh, 92px); height:clamp(48px, 11.2dvh, 92px); border-radius:30%; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1dvh;
+    background:linear-gradient(#FFFFFF,#FFF7E3); border:.42dvh solid #fff; box-shadow:0 .4dvh 0 rgba(140,90,20,.28), 0 .7dvh 1.2dvh rgba(120,80,20,.2); transition:transform .12s, background .15s}
+  #petScreen .pet-tray .pt-pick:active{transform:scale(.9)}
+  #petScreen .pet-tray .pt-pick .pp-ico{width:64%; height:58%; display:block; pointer-events:none}
+  #petScreen .pet-tray .pt-pick .pp-ico svg{width:100%; height:100%; display:block}
+  #petScreen .pet-tray .pt-pick .pp-lbl{font-size:clamp(9px,1.82dvh,15px); font-weight:900; color:#7A4A12; white-space:nowrap; pointer-events:none; line-height:1}
+  #petScreen .pet-tray .pt-pick.done{background:linear-gradient(#DFF7C8,#B9EE9A)}
+  #petScreen .pet-tray .pt-pick.done::after{content:"✓"; position:absolute; top:-.9dvh; right:-.6dvh; width:clamp(16px,2.9dvh,24px); height:clamp(16px,2.9dvh,24px); border-radius:50%; background:#49B93C; color:#fff; font-weight:900; font-size:clamp(10px,1.9dvh,15px); display:grid; place-items:center; border:.28dvh solid #fff; box-shadow:0 .2dvh 0 rgba(20,90,10,.35)}
+
+  /* 밥주기: 날아가는 음식 */
+  #petScreen .pet-fly{position:absolute; transform:translate(-50%,-50%); width:clamp(44px,11dvh,96px); height:clamp(44px,11dvh,96px); z-index:14; pointer-events:none; filter:drop-shadow(0 .5dvh .5dvh rgba(80,40,20,.3));
+    transition:left .42s cubic-bezier(.45,.05,.5,.95), top .42s cubic-bezier(.45,.05,.5,.95), transform .42s cubic-bezier(.45,.05,.5,.95), opacity .2s}
+  #petScreen .pet-fly .pf-art{display:block; width:100%; height:100%}
+  #petScreen .pet-fly .pf-art svg{width:100%; height:100%; display:block}
+  #petScreen .pet-fly.go{transform:translate(-50%,-50%) scale(.34) rotate(24deg)}
+  #petScreen .pet-fly.eaten{opacity:0; transform:translate(-50%,-50%) scale(.04)}
+
+  /* 목욕하기: 샤워기 + 물줄기 / 수건 */
+  #petScreen .pet-shower{position:absolute; left:calc(var(--pet-cx) - 26dvh); bottom:calc(var(--pet-b) + var(--pet-h) - 4dvh); width:clamp(62px,15.5dvh,132px); height:clamp(54px,13.5dvh,116px); padding:0; background:none; touch-action:none; z-index:5;
+    filter:drop-shadow(0 .5dvh .4dvh rgba(20,80,140,.3)); animation:toolIn .35s cubic-bezier(.34,1.56,.64,1)}
+  #petScreen .pet-shower .pwh-art{display:block; width:100%; height:100%; pointer-events:none}
+  #petScreen .pet-shower .pwh-art svg{width:100%; height:100%; display:block}
+  #petScreen .pet-shower.on .pwh-art{animation:showerWob .26s ease-in-out infinite}
+  #petScreen .pet-shower.done{transition:transform .4s, opacity .4s; transform:scale(.2); opacity:0}
+  @keyframes toolIn{from{transform:scale(.3) translateY(-2dvh); opacity:0}to{transform:scale(1); opacity:1}}
+  @keyframes showerWob{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+  #petScreen .pet-stream{position:absolute; left:calc(var(--pet-cx) - 20dvh); bottom:calc(var(--pet-b) - 2dvh); width:36dvh; height:calc(var(--pet-h) + 10dvh); z-index:3; pointer-events:none; display:none; overflow:hidden; border-radius:30%}
+  #petScreen .pet-stream.on{display:block}
+  #petScreen .pet-stream svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #petScreen .pet-stream .ps-line{animation:streamFall .46s linear infinite}
+  @keyframes streamFall{from{stroke-dashoffset:0}to{stroke-dashoffset:-42}}
+  #petScreen .pet-towel{position:absolute; left:calc(var(--pet-cx) + 7dvh); bottom:calc(var(--pet-b) + 19dvh); width:clamp(60px,14.5dvh,122px); height:clamp(52px,12.5dvh,106px); padding:0; background:none; touch-action:none; z-index:5;
+    filter:drop-shadow(0 .5dvh .4dvh rgba(140,60,90,.28)); animation:toolIn .35s cubic-bezier(.34,1.56,.64,1)}
+  #petScreen .pet-towel .ptw-art{display:block; width:100%; height:100%; pointer-events:none; animation:towelRub .5s ease-in-out infinite alternate}
+  #petScreen .pet-towel .ptw-art svg{width:100%; height:100%; display:block}
+  #petScreen .pet-towel.done{transition:transform .4s, opacity .4s; transform:scale(.2); opacity:0}
+  @keyframes towelRub{from{transform:rotate(-11deg) translateX(-1dvh)}to{transform:rotate(11deg) translateX(1dvh)}}
+
+  /* 놀아주기: 비눗방울 / 트램폴린 / 음표 */
+  #petScreen .pet-bubl{position:absolute; transform:translate(-50%,-50%); width:clamp(44px,10dvh,86px); height:clamp(44px,10dvh,86px); padding:0; background:none; touch-action:manipulation; z-index:3; animation:bublFloat 1.5s ease-in-out infinite alternate}
+  #petScreen .pet-bubl .pb-art{display:block; width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 .4dvh .5dvh rgba(70,100,150,.25))}
+  #petScreen .pet-bubl .pb-art svg{width:100%; height:100%; display:block}
+  #petScreen .pet-bubl.pop{animation:bublPop .28s ease-out forwards; pointer-events:none}
+  @keyframes bublFloat{from{transform:translate(-50%,-50%) translateY(-1.1dvh) scale(1)}to{transform:translate(-50%,-50%) translateY(1.1dvh) scale(1.07)}}
+  @keyframes bublPop{0%{transform:translate(-50%,-50%) scale(1)}55%{transform:translate(-50%,-50%) scale(1.32); opacity:1}100%{transform:translate(-50%,-50%) scale(.1); opacity:0}}
+  #petScreen .pet-tramp{position:absolute; left:var(--pet-cx); bottom:calc(var(--pet-b) - 3dvh); transform:translateX(-50%); width:clamp(90px,24dvh,200px); height:clamp(34px,8.6dvh,72px); z-index:18; pointer-events:auto; padding:0; background:none; border:0; touch-action:manipulation; animation:toolIn .35s cubic-bezier(.34,1.56,.64,1)}
+  #petScreen .pet-tramp svg{width:100%; height:100%; display:block}
+  #petScreen .pet-tramp.bounce{animation:trampBounce .5s ease-out}
+  @keyframes trampBounce{0%,100%{transform:translateX(-50%) scaleY(1)}30%{transform:translateX(-50%) scaleY(.68) scaleX(1.08)}}
+  #petScreen .pet-note{position:absolute; pointer-events:none; z-index:16; width:var(--sz,4.4dvh); height:var(--sz,4.4dvh); animation:noteUp 1s ease-out forwards}
+  #petScreen .pet-note svg{width:100%; height:100%; display:block}
+  @keyframes noteUp{0%{opacity:0; transform:translate(-50%,-50%) scale(.4)}20%{opacity:1; transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)), calc(-50% - 12dvh)) scale(.9) rotate(var(--rt,0deg))}}
+  #petScreen .pet-tramp:active{transform:translateX(-50%) scale(.94)}
+
+  /* 화장실: 보라 부스 문 + 문 위 얼굴 창 + 응가 표정 */
+  #petScreen .pet-door{position:absolute; left:calc(var(--pet-cx) - 33dvh); bottom:calc(var(--pet-b) - 3.4dvh); width:clamp(84px,22dvh,184px); height:clamp(124px,33.5dvh,282px); z-index:8; display:none; pointer-events:none}
+  #petScreen .pet-door.show{display:block; animation:doorIn .35s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes doorIn{from{transform:scale(.4) translateY(3dvh); opacity:0}to{transform:scale(1); opacity:1}}
+  #petScreen .pet-door .pd-frame{position:absolute; inset:0; border-radius:16% 16% 7% 7%/10% 10% 5% 5%; background:linear-gradient(#C3A4FF,#9A78EC); border:.6dvh solid #6A41BE; box-shadow:0 .8dvh 1.6dvh rgba(40,20,90,.35)}
+  #petScreen .pet-door .pd-hole{position:absolute; left:9%; right:9%; top:7%; bottom:4%; border-radius:13% 13% 5% 5%/9% 9% 4% 4%; background:radial-gradient(circle at 50% 42%, #4B3A86, #2C1F5C)}
+  #petScreen .pet-door .pd-leaf{position:absolute; left:9%; right:9%; top:7%; bottom:4%; border-radius:13% 13% 5% 5%/9% 9% 4% 4%; background:linear-gradient(105deg,#EFE4FF 0%,#CDB6FF 46%,#B293F5 100%); border:.42dvh solid #7A54CC; transform-origin:left center; transform:scaleX(1); transition:transform .34s cubic-bezier(.5,0,.3,1); overflow:hidden}
+  #petScreen .pet-door .pd-leaf::after{content:""; position:absolute; left:12%; top:44%; bottom:8%; width:.42dvh; min-width:3px; border-radius:999px; background:rgba(122,84,204,.32)}
+  #petScreen .pet-door.closed .pd-leaf{transform:scaleX(.02)}
+  #petScreen .pet-door .pd-win{position:absolute; left:25%; right:25%; top:9%; height:24%; border-radius:999px; background:radial-gradient(circle at 40% 30%, #FFFFFF, #D9ECFF 62%, #A9D4FF); border:.45dvh solid #7A54CC; display:grid; place-items:center; overflow:hidden}
+  #petScreen .pet-door .pd-win svg{width:84%; height:84%; display:block}
+  #petScreen .pet-door .pd-plate{position:absolute; left:50%; top:44%; transform:translateX(-50%); width:42%; height:13%; border-radius:999px; background:#fff; border:.36dvh solid #7A54CC; display:grid; place-items:center; font-weight:900; color:#6B4BA8; font-size:clamp(9px,1.9dvh,15px); line-height:1; white-space:nowrap}
+  #petScreen .pet-door .pd-knob{position:absolute; right:8%; top:56%; width:11%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 34% 30%, #FFF6B0, #FFD24D 60%, #E9A72B); border:.3dvh solid #8A5E14}
+  #petScreen .pet-door.shake{animation:doorShake .26s ease-in-out infinite}
+  @keyframes doorShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-.7dvh) rotate(-1.3deg)}75%{transform:translateX(.7dvh) rotate(1.3deg)}}
+  #petScreen .pet-door.flush{animation:doorFlush .5s ease-in-out}
+  @keyframes doorFlush{0%,100%{transform:rotate(0)}20%{transform:rotate(-3.4deg) scale(1.05)}50%{transform:rotate(3.4deg) scale(1.03)}80%{transform:rotate(-2deg)}}
+  #petScreen .pd-say{position:absolute; left:50%; top:-6%; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; gap:.5dvh; pointer-events:none; animation:sayIn .32s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes sayIn{from{transform:translate(-50%,-78%) scale(.4); opacity:0}to{transform:translate(-50%,-100%) scale(1); opacity:1}}
+  #petScreen .pd-face{position:relative; width:clamp(70px,17dvh,150px); height:clamp(70px,17dvh,150px); border-radius:50%; overflow:hidden; background:radial-gradient(circle at 42% 32%, #FFFFFF, #FFF3D9 70%, #FFE3B0); border:.55dvh solid #fff; box-shadow:0 .5dvh 0 rgba(140,90,30,.3), 0 0 0 .45dvh #FFD24D}
+  #petScreen .pd-face svg.pd-art{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #petScreen .pd-face .pet-face{position:absolute; inset:0; width:100%; height:100%; transform:none}
+  #petScreen .pd-face .pf-g{display:none}
+  #petScreen .pd-face.fx-strain .pf-g-strain{display:block}
+  #petScreen .pd-say-txt{font-weight:900; color:#fff; font-size:clamp(14px,3.1dvh,28px); background:#8B5CF6; padding:.3dvh 1.5dvh; border-radius:999px; border:.4dvh solid #fff; box-shadow:0 .4dvh 0 rgba(70,40,150,.4); white-space:nowrap}
+  #petScreen .pd-pop{font-weight:900; color:#fff; font-size:clamp(24px,5.8dvh,50px); text-shadow:0 .3dvh 0 #C2478B, 0 .5dvh .8dvh rgba(90,20,70,.4); animation:pdPop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pdPop{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  /* 펫 몸짓: 문으로 걸어가기·흔들·꿀꺽·빙글 점프 */
+  #petScreen .pet-char{transition:opacity .22s}
+  #petScreen .pet-char.in-door{opacity:0; pointer-events:none}
+  #petScreen .pet-bubble.hide{opacity:0}
+  #petScreen .pet-char.walking{transition:transform .9s cubic-bezier(.4,0,.5,1), opacity .22s}
+  #petScreen .pet-char.walk-step .pet-bob{animation:walkBob .22s ease-in-out infinite alternate}
+  @keyframes walkBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-1.2dvh) rotate(3deg)}}
+  #petScreen .pet-char.pet-wiggle .pet-bob{animation:petWiggle .55s ease-in-out infinite}
+  @keyframes petWiggle{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-4deg) scale(.98,1.03)}75%{transform:rotate(4deg) scale(.98,1.03)}}
+  #petScreen .pet-bob.gulp{animation:petGulpAnim .3s ease-in-out 3}
+  @keyframes petGulpAnim{0%,100%{transform:scale(1,1)}50%{transform:scale(1.1,.88)}}
+  #petScreen .pet-bob.spinjump{animation:petSpinJump .78s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes petSpinJump{0%{transform:translateY(0) rotate(0) scale(1,1)}15%{transform:translateY(0) rotate(0) scale(1.12,.84)}45%{transform:translateY(-17dvh) rotate(180deg) scale(.94,1.08)}76%{transform:translateY(-1.4dvh) rotate(335deg) scale(1.08,.9)}100%{transform:translateY(0) rotate(360deg) scale(1,1)}}
+  @media(prefers-reduced-motion:reduce){
+    #petScreen .pf-chomp,#petScreen .pf-cheek,#petScreen .pf-sweat,#petScreen .pf-gulp,#petScreen .pf-bulge,#petScreen .pf-twinkle,
+    #petScreen .pet-shower .pwh-art,#petScreen .pet-towel .ptw-art,#petScreen .pet-bubl,#petScreen .pet-note,#petScreen .pet-char.pet-wiggle .pet-bob,#petScreen .pet-char.walk-step .pet-bob{animation:none}
+  }
+</style>
 </head>
 <body>
 <div id="app">
@@ -1495,6 +1629,9 @@
       <div class="pet-eggs" id="petEggs"></div>
     </div>
 
+    <!-- Phase 13: 화장실 부스 문 · 활동 선택 트레이 -->
+    <div class="pet-door" id="petDoor" aria-hidden="true"></div>
+    <div class="pet-tray" id="petTray" role="group" aria-label="활동 고르기"></div>
     <div class="pet-act" id="petAct" aria-hidden="true"></div>
     <div class="pet-fx" id="petFx" aria-hidden="true"></div>
     <div class="pet-confetti" id="petConfetti" aria-hidden="true"></div>
@@ -1911,9 +2048,12 @@ const MODES = {
   sketch:{name:"자유 그리기"},
   pet:{name:"펫 키우기"}
 };
-const TRACE_IDS = ["cat","dog","rabbit","fish","turtle","car","rocket","flower","icecream","train"];
-const FREE_IDS = ["fairy","cat","dog","rabbit","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow","monkey","cow","chameleon","lion","elephant","giraffe","panda","penguin","fairy_flower","fairy_star","fairy_butterfly","unicorn"];
+/* Phase 13: 따라 그리기 피커에 색칠 그림 28종 전부 — 요정 4종 나란히 → 유니콘 → 기존 동물·동물원·바다·탈것·자연/간식 → 그리며 색칠 3종 */
+const TRACE_IDS = ["fairy","fairy_flower","fairy_star","fairy_butterfly","unicorn","cat","dog","rabbit","monkey","cow","chameleon","lion","elephant","giraffe","panda","penguin","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow","dino","drocket","dsnail"];
+/* Phase 13(#38740): 모든 피커에서 요정 4종(fairy·fairy_flower·fairy_star·fairy_butterfly)이 서로 붙어 나란히 — 전체 탭 첫 4칸 */
+const FREE_IDS = ["fairy","fairy_flower","fairy_star","fairy_butterfly","unicorn","cat","dog","rabbit","monkey","cow","chameleon","lion","elephant","giraffe","panda","penguin","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow"];
 const DEFAULT_QUICK = [["trace","cat"],["free","fairy"],["number","nfish"],["free","rainbow"],["trace","dog"],["number","nbutterfly"],["free","car"],["trace","rabbit"]];
+const REGION_BLEED = 2.4;    /* Phase 13: 색칠 영역 외곽 번짐(768 논리 px) — 영역 사이·선화 아래 흰 틈 실선 제거 */
 
 /* ================= 상수 (Phase 2) ================= */
 const TRACE_RATIO = 0.95;    // 점선 따라 그리기 완료 기준 95% 이상
@@ -1981,7 +2121,7 @@ const S = {
   lastBestIdx: -1, traceTail: null, guideBoost: 0, guideKey: "", guideDirty: false,
   // paint stroke
   activePtr: null, strokeKind: null, lastWidth: 54, strokeTail: null, lastNumPt: null,
-  strokeQueue: [], strokeRAF: 0, clipOn: false, strokeDirty: null, undoStack: [],
+  strokeQueue: [], strokeRAF: 0, clipOn: false, clipReg: null, strokeDirty: null, undoStack: [],
   // number
   activeNum: null, numDone: new Set(), numCov: {}, numBusy: false, numFinishing: false,
   checkAnim: null, checkRAF: 0,
@@ -2828,11 +2968,13 @@ function renderHub(){
     modeTileHTML("sketch", sketchThumbInner()) +
     modeTileHTML("pet", petTileThumbInner());
 }
-function pickTabPics(tab){
-  const all = FREE_IDS.map(findPic).filter(Boolean);
+const TRACE_CAT_EXTRA = { dino:"zoo", drocket:"ride", dsnail:"nature" };   /* Phase 13: 그리며 색칠 3종도 따라 그리기 탭에 분류 */
+function pickBaseIds(mode){ return mode === "trace" ? TRACE_IDS : FREE_IDS; }
+function pickTabPics(tab, mode){
+  const all = pickBaseIds(mode || S.pickMode).map(findPic).filter(Boolean);
   const t = PICK_TABS.find(x => x.id === tab);
   if(!t || !t.cats) return all;
-  return all.filter(p => t.cats.includes(p.cat));
+  return all.filter(p => t.cats.includes(p.cat) || (TRACE_CAT_EXTRA[p.id] && t.cats.includes(TRACE_CAT_EXTRA[p.id])));
 }
 function pickTileHTML(it){
   return `<button class="tile" data-pic="${it.id}" data-mode="${it.mode}" aria-label="${it.name}">
@@ -2873,17 +3015,18 @@ function openPick(mode){
       <span class="tname">${it.name}</span></button>`;
   }else{
     html = it => pickTileHTML(Object.assign({ mode }, it));
-    if(mode === "trace"){
-      list = TRACE_IDS.map(findPic).filter(Boolean);
-    }else{
-      /* Phase 11: 자유 색칠은 카테고리 탭(전체/동물원/요정·유니콘/동물/바다/탈것/자연·간식)으로 골라 본다 */
+    if(mode === "trace" || mode === "free"){
+      /* Phase 13: 따라 그리기 피커에도 28종 전체 + 같은 카테고리 탭(전체/동물원/요정·유니콘/동물/바다/탈것/자연·간식) */
       if(!PICK_TABS.some(t => t.id === pickTab)) pickTab = "all";
       renderPickTabs();
-      list = pickTabPics(pickTab);
+      list = pickTabPics(pickTab, mode);
+    }else{
+      list = [];
     }
   }
-  pickScreen.classList.toggle("has-tabs", mode === "free");
-  if(mode !== "free" && pickTabs) pickTabs.innerHTML = "";
+  const withTabs = mode === "free" || mode === "trace";
+  pickScreen.classList.toggle("has-tabs", withTabs);
+  if(!withTabs && pickTabs) pickTabs.innerHTML = "";
   pickScreen.dataset.mode = mode;
   layoutPickList(list, html);
   setScreen("pick");
@@ -2891,12 +3034,12 @@ function openPick(mode){
 }
 if(pickTabs) pickTabs.addEventListener("click", e => {
   const b = e.target.closest(".pick-tab"); if(!b) return;
-  if(S.pickMode !== "free" || S.screen !== "pick") return;
+  if((S.pickMode !== "free" && S.pickMode !== "trace") || S.screen !== "pick") return;
   const id = b.dataset.tab;
   if(!id || id === pickTab) return;
   pickTab = id; sfxTap();
   renderPickTabs();
-  layoutPickList(pickTabPics(pickTab), it => pickTileHTML(Object.assign({ mode: "free" }, it)));
+  layoutPickList(pickTabPics(pickTab, S.pickMode), it => pickTileHTML(Object.assign({ mode: S.pickMode }, it)));
 });
 /* ================= Phase 5d: 피커 스크롤 보강 (마우스 드래그 · 휠 · 좌우 버튼 · 두 줄 동기) =================
    Phase 5e: CSS proximity 스냅이 작은 휠 델타를 카드로 되돌려 휠이 무반응이던 문제 수정 —
@@ -3208,7 +3351,7 @@ function resetCanvases(){
   S.particles = []; S.fxDirty = null; S.strokeDirty = null; S.strokeQueue = [];
   S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null;
   hideFingerHint(true);
-  S.clipOn = false; S.undoStack = []; S.hue = 0;
+  S.clipOn = false; S.clipReg = null; S.undoStack = []; S.hue = 0;
   S.paintGen++;
 }
 
@@ -3935,17 +4078,51 @@ function skipPart(){
   hideFingerHint(true);
   fillPartGaps(range); advanceAfterPart(); sfxPop();
 }
+function traceSafeInsets(){
+  /* Phase 13: 따라 그리기 점선이 좌측 색 트레이·우측 붓 트레이·상단 진행 별·우하단 건너뛰기 버튼에 가리지 않도록
+     스테이지 안에서 UI가 차지하는 여백(CSS px)을 잰다 (태블릿처럼 스테이지가 넓어 트레이가 걸치는 경우) */
+  const ins = { L:0, R:0, T:0, B:0 };
+  const st = S.stageRect; if(!st || !st.width) return ins;
+  const grab = el => { if(!el) return null; const cs = getComputedStyle(el); if(cs.display === "none" || cs.visibility === "hidden") return null; const rc = el.getBoundingClientRect(); if(rc.width < 1 || rc.height < 1) return null; return rc; };
+  const ov = rc => rc && rc.right > st.left + 1 && rc.left < st.left + st.width - 1 && rc.bottom > st.top + 1 && rc.top < st.top + st.height - 1;
+  const tct = grab(traceColorTray);
+  if(ov(tct) && tct.left < st.left + st.width / 2) ins.L = Math.max(ins.L, tct.right - st.left + 6);
+  const dcb = grab(dcBrushTray);
+  if(ov(dcb) && dcb.right > st.left + st.width / 2) ins.R = Math.max(ins.R, st.left + st.width - dcb.left + 6);
+  const pips = grab(tracePips);
+  if(ov(pips)) ins.T = Math.max(ins.T, pips.bottom - st.top + 6);
+  const skip = grab(btnSkip);
+  if(ov(skip) && skip.left > st.left + st.width / 2) ins.B = Math.max(ins.B, st.top + st.height - skip.top + 6);
+  return ins;
+}
 function updateCameraTarget(){
   const r = isTracing() ? curRange() : null;
   if(!r){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
   const b = r.bbox, dim = Math.max(b.x1-b.x0, b.y1-b.y0, 1);
   /* Phase 5: 그리기와 색칠하기는 가장자리 UI(붓 트레이·건너뛰기·뒤로)와 겹치지 않게 0.70 여백으로 조금 더 넓게 잡는다 */
   const fit = S.mode === "drawcolor" ? 0.70 : 0.9;
-  const sc = Math.max(1, Math.min(5.5, SIZE*fit/dim));
+  let sc = Math.max(1, Math.min(5.5, SIZE*fit/dim));
+  const st = S.stageRect;
+  const ins = (st && st.width) ? traceSafeInsets() : { L:0, R:0, T:0, B:0 };
+  const hasIns = !!(ins.L || ins.R || ins.T || ins.B);
+  if(hasIns){
+    const bw = (b.x1 - b.x0) + 30, bh = (b.y1 - b.y0) + 30;   /* 점선 바깥 15논리px 여유 */
+    const scW = (st.width - ins.L - ins.R) * SIZE / (st.width * Math.max(1, bw));
+    const scH = (st.height - ins.T - ins.B) * SIZE / (st.height * Math.max(1, bh));
+    sc = Math.min(sc, Math.max(1, Math.min(scW, scH)));
+  }
   if(sc <= 1.03){ camTarget.cx = 384; camTarget.cy = 384; camTarget.s = 1; return; }
   const half = SIZE/2/sc, slack = 64;
   const cl = v => Math.max(half-slack, Math.min(SIZE-half+slack, v));
-  camTarget.cx = cl((b.x0+b.x1)/2); camTarget.cy = cl((b.y0+b.y1)/2); camTarget.s = sc;
+  let cxT = (b.x0 + b.x1)/2, cyT = (b.y0 + b.y1)/2;
+  if(hasIns){
+    const k = st.width * sc / SIZE;
+    const loX = (b.x1 + 15) - ((st.width/2 - ins.R) / k), hiX = (b.x0 - 15) + ((st.width/2 - ins.L) / k);
+    const loY = (b.y1 + 15) - ((st.height/2 - ins.B) / k), hiY = (b.y0 - 15) + ((st.height/2 - ins.T) / k);
+    cxT = loX <= hiX ? Math.max(loX, Math.min(hiX, cxT)) : (loX + hiX)/2;
+    cyT = loY <= hiY ? Math.max(loY, Math.min(hiY, cyT)) : (loY + hiY)/2;
+  }
+  camTarget.cx = cl(cxT); camTarget.cy = cl(cyT); camTarget.s = sc;
 }
 /* Phase 4: 2겹 고대비 가이드 + 진행 커서 구간 강조 + 화살표 (Phase 5b: 작은 마커·유휴 손가락 힌트) */
 /* ---------- Phase 5b: 작은 시작점 마커 + 유휴(idle) 시에만 잠깐 나타나는 손가락 힌트 ---------- */
@@ -4148,6 +4325,54 @@ function endStrokeClip(){
   try{ bCtx.restore(); }catch(_){}
   S.clipOn = false;
 }
+/* Phase 13: 색칠 틈(흰 실선) 제거 — 영역 경계를 붓/채우기 색으로 REGION_BLEED(2.4px)만큼 번지게 칠해
+   인접 영역·선화(#4A3728) 아래로 자연스럽게 덮는다. 선화 레이어(lineSvg)가 위에 있어 밖으로는 보이지 않는다. */
+function rainbowGrad(ctx){
+  const g = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+  ["#FF6B6B","#FFB366","#FFE07A","#7FE0B5","#7CC4FF","#B692FF","#FF94B4"].forEach((c,i,a)=> g.addColorStop(i/(a.length-1), c));
+  return g;
+}
+function bleedStrokeStyle(ctx, kind){
+  ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.lineWidth = REGION_BLEED * 2;
+  const rb = S.color === "rainbow";
+  if(kind === "fill"){
+    ctx.globalAlpha = 1; ctx.strokeStyle = rb ? rainbowGrad(ctx) : S.color;
+  }else if(kind === "crayon"){
+    ctx.globalAlpha = rb ? 0.9 : 0.92; ctx.strokeStyle = rb ? `hsl(${S.hue.toFixed(0)},88%,60%)` : S.color;
+  }else if(kind === "marker"){
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = rb ? `hsl(${S.hue.toFixed(0)},85%,60%)` : S.color;
+  }else if(kind === "glitter"){
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = rb ? `hsl(${S.hue.toFixed(0)},90%,62%)` : S.color;
+  }else if(kind === "pattern"){
+    ctx.globalAlpha = 0.72; ctx.strokeStyle = rb ? `hsl(${S.hue.toFixed(0)},88%,62%)` : S.color;
+  }else{
+    ctx.globalAlpha = 1; ctx.strokeStyle = rb ? rainbowGrad(ctx) : S.color;
+  }
+}
+function bleedRegionFill(reg){
+  const path = S.pic && S.pic.owned[reg]; if(!path) return;
+  bCtx.save(); bleedStrokeStyle(bCtx, "fill"); bCtx.stroke(path); bCtx.restore();
+}
+function bleedStrokeAt(reg, x, y, w, kind){
+  const path = S.pic && S.pic.owned[reg]; if(!path || kind === "eraser") return;
+  const r = w / 2 + REGION_BLEED + 1.2;
+  let near = false;
+  for(let k = 0; k < 8; k++){
+    const a = k * Math.PI / 4;
+    if(!testCtx.isPointInPath(path, x + Math.cos(a) * r, y + Math.sin(a) * r, "evenodd")){ near = true; break; }
+  }
+  if(!near) return;
+  /* 영역 클립(beginClip) 밖으로 번져야 하므로 클립을 잠시 풀고 원형 창 안의 경계만 칠한 뒤 다시 건다 */
+  const clipActive = S.clipOn;
+  if(clipActive){ try{ bCtx.restore(); }catch(_){} S.clipOn = false; }
+  bCtx.save();
+  bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.clip();
+  bleedStrokeStyle(bCtx, kind);
+  bCtx.stroke(path);
+  bCtx.restore();
+  if(clipActive){ bCtx.save(); bCtx.clip(path, "evenodd"); S.clipOn = true; }
+  dirtyAdd(x - r, y - r, x + r, y + r);
+}
 function dirtyAdd(x0, y0, x1, y1){
   const d = S.strokeDirty;
   if(!d){ S.strokeDirty = {x0, y0, x1, y1}; return; }
@@ -4195,8 +4420,8 @@ function drawPaintSeg(ctx, p0, p1, p2, w, kind){
     if(S.color === "rainbow"){
       const dx = p2[0]-p0[0], dy = p2[1]-p0[1], L = Math.hypot(dx, dy) || 1;
       const nx = -dy/L, ny = dx/L;
-      S.hue = (S.hue + Math.min(6, L*0.35)) % 360;
-      const bands = [[-0.34, S.hue], [0, S.hue + 80], [0.34, S.hue + 160]];
+      S.hue = (S.hue + L * 1.15) % 360;   /* Phase 13: 획을 그은 거리만큼 빨→주→노→초→파→보 HSL 무지개가 부드럽게 순환 */
+      const bands = [[-0.34, S.hue], [0, S.hue + 120], [0.34, S.hue + 240]];
       ctx.globalAlpha = 0.9;
       bands.forEach(([off, h])=>{
         ctx.strokeStyle = `hsl(${h.toFixed(0)},88%,60%)`; ctx.lineWidth = w*0.44;
@@ -4220,17 +4445,20 @@ function drawPaintSeg(ctx, p0, p1, p2, w, kind){
     ctx.restore();
     ctx.globalAlpha = 1;
   }else if(kind === "marker"){
-    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 4) % 360)},85%,62%)` : S.color;
+    const Lm = Math.hypot(p2[0]-p0[0], p2[1]-p0[1]);
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + Lm * 1.15) % 360).toFixed(0)},85%,62%)` : S.color;
     ctx.strokeStyle = col; ctx.globalAlpha = 0.42; ctx.lineWidth = w*1.22; strokePath(ctx, p0, p1, p2);
     ctx.globalAlpha = 1; ctx.lineWidth = w; strokePath(ctx, p0, p1, p2);
   }else if(kind === "glitter"){
-    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 11) % 360)},90%,62%)` : S.color;
+    const Lg = Math.hypot(p2[0]-p0[0], p2[1]-p0[1]);
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + Lg * 1.25) % 360).toFixed(0)},90%,62%)` : S.color;
     ctx.strokeStyle = col; ctx.globalAlpha = 0.9; ctx.lineWidth = w*0.85; strokePath(ctx, p0, p1, p2);
     ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = w*0.26; strokePath(ctx, p0, p1, p2);
     ctx.globalAlpha = 1;
   }else if(kind === "pattern"){
     /* Phase 5: 무늬 롤러 — 하트·별·동그라미가 번갈아 찍힌다 */
-    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + 14) % 360)},88%,62%)` : S.color;
+    const Lp = Math.hypot(p2[0]-p0[0], p2[1]-p0[1]);
+    const col = S.color === "rainbow" ? `hsl(${(S.hue = (S.hue + Lp * 1.05) % 360).toFixed(0)},88%,62%)` : S.color;
     ctx.strokeStyle = col; ctx.globalAlpha = 0.72; ctx.lineWidth = Math.max(8, w*0.2); strokePath(ctx, p0, p1, p2);
     ctx.globalAlpha = 1;
     const seg = Math.hypot(p2[0]-p0[0], p2[1]-p0[1]);
@@ -4312,6 +4540,7 @@ function extendStroke(pt){
     if(S.strokeKind === "num") drawNumSeg(bCtx, tail[0], tail[1], tail[2], w);
     else drawPaintSeg(bCtx, tail[0], tail[1], tail[2], w, S.strokeKind);
   }
+  if(tail.length === 3 && S.clipReg !== null && S.strokeKind !== "num" && S.strokeKind !== "eraser") bleedStrokeAt(S.clipReg, pt[0], pt[1], w, S.strokeKind);   /* Phase 13 */
   const r = w*0.8 + 4, px = pt[0], py = pt[1];
   dirtyAdd(px-r, py-r, px+r, py+r);
   if(tail.length === 3 && S.mode !== "number" && S.allTraceDone && (S.strokeKind === "crayon" || S.strokeKind === "glitter")){
@@ -4361,11 +4590,12 @@ function onPaintDown(e){
   pushUndo();
   S.activePtr = e.pointerId;
   try{ paintCanvas.setPointerCapture(e.pointerId); }catch(_){}
-  if(reg !== null) beginClip(S.pic.owned[reg]);
+  if(reg !== null){ beginClip(S.pic.owned[reg]); S.clipReg = reg; }
   S.paintGen++;
   S.strokeKind = S.tool;
   S.lastWidth = Math.round((S.tool === "marker" ? 52 : S.tool === "glitter" ? 46 : S.tool === "eraser" ? 68 : S.tool === "pattern" ? 52 : 54) * S.brushScale);
   S.hue = Math.random()*360; S.patAcc = 0; S.patN = 0;
+  if(reg !== null) bleedStrokeAt(reg, pt[0], pt[1], S.lastWidth, S.strokeKind);   /* Phase 13: 경계 근처면 틈 번짐 */
   drawPaintSeg(bCtx, pt, pt, pt, S.lastWidth, S.strokeKind);
   const r = S.lastWidth*0.8 + 6;
   dirtyAdd(pt[0]-r, pt[1]-r, pt[0]+r, pt[1]+r);
@@ -4408,6 +4638,7 @@ function onPaintUp(e){
   }
   if(S.strokeKind !== "num"){
     endStrokeClip();
+    S.clipReg = null;
     S.activePtr = null; S.strokeTail = null; S.strokeKind = null;
   }
   if(S.activePtr !== null){ S.activePtr = null; S.strokeTail = null; S.strokeKind = null; S.lastNumPt = null; }
@@ -4424,6 +4655,7 @@ function doFill(pt){
   bCtx.fillStyle = fillStyleFor(bCtx);
   bCtx.fillRect(0, 0, SIZE, SIZE);
   bCtx.restore();
+  bleedRegionFill(reg);   /* Phase 13: 영역 외곽을 같은 색/그라데이션으로 번지게 — 흰 틈 실선 제거 */
   blitAll();
   scheduleDraftSave();
   spawnSparkles(pt[0], pt[1], 10); sfxPop();
@@ -5094,7 +5326,11 @@ function buildPanels(){
   toolPanel.querySelectorAll(".thick-btn").forEach(b => b.onclick = (e)=>{ e.stopPropagation(); setBrushScale(+b.dataset.size); });
   updateThickUI();
   /* Phase 11: 56색 팔레트(8×7) — 선택된 색 타일 우상단에 체크 뱃지 */
-  colorPanel.innerHTML = BIG_PALETTE.map((c, i) => {
+  /* Phase 13(#38751): 팔레트 맨 위 전체 폭 「무지개 펜」 타일 — 긋는 거리만큼 무지개가 순환, 콕 채우기는 무지개 그라데이션 */
+  colorPanel.innerHTML = `<button class="csw csw-rainbow${S.color === "rainbow" ? " active" : ""}" data-color="rainbow" aria-label="무지개 펜" style="background:conic-gradient(from 210deg,#FF5E5E,#FF9A3D,#FFE14D,#6FE08A,#4FC3F7,#6B7BFF,#B07BFF,#FF7BC1,#FF5E5E)">
+      <span class="csw-rain-lbl"><svg viewBox="0 0 64 36" aria-hidden="true"><path d="M6 32 A26 26 0 0 1 58 32" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M6 32 A26 26 0 0 1 58 32" fill="none" stroke="#FF5E5E" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="8 5"/></svg><span>무지개 펜</span></span>
+      <svg class="csw-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFFFF" stroke="#E6E6EE" stroke-width="1.4"/><path d="M6.4 12.4 L10.4 16.4 L17.6 8" fill="none" stroke="#FF8A2B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+    + BIG_PALETTE.map((c, i) => {
     const ri = Math.floor(i / 8), ci = i % 8;   /* 8열(색 계열) × 7행(진하기) */
     return `<button class="csw" data-color="${c}" style="background:${c}" aria-label="${BIG_COLOR_COLS[ci]} ${BIG_COLOR_TONES[ri]} 색">
       <svg class="csw-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FFFFFF" stroke="#E6E6EE" stroke-width="1.4"/><path d="M6.4 12.4 L10.4 16.4 L17.6 8" fill="none" stroke="#FF8A2B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
@@ -6429,8 +6665,34 @@ const PET_DEFS = [
 ];
 const PET_SLOTS = [[26,34.3],[50,34.3],[74,34.3],[26,56.3],[50,56.3],[74,56.3],[38,79.5],[62,79.5]];
 const PET_WANTS = ["feed","bath","play","potty"];
-const PET_FOODS = ["pizza","strawberry","milk","cupcake"];
-const PET_FOOD_NAME = {pizza:"피자", strawberry:"딸기", milk:"우유", cupcake:"컵케이크"};
+/* Phase 13: 활동마다 여러 선택지 — 아이가 트레이에서 직접 고른다 */
+const PET_FOODS = ["pizza","strawberry","milk","cupcake","banana"];
+const PET_FOOD_NAME = {pizza:"피자", strawberry:"딸기", milk:"우유", cupcake:"컵케이크", banana:"바나나"};
+const PET_BATH_TOOLS = ["sponge","shower","towel"];
+const PET_BATH_NAME = {sponge:"비누 스펀지", shower:"샤워기", towel:"수건"};
+const PET_PLAY_GAMES = ["ball","bubble","jump"];
+const PET_PLAY_NAME = {ball:"공놀이", bubble:"비눗방울", jump:"트램폴린"};
+const PET_AFTERS = ["tissue","handwash"];
+const PET_AFTER_NAME = {tissue:"휴지 닦기", handwash:"손 씻기"};
+/* 음식별 리액션: 문구·하트·별·색종이 — 우유는 꿀꺽꿀꺽(다른 동작), 나머지는 냠냠 씹기 */
+const PET_FEED_REACT = {
+  pizza:      {text:"냠냠! 피자 맛있어~",   hearts:4, stars:5, confetti:0},
+  strawberry: {text:"냠냠! 딸기 달콤해~",  hearts:5, stars:3, confetti:0},
+  milk:       {text:"꿀꺽꿀꺽! 우유 최고~", hearts:3, stars:4, confetti:0},
+  cupcake:    {text:"냠냠! 컵케이크 최고~", hearts:4, stars:4, confetti:10},
+  banana:     {text:"냠냠! 바나나 냠냠~",  hearts:4, stars:5, confetti:0}
+};
+/* 표정 오버레이 좌표(ART8 768 세계 좌표) — eyes [왼,오른], er [가로,세로 반지름], mouth [x,y], mw/mh 입 패치 반지름 */
+const PET_FACE = {
+  unicorn: {eyes:[[228,342],[348,342]], er:[21,26], mouth:[287,396], mw:26, mh:17},
+  dog:     {eyes:[[302,313],[465,313]], er:[19,26], mouth:[383,372], mw:26, mh:16},
+  cat:     {eyes:[[293,326],[472,326]], er:[20,27], mouth:[383,382], mw:24, mh:16},
+  rabbit:  {eyes:[[308,386],[459,386]], er:[16,24], mouth:[384,440], mw:22, mh:16},
+  dino:    {eyes:[[148,214],[244,214]], er:[18,22], mouth:[192,276], mw:22, mh:14},
+  panda:   {eyes:[[300,304],[466,304]], er:[24,30], mouth:[376,352], mw:24, mh:15},
+  penguin: {eyes:[[312,270],[452,270]], er:[16,17], mouth:[374,308], mw:20, mh:13},
+  lion:    {eyes:[[304,345],[464,344]], er:[19,23], mouth:[382,398], mw:24, mh:16}
+};
 const PET_CARE_DEFS = [{id:"feed", name:"밥주기"}, {id:"bath", name:"목욕하기"}, {id:"play", name:"놀아주기"}, {id:"potty", name:"화장실"}];
 const PET_TOY_POS = [[-27,36],[-16,53],[13,31],[22,47]];
 const PET_TOY_COL = ["#FF8FB3","#7FD3F7","#FFD86B","#9BE39F"];
@@ -6438,9 +6700,10 @@ const PET_CONF_COL = ["#FF8FB3","#7FD3F7","#FFD86B","#9BE39F","#C7A2FF","#FFB366
 
 const P = {
   cur:"unicorn", hatched:{unicorn:true}, xp:{}, eggTap:{},
-  action:null, bathCount:0, playTotal:0, playDone:0, foodIdx:0, foodKind:null,
+  action:null, phase:null, pick:null, faceFx:null, trayGroup:null, trayItems:[], afterDone:{},
+  bathCount:0, playTotal:0, playDone:0, foodIdx:0, foodKind:null, jumpN:0, bubbleN:0,
   dragFood:null, dragSoap:null, rubbing:null, lastRubT:0, toastTimer:0, timers:[],
-  stats:{talk:0, feed:0, bath:0, play:0, potty:0, hatch:0, swap:0, levelUp:0, rubs:0, pops:0, lastSound:""}
+  stats:{talk:0, feed:0, bath:0, play:0, potty:0, pottyDone:0, hatch:0, swap:0, levelUp:0, rubs:0, pops:0, picks:0, jumps:0, bubbles:0, afters:0, lastSound:"", lastPick:"", foods:{}, bathTools:{}, games:{}}
 };
 const PET_ART = {};
 
@@ -6463,6 +6726,104 @@ const PET_ICON = {
   potty:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><rect x="58" y="10" width="24" height="32" rx="8" fill="#B58CF8"/><circle cx="70" cy="19" r="4" fill="#FFE066" stroke-width="2.8"/><path d="M18 38 H78 Q90 38 86 52 Q80 86 54 92 H46 Q20 86 14 52 Q10 38 22 38 Z" fill="#A97BF2"/><ellipse cx="50" cy="44" rx="22" ry="7.5" fill="#EADCFF" stroke-width="4"/><path d="M26 66 Q50 74 74 66" fill="none" stroke="#D9C2FF" stroke-width="4"/></g></svg>`,
   heart:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28 C6 21 2 15 2 10 C2 5 6 2 10 2 C13 2 15 4 16 6 C17 4 19 2 22 2 C26 2 30 5 30 10 C30 15 26 21 16 28 Z" fill="#FF6B8B" stroke="#fff" stroke-width="2.6"/></svg>`
 };
+/* ---------- Phase 13: 활동 선택지 아이콘·문·표정 (전부 순수 SVG) ---------- */
+Object.assign(PET_ICON, {
+  banana:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16 30 C22 70 52 90 86 82 C90 81 92 76 88 73 C58 76 38 58 32 26 C30 20 20 20 17 24 Z" fill="#FFE066"/><path d="M31 32 C36 56 54 72 80 78" fill="none" stroke="#F2C230" stroke-width="4"/><path d="M16 27 C17 20 26 17 32 20 L33 30 C27 28 22 29 18 33 Z" fill="#8A6A36"/><path d="M84 82 C88 81 92 76 88 73 L83 75 Z" fill="#8A6A36"/><path d="M24 40 C27 52 34 62 42 68" fill="none" stroke="#FFF3B0" stroke-width="3.4"/></g></svg>`,
+  sponge:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="36" width="76" height="46" rx="16" fill="#FF8FBF"/><rect x="20" y="44" width="56" height="12" rx="6" fill="#FFC2DE" stroke="none"/><circle cx="78" cy="24" r="9" fill="#D6F1FF"/><circle cx="64" cy="18" r="5.5" fill="#EAF8FF"/><path d="M30 68 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#fff" stroke-width="4"/></g></svg>`,
+  shower:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 20 H44 Q50 20 48 32" fill="none"/><path d="M48 30 C48 20 68 14 80 20 C92 25 96 35 94 44 H48 Z" fill="#8FD0FF"/><rect x="48" y="44" width="46" height="10" rx="5" fill="#5FB6F5"/><path d="M58 64 V74 M72 68 V78 M86 64 V74 M65 84 V90 M79 86 V92" stroke="#3FA8F0" stroke-width="4.4"/></g></svg>`,
+  towel:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><rect x="12" y="32" width="76" height="46" rx="11" fill="#FFE3EC"/><path d="M12 47 H88" stroke="#FF9EC0" stroke-width="6"/><path d="M12 61 H88" stroke="#FF9EC0" stroke-width="6"/><path d="M70 32 V78" stroke="#FFC2D6" stroke-width="4"/><path d="M28 18 l3.4 6.8 6.8 3.4 -6.8 3.4 -3.4 6.8 -3.4 -6.8 -6.8 -3.4 6.8 -3.4z" fill="#FFE066" stroke-width="2.6"/></g></svg>`,
+  bubble:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.2" stroke-linejoin="round"><circle cx="40" cy="60" r="27" fill="#D6F1FF" fill-opacity=".78"/><circle cx="78" cy="32" r="15" fill="#FFE0F0" fill-opacity=".85"/><path d="M26 52 a11 11 0 0 1 9 -9" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M70 26 a6 6 0 0 1 5 -4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g></svg>`,
+  tramp:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="44" cy="64" rx="34" ry="12" fill="#7CC4FF"/><ellipse cx="44" cy="61" rx="23" ry="7" fill="#CDEBFF" stroke="none"/><path d="M16 70 L12 88 M72 70 L76 88 M30 74 L28 90 M58 74 L60 90" fill="none"/><path d="M74 16 V38 M74 38 a6 5 0 1 0 -6 -5" fill="none" stroke="#B07BFF" stroke-width="5"/><circle cx="80" cy="16" r="5" fill="#B07BFF" stroke-width="3.6"/></g></svg>`,
+  tissue:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="34" width="52" height="50" rx="14" fill="#FFFFFF"/><ellipse cx="50" cy="34" rx="26" ry="10" fill="#F2F7FF"/><ellipse cx="50" cy="34" rx="9" ry="4" fill="#C9A470"/><path d="M24 52 H76" stroke="#D9E6F5" stroke-width="4"/><path d="M50 34 C46 22 36 24 40 14 C54 12 60 24 54 34" fill="#FFFFFF"/></g></svg>`,
+  handwash:`<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="36" cy="46" r="17" fill="#D6F1FF"/><circle cx="66" cy="38" r="13" fill="#FFE0F0"/><circle cx="58" cy="68" r="15" fill="#E6F8E0"/><path d="M27 40 a8 8 0 0 1 7 -7" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M60 32 a6 6 0 0 1 5 -5" fill="none" stroke="#fff" stroke-width="3"/><path d="M51 62 a7 7 0 0 1 6 -6" fill="none" stroke="#fff" stroke-width="3"/></g></svg>`
+});
+const PET_TOOL_ICON = { sponge: PET_ICON.sponge, shower: PET_ICON.shower, towel: PET_ICON.towel };
+const PET_GAME_ICON = { ball: petToySvg("#FF8FB3"), bubble: PET_ICON.bubble, jump: PET_ICON.tramp };
+const PET_AFTER_ICON = { tissue: PET_ICON.tissue, handwash: PET_ICON.handwash };
+function petShowerSvg(){
+  return `<svg viewBox="0 0 120 112" aria-hidden="true"><g stroke="#4A3728" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 16 H52 Q64 16 62 34" fill="none"/><path d="M60 30 C60 18 86 12 104 18 C118 23 124 32 122 42 H60 Z" fill="#8FD0FF"/><rect x="60" y="42" width="62" height="13" rx="6.5" fill="#5FB6F5"/><path d="M40 30 Q44 40 40 50" fill="none" stroke="#CFEFFF" stroke-width="4.4"/></g></svg>`;
+}
+function petStreamSvg(){
+  let out = `<svg viewBox="0 0 340 440" preserveAspectRatio="none" aria-hidden="true">`;
+  for(let i = 0; i < 10; i++){
+    const x1 = 118 + (i % 5) * 26 - 10, y1 = -30 - (i % 3) * 30;
+    const x2 = x1 - 36 - (i % 4) * 8, y2 = y1 + 480;
+    out += `<line class="ps-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8FD4FF" stroke-width="${5 + (i % 2) * 2}" stroke-linecap="round" stroke-dasharray="14 22" opacity=".88" style="animation-delay:${(i * 0.06).toFixed(2)}s"/>`;
+  }
+  return out + `</svg>`;
+}
+function petTowelSvg(){
+  return `<svg viewBox="0 0 120 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="12" y="34" width="96" height="54" rx="13" fill="#FFE3EC"/><path d="M12 52 H108" stroke="#FF9EC0" stroke-width="7"/><path d="M12 68 H108" stroke="#FF9EC0" stroke-width="7"/><path d="M88 34 V88" stroke="#FFC2D6" stroke-width="5"/><path d="M28 20 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill="#FFE066" stroke-width="3"/></g></svg>`;
+}
+function petDoorSvg(){
+  return `<div class="pd-frame"><div class="pd-hole"></div><div class="pd-leaf">
+      <div class="pd-win"><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M8 36 Q30 -6 52 36 Z" fill="#CFF0FF"/><circle cx="22" cy="22" r="7" fill="#fff" opacity=".9"/></svg></div>
+      <div class="pd-plate">화장실</div><div class="pd-knob"></div>
+    </div></div>`;
+}
+function petSpeckSvg(kind){
+  return kind === "note"
+    ? `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#4A3728" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M15 30 V9 L31 5 V26" fill="none" stroke="#8B5CF6" stroke-width="5"/><ellipse cx="11" cy="31" rx="6" ry="4.6" fill="#FF8FB3"/><ellipse cx="27" cy="27" rx="6" ry="4.6" fill="#FFD24D"/></g></svg>`
+    : `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 l4.6 9.4 10.4 1.5 -7.5 7.3 1.8 10.3 L16 25.6 6.7 30.5 8.5 20.2 1 12.9 11.4 11.4 Z" fill="#FFE066" stroke="#FFB300" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+}
+/* 영역 색 조회(아이 패치에 덮을 살색) */
+function petSkinNear(pic, x, y){
+  if(!pic) return null;
+  const probe = (px, py) => { for(let i = 0; i < pic.regionPaths.length; i++) if(testCtx.isPointInPath(pic.regionPaths[i], px, py, "evenodd")) return pic.regions[i].base || null; return null; };
+  let c = probe(x, y); if(c) return c;
+  for(const d of [[0,-8],[0,8],[-8,0],[8,0],[0,-16],[0,16],[-16,0],[16,0],[0,-24],[0,24]]){ c = probe(x + d[0], y + d[1]); if(c) return c; }
+  return null;
+}
+/* Phase 13: 표정 오버레이 SVG — 웃는 눈(^^)·감은 눈(‿)·힘주는 눈(><)·냠냠(씹는 입+부푼 볼)·꿀꺽·활짝 웃음 */
+function petFaceSvg(id, vb){
+  const f = PET_FACE[id]; if(!f) return "";
+  const pic = PICTURES.find(x => x.id === id);
+  const L = f.eyes[0], R = f.eyes[1], er = f.er, M = f.mouth;
+  const skinL = petSkinNear(pic, L[0], L[1] - er[1] - 9) || petSkinNear(pic, L[0] - er[0] * 1.8, L[1]) || "#FFF3E2";
+  const skinR = petSkinNear(pic, R[0], R[1] - er[1] - 9) || petSkinNear(pic, R[0] + er[0] * 1.8, R[1]) || skinL;
+  const mSkin = petSkinNear(pic, M[0], M[1] - f.mh - 5) || petSkinNear(pic, M[0], M[1] + f.mh + 6) || skinL;
+  const patch = (E, c) => `<ellipse cx="${E[0]}" cy="${E[1]}" rx="${er[0] + 5}" ry="${er[1] + 5}" fill="${c}"/>`;
+  /* 눈 패치 색이 어두우면(판다 검은 눈두덩) 흰 기호로 그려 또렷하게 */
+  const eyeInk = c => { const h = (c || "").replace("#", ""); if(h.length < 6) return "#4A3728"; const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) < 105 ? "#FFFFFF" : "#4A3728"; };
+  const inkL = eyeInk(skinL), inkR = eyeInk(skinR);
+  const happyL = `<path d="M ${L[0]-er[0]} ${L[1]+er[1]*0.3} Q ${L[0]} ${L[1]-er[1]*1.15} ${L[0]+er[0]} ${L[1]+er[1]*0.3}" fill="none" stroke="${inkL}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round"/>`;
+  const happyR = `<path d="M ${R[0]-er[0]} ${R[1]+er[1]*0.3} Q ${R[0]} ${R[1]-er[1]*1.15} ${R[0]+er[0]} ${R[1]+er[1]*0.3}" fill="none" stroke="${inkR}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round"/>`;
+  const closedL = `<path d="M ${L[0]-er[0]} ${L[1]-er[1]*0.18} Q ${L[0]} ${L[1]+er[1]*0.95} ${L[0]+er[0]} ${L[1]-er[1]*0.18}" fill="none" stroke="${inkL}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round"/>`;
+  const closedR = `<path d="M ${R[0]-er[0]} ${R[1]-er[1]*0.18} Q ${R[0]} ${R[1]+er[1]*0.95} ${R[0]+er[0]} ${R[1]-er[1]*0.18}" fill="none" stroke="${inkR}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round"/>`;
+  const strainL = `<path d="M ${L[0]-er[0]} ${L[1]-er[1]*0.72} L ${L[0]+er[0]*0.85} ${L[1]} L ${L[0]-er[0]} ${L[1]+er[1]*0.72}" fill="none" stroke="${inkL}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const strainR = `<path d="M ${R[0]+er[0]} ${R[1]-er[1]*0.72} L ${R[0]-er[0]*0.85} ${R[1]} L ${R[0]+er[0]} ${R[1]+er[1]*0.72}" fill="none" stroke="${inkR}" stroke-width="${Math.max(5, er[1]*0.3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ck = (sx, cls, sc) => `<ellipse class="${cls || ""}" cx="${(sx > 0 ? R[0] : L[0]) + sx * er[0] * 0.75}" cy="${(sx > 0 ? R[1] : L[1]) + er[1] * 1.45}" rx="${(er[0] * (sc || 0.95)).toFixed(1)}" ry="${(er[0] * 0.6).toFixed(1)}" fill="#FF8FA8" opacity=".82"/>`;
+  const eyesHappy = patch(L, skinL) + happyL + patch(R, skinR) + happyR;
+  const eyesClosed = patch(L, skinL) + closedL + patch(R, skinR) + closedR;
+  const mPatch = `<ellipse cx="${M[0]}" cy="${M[1]}" rx="${f.mw + 4}" ry="${f.mh + 4}" fill="${mSkin}"/>`;
+  const chomp = `<g class="pf-chomp"><ellipse cx="${M[0]}" cy="${M[1]}" rx="${(f.mw * 0.84).toFixed(1)}" ry="${(f.mh * 0.98).toFixed(1)}" fill="#7A3E2E"/><ellipse cx="${M[0]}" cy="${M[1] + f.mh * 0.34}" rx="${(f.mw * 0.52).toFixed(1)}" ry="${(f.mh * 0.42).toFixed(1)}" fill="#FF8FA8"/></g>`;
+  const gulp = `<g class="pf-gulp"><ellipse cx="${M[0]}" cy="${M[1]}" rx="${(f.mw * 0.6).toFixed(1)}" ry="${(f.mh * 0.86).toFixed(1)}" fill="#7A3E2E"/><ellipse cx="${M[0]}" cy="${M[1] + f.mh * 0.25}" rx="${(f.mw * 0.36).toFixed(1)}" ry="${(f.mh * 0.32).toFixed(1)}" fill="#FF8FA8"/></g>`;
+  const smile = `${mPatch}<path d="M ${M[0]-f.mw*0.78} ${M[1]-f.mh*0.5} Q ${M[0]} ${M[1]+f.mh*1.35} ${M[0]+f.mw*0.78} ${M[1]-f.mh*0.5} Q ${M[0]} ${M[1]-f.mh*0.1} ${M[0]-f.mw*0.78} ${M[1]-f.mh*0.5} Z" fill="#7A3E2E"/><ellipse cx="${M[0]}" cy="${M[1]+f.mh*0.42}" rx="${f.mw*0.4}" ry="${f.mh*0.32}" fill="#FF8FA8"/>`;
+  const wavy = `<path d="M ${M[0]-f.mw*0.9} ${M[1]} q ${f.mw*0.3} -${f.mh*0.75} ${f.mw*0.6} 0 t ${f.mw*0.6} 0 t ${f.mw*0.6} 0" fill="none" stroke="#4A3728" stroke-width="${Math.max(5, f.mh*0.34).toFixed(1)}" stroke-linecap="round"/>`;
+  const sweat = (x, y, d) => `<path class="pf-sweat" style="animation-delay:${d}s" d="M ${x} ${y-13} C ${x+9} ${y-1} ${x+8} ${y+10} ${x} ${y+10} C ${x-8} ${y+10} ${x-9} ${y-1} ${x} ${y-13} Z" fill="#9BDCFF" stroke="#4A90D9" stroke-width="2.6"/>`;
+  const twinkle = (x, y, d) => `<path class="pf-twinkle" style="animation-delay:${d}s" d="M ${x} ${y-16} l 5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#FFE066" stroke="#FFB300" stroke-width="2"/>`;
+  const cx = (L[0] + R[0]) / 2, topY = Math.min(L[1], R[1]) - er[1];
+  const bul = (sx) => `<ellipse class="pf-cheek pf-bulge" cx="${(sx > 0 ? R[0] : L[0]) + sx * er[0] * 0.9}" cy="${(sx > 0 ? R[1] : L[1]) + er[1] * 1.35}" rx="${(er[0] * 1.05).toFixed(1)}" ry="${(er[0] * 0.78).toFixed(1)}" fill="#FF8FA8" opacity=".78"/>`;
+  return `<svg class="pet-face" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="overflow:visible">
+    <g class="pf-g pf-g-happy">${eyesHappy}${ck(-1)}${ck(1)}</g>
+    <g class="pf-g pf-g-closed">${eyesClosed}${ck(-1)}${ck(1)}</g>
+    <g class="pf-g pf-g-strain">${patch(L, skinL)}${strainL}${patch(R, skinR)}${strainR}${ck(-1, "pf-bulge")}${ck(1, "pf-bulge")}${mPatch}${wavy}${sweat(cx - (R[0]-L[0])*0.5 - er[0]*1.9, topY + er[1]*0.2, 0)}${sweat(cx + (R[0]-L[0])*0.5 + er[0]*1.9, topY + er[1]*0.1, 0.35)}</g>
+    <g class="pf-g pf-g-eat">${eyesHappy}${bul(-1)}${bul(1)}${mPatch}${chomp}</g>
+    <g class="pf-g pf-g-gulp">${eyesClosed}${ck(-1)}${ck(1)}${mPatch}${gulp}</g>
+    <g class="pf-g pf-g-smile">${eyesHappy}${ck(-1)}${ck(1)}${smile}${twinkle(L[0] - er[0]*2.3, topY - er[1]*0.4, 0)}${twinkle(R[0] + er[0]*2.4, topY - er[1]*0.7, 0.4)}</g>
+  </svg>`;
+}
+function petHeadSvg(id){
+  petArtInit();
+  const A = PET_ART[id], f = PET_FACE[id];
+  if(!A || !f) return "";
+  const ex0 = Math.min(f.eyes[0][0], f.eyes[1][0]), ex1 = Math.max(f.eyes[0][0], f.eyes[1][0]);
+  const ey = (f.eyes[0][1] + f.eyes[1][1]) / 2;
+  const half = Math.max((ex1 - ex0) / 2 + 54, 112);
+  const cx = (ex0 + ex1) / 2, cy = ey + 6;
+  const vb = `${(cx - half).toFixed(0)} ${(cy - half).toFixed(0)} ${(half * 2).toFixed(0)} ${(half * 2).toFixed(0)}`;
+  return `<svg class="pd-art" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${A.inner}</svg>` + petFaceSvg(id, vb);
+}
 function petSpongeSvg(){
   return `<svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="#4A3728" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="94" cy="16" r="10" fill="#D6F1FF"/><circle cx="76" cy="10" r="6" fill="#EAF8FF"/><rect x="12" y="24" width="96" height="56" rx="22" fill="#FF8FBF"/><rect x="24" y="34" width="72" height="14" rx="7" fill="#FFC2DE" stroke="none"/><path d="M40 64 q8 -7 16 0 q8 7 16 0" fill="none" stroke="#fff" stroke-width="4.4"/><path d="M26 44 l3.4 7 7 3.4 -7 3.4 -3.4 7 -3.4 -7 -7 -3.4 7 -3.4z" fill="#fff" stroke="none" opacity=".9"/></g></svg>`;
 }
@@ -6556,10 +6917,12 @@ function renderPetChar(){
   petArtInit();
   const el = $("petChar");
   el.className = "pet-char";
+  el.style.transform = "";
   el.setAttribute("aria-label", p.name + " 쓰다듬기");
-  el.innerHTML = `<span class="pet-bob" id="petBob">${petSvg(p.id, "pet-art")}</span>`;
+  el.innerHTML = `<span class="pet-bob" id="petBob"><span class="pet-artwrap">${petSvg(p.id, "pet-art")}${petFaceSvg(p.id, PET_ART[p.id].vb)}</span></span>`;
   updatePetGrow();
   updatePetBubble();
+  if(P.faceFx) el.classList.add("fx-" + P.faceFx);
 }
 function renderPetEggs(popId){
   const host = $("petEggs"); if(!host) return;
@@ -6576,20 +6939,28 @@ function updatePetGrow(){
   const xp = petCurXp(), lv = petLevel(xp), pct = Math.round(petProg(xp) * 100);
   const fill = $("petRulerFill"); if(fill) fill.style.height = pct + "%";
   const lvb = $("petLvBadge"); if(lvb) lvb.textContent = "Lv." + lv;
+  const gv = (1 + Math.min(0.3025, 0.055 * (lv - 1))).toFixed(3);
   const art = document.querySelector("#petChar .pet-art");
-  if(art) art.style.setProperty("--grow", (1 + Math.min(0.3025, 0.055 * (lv - 1))).toFixed(3));
+  if(art) art.style.setProperty("--grow", gv);
+  const face = document.querySelector("#petChar .pet-face");
+  if(face) face.style.setProperty("--grow", gv);
   const rl = $("petRuler"); if(rl) rl.setAttribute("aria-label", `성장 게이지 Lv.${lv} ${pct}%`);
 }
 function petWant(){ return PET_WANTS[petCurXp() % PET_WANTS.length]; }
 function updatePetBubble(){
   const b = $("petBubble"); if(!b) return;
   let ico;
-  if(P.action && P.action !== "hatch") ico = (P.action === "feed" && P.foodKind) ? P.foodKind : P.action.replace(":done", "").replace(":eat", "").replace(":flush", "");
-  else ico = petWant();
+  if(P.action && P.action !== "hatch"){
+    if(P.action === "feed") ico = P.foodKind || "feed";
+    else if(P.action === "bath") ico = "bath";
+    else if(P.action === "play") ico = "play";
+    else ico = P.action === "potty" ? "potty" : P.action;
+  }else ico = petWant();
   if(!PET_ICON[ico]) ico = petWant();
   b.dataset.ico = ico;
   b.innerHTML = `<span class="pb-ico">${PET_ICON[ico]}</span>`;
   b.classList.toggle("love", ico === "heart");
+  b.classList.toggle("hide", P.action === "potty");
 }
 function petToast(text){
   const el = $("petToast"); if(!el) return;
@@ -6612,10 +6983,13 @@ function openPet(){
   flashFade();
 }
 function petEnter(){
-  P.action = null; P.bathCount = 0; P.playDone = 0; P.playTotal = 0; P.foodKind = null;
+  P.action = null; P.phase = null; P.pick = null; P.bathCount = 0; P.playDone = 0; P.playTotal = 0; P.foodKind = null;
+  P.afterDone = {}; P.faceFx = null; P.trayGroup = null; P.trayItems = []; P.jumpN = 0; P.bubbleN = 0;
   P.dragFood = null; P.dragSoap = null; P.rubbing = null;
   petLoad();
   $("petAct").innerHTML = ""; $("petFx").innerHTML = ""; $("petConfetti").innerHTML = "";
+  const d = $("petDoor"); if(d){ d.className = "pet-door"; d.innerHTML = ""; }
+  petTrayClose();
   $("petToast").classList.remove("show");
   $("petCare").classList.remove("busy");
   document.querySelectorAll("#petCare .pet-care-btn").forEach(b => b.classList.remove("active"));
@@ -6624,12 +6998,14 @@ function petEnter(){
 function leavePetCleanup(){
   P.timers.forEach(id => clearTimeout(id)); P.timers = [];
   clearTimeout(P.toastTimer); P.toastTimer = 0;
-  P.action = null; P.bathCount = 0; P.dragFood = null; P.dragSoap = null; P.rubbing = null;
-  const act = $("petAct"), fx = $("petFx"), cf = $("petConfetti");
-  if(act) act.innerHTML = ""; if(fx) fx.innerHTML = ""; if(cf) cf.innerHTML = "";
+  P.action = null; P.phase = null; P.pick = null; P.bathCount = 0; P.dragFood = null; P.dragSoap = null; P.rubbing = null; P.faceFx = null;
+  const act = $("petAct"), fx = $("petFx"), cf = $("petConfetti"); if(act) act.innerHTML = ""; if(fx) fx.innerHTML = ""; if(cf) cf.innerHTML = "";
+  const d = $("petDoor"); if(d){ d.className = "pet-door"; d.innerHTML = ""; }
+  petTrayClose();
   const t = $("petToast"); if(t) t.classList.remove("show");
   $("petCare").classList.remove("busy");
   document.querySelectorAll("#petCare .pet-care-btn").forEach(b => b.classList.remove("active"));
+  const ch = $("petChar"); if(ch){ ch.classList.remove("walking", "pet-wiggle", "pet-shake"); ch.style.transform = ""; }
   stopCharSound();
 }
 
@@ -6734,9 +7110,10 @@ function petConfettiBurst(n, x, y){
 /* ---------- 펫 반응/성장 ---------- */
 function petBounce(kind){
   const bob = $("petBob"); if(!bob) return;
-  const cls = kind === "chomp" ? "chomp" : "jump";
-  bob.classList.remove("jump", "chomp"); void bob.offsetWidth; bob.classList.add(cls);
-  setTimeout(() => { if(bob.isConnected) bob.classList.remove(cls); }, 720);
+  const cls = kind === "chomp" ? "chomp" : kind === "gulp" ? "gulp" : kind === "spinjump" ? "spinjump" : "jump";
+  bob.classList.remove("jump", "chomp", "gulp", "spinjump"); void bob.offsetWidth; bob.classList.add(cls);
+  const dur = cls === "spinjump" ? 820 : cls === "gulp" ? 960 : 720;
+  setTimeout(() => { if(bob.isConnected) bob.classList.remove(cls); }, dur);
 }
 function petGainXp(n){
   const before = petCurXp(), xp = before + n;
@@ -6813,142 +7190,275 @@ function hatchEgg(id, btn, p){
   }, 520);
 }
 
-/* ---------- 돌보기 4종 ---------- */
+/* ---------- Phase 13: 돌보기 4종 — 선택 트레이 + 생생한 리액션 ---------- */
+function petSetFace(fx){
+  const ch = $("petChar"); if(!ch) return;
+  ch.classList.remove("fx-happy", "fx-eat", "fx-gulp", "fx-strain", "fx-closed", "fx-smile");
+  P.faceFx = fx || null;
+  if(fx) ch.classList.add("fx-" + fx);
+}
+function petWiggle(on){
+  const ch = $("petChar"); if(!ch) return;
+  ch.classList.toggle("pet-wiggle", !!on);
+}
+function petTrayOpen(group, items, names, icons){
+  P.trayGroup = group; P.trayItems = items.slice();
+  const tray = $("petTray"); if(!tray) return;
+  tray.innerHTML = items.map(id => `<button class="pt-pick" data-pick="${id}" aria-label="${names[id]}" aria-pressed="false"><span class="pp-ico">${icons[id] || ""}</span><span class="pp-lbl">${names[id]}</span></button>`).join("");
+  tray.classList.add("show");
+  $("petCare").classList.add("tray-open");
+}
+function petTrayClose(){
+  const tray = $("petTray");
+  if(tray){ tray.classList.remove("show"); tray.innerHTML = ""; }
+  const care = $("petCare"); if(care) care.classList.remove("tray-open");
+  P.trayGroup = null; P.trayItems = [];
+}
+function petTrayTap(e){
+  const b = e.target.closest ? e.target.closest(".pt-pick") : null;
+  if(!b || !P.action || S.screen !== "pet") return;
+  if(b.classList.contains("done")) return;
+  const id = b.dataset.pick;
+  P.stats.picks++;
+  sfxPop();
+  if(P.trayGroup === "feed" && PET_FOODS.includes(id)) petFeedPick(id);
+  else if(P.trayGroup === "bath" && PET_BATH_TOOLS.includes(id)) petBathPick(id);
+  else if(P.trayGroup === "play" && PET_PLAY_GAMES.includes(id)) petPlayPick(id);
+  else if(P.trayGroup === "after" && PET_AFTERS.includes(id)) petAfterPick(id, b);
+}
+function petPetRect(){
+  const el = $("petChar"); const r = el.getBoundingClientRect();
+  return { left:r.left, top:r.top, width:r.width, height:r.height, cx:r.left + r.width/2, cy:r.top + r.height/2 };
+}
+function petBump(kind){
+  if(kind === "chomp" || kind === "gulp"){ petBounce(kind); }
+  else petBounce(kind || "jump");
+}
 function petCareStart(kind){
   if(P.action || S.screen !== "pet") return;
-  P.action = kind;
+  P.action = kind; P.phase = "pick"; P.pick = null; P.afterDone = {};
   $("petCare").classList.add("busy");
   document.querySelectorAll("#petCare .pet-care-btn").forEach(b => b.classList.toggle("active", b.dataset.care === kind));
-  updatePetBubble();
   sfxTap();
-  if(kind === "feed") startFeed();
-  else if(kind === "bath") startBath();
-  else if(kind === "play") startPlay();
-  else if(kind === "potty") startPotty();
+  if(kind === "feed") petStartFeed();
+  else if(kind === "bath") petStartBath();
+  else if(kind === "play") petStartPlay();
+  else if(kind === "potty") petStartPotty();
+  updatePetBubble();
 }
 function petCareEnd(){
-  P.action = null; P.rubbing = null; P.dragFood = null; P.dragSoap = null;
+  P.action = null; P.phase = null; P.pick = null; P.rubbing = null; P.dragFood = null; P.dragSoap = null;
+  petTrayClose(); petWiggle(false); petStreamOff();
+  const actEl = $("petAct"); if(actEl) actEl.innerHTML = "";
+  if(P.showerTimer){ clearTimeout(P.showerTimer); P.showerTimer = 0; }
   $("petCare").classList.remove("busy");
   document.querySelectorAll("#petCare .pet-care-btn").forEach(b => b.classList.remove("active"));
+  const ch = $("petChar"); if(ch){ ch.classList.remove("walking", "pet-shake", "in-door"); ch.style.transform = ""; }
+  petDoorHide();
   updatePetBubble();
+}
+function petDoorHide(){
+  const d = $("petDoor"); if(d){ d.className = "pet-door"; d.innerHTML = ""; }
 }
 
-/* 1) 밥주기 — 음식(피자·딸기·우유·컵케이크 순환)이 나타나 탭 또는 펫에게 드래그 → 냠냠 */
-function startFeed(){
-  P.foodKind = PET_FOODS[P.foodIdx % PET_FOODS.length]; P.foodIdx++;
-  updatePetBubble();
-  const act = $("petAct");
-  act.innerHTML = `<button class="pet-food" id="petFood" aria-label="${PET_FOOD_NAME[P.foodKind]} 먹여 주기"><span class="pf-art">${PET_ICON[P.foodKind]}</span></button>`;
-  const f = $("petFood");
-  f.addEventListener("pointerdown", onFoodDown);
+/* 1) 🍕 밥주기 — 트레이에서 음식(피자·딸기·우유·컵케이크·바나나) 고르기 → 입으로 날아가 냠냠/꿀꺽 */
+function petStartFeed(){
+  P.phase = "pick"; P.foodKind = null;
+  petTrayOpen("feed", PET_FOODS, PET_FOOD_NAME, PET_ICON);
   sfxPop();
 }
-function onFoodDown(e){
-  if(P.action !== "feed") return;
-  e.preventDefault(); e.stopPropagation();
-  const f = $("petFood"); if(!f) return;
-  const r = f.getBoundingClientRect();
-  P.dragFood = { id:e.pointerId, offX:e.clientX - (r.left + r.width / 2), offY:e.clientY - (r.top + r.height / 2), sx:e.clientX, sy:e.clientY, moved:false };
-}
-function moveFoodTo(x, y){
-  const f = $("petFood"); if(!f || !P.dragFood) return;
-  f.style.left = (x - P.dragFood.offX) + "px";
-  f.style.top = (y - P.dragFood.offY) + "px";
-  f.style.bottom = "auto";
-}
-function doFeed(){
-  if(P.action !== "feed") return;
-  P.action = "feed:done";
-  const f = $("petFood");
-  const pr = $("petChar").getBoundingClientRect();
-  if(f){
-    f.classList.remove("drag");
-    f.classList.add("eaten");
-    f.style.left = (pr.left + pr.width * 0.5) + "px";
-    f.style.top = (pr.top + pr.height * 0.62) + "px";
-    f.style.bottom = "auto";
-    petLater(() => { const ff = $("petFood"); if(ff) ff.remove(); }, 300);
-  }
+function petFeedPick(id){
+  P.pick = id; P.foodKind = id; P.phase = "eat"; P.stats.lastPick = id;
+  petTrayClose();
+  updatePetBubble();
   sfxChomp();
-  petBounce("chomp");
-  petHearts(pr.left + pr.width / 2, pr.top + pr.height * 0.3, 4);
-  petStars(pr.left + pr.width / 2, pr.top + pr.height * 0.36, 5);
-  P.stats.feed++;
+  petSetFace(id === "milk" ? "gulp" : "eat");
+  const act = $("petAct");
+  act.innerHTML = `<span class="pet-fly" id="petFly"><span class="pf-art">${PET_ICON[id]}</span></span>`;
+  const fly = $("petFly"); if(!fly){ petFeedReact(id); return; }
+  const tr = fly.getBoundingClientRect();
+  const ar = document.querySelector("#petChar .pet-art").getBoundingClientRect();
+  const A = PET_ART[P.cur], f = PET_FACE[P.cur] || { mouth:[384, 380] };
+  const mx = ar.left + (f.mouth[0] - A.x0) / A.w * ar.width;
+  const my = ar.top + (f.mouth[1] - A.y0) / A.h * ar.height;
+  fly.style.left = (tr.left + tr.width / 2) + "px"; fly.style.top = (tr.top + tr.height / 2) + "px";
+  requestAnimationFrame(() => { fly.classList.add("go"); fly.style.left = mx + "px"; fly.style.top = my + "px"; });
+  petLater(() => { const ff = $("petFly"); if(ff){ ff.classList.add("eaten"); petLater(() => { const f2 = $("petFly"); if(f2) f2.remove(); }, 220); } }, 440);
+  petLater(() => petFeedReact(id), 560);
+}
+function petFeedReact(id){
+  if(P.action !== "feed" || P.phase !== "eat") return;
+  P.phase = "done";
+  const R = PET_FEED_REACT[id] || PET_FEED_REACT.pizza;
+  const pr = petPetRect();
+  petSetFace(id === "milk" ? "gulp" : "eat");
+  if(id === "milk"){
+    petBounce("gulp");
+    playTone(392, 0.09, "sine", 0.09, 0, 262); playTone(330, 0.1, "sine", 0.09, 0.18, 220); playTone(294, 0.12, "sine", 0.09, 0.36, 196);
+  }else{
+    petBounce("chomp");
+    sfxChomp();
+    if(id === "pizza" || id === "cupcake") petLater(sfxChomp, 270);
+    if(id === "banana") petLater(() => petBounce("jump"), 300);
+  }
+  petHearts(pr.cx, pr.top + pr.height * 0.3, R.hearts);
+  petStars(pr.cx, pr.top + pr.height * 0.36, R.stars);
+  if(R.confetti) petConfettiBurst(R.confetti, pr.cx, pr.top + pr.height * 0.42);
+  P.stats.feed++; P.stats.foods[id] = (P.stats.foods[id] || 0) + 1;
   const lvUp = petGainXp(1);
-  if(!lvUp) petToast(["냠냠! 맛있어!", "냠냠! 냠냠!", "맛있어요!"][P.stats.feed % 3]);
-  petCareEnd();
+  if(!lvUp) petToast(R.text);
+  petLater(() => { petSetFace(null); petCareEnd(); }, 1150);
 }
 
-/* 2) 목욕하기 — 분홍 비누 스펀지로 문지르거나 탭할 때마다 큰 비누거품 팡팡(5회 → 반짝 완료) */
-function startBath(){
-  P.bathCount = 0;
-  const act = $("petAct");
-  act.innerHTML = `<button class="pet-soap" id="petSoap" aria-label="분홍 비누 스펀지로 문지르기"><span class="ps-art">${petSpongeSvg()}</span></button>`;
-  const s = $("petSoap");
-  s.addEventListener("pointerdown", onSoapDown);
+/* 2) 🛁 목욕하기 — 트레이에서 도구(비누 스펀지·샤워기·수건) 고르기 → 찡긋 웃는 눈으로 흔들흔들 → 뽀송 완료 */
+function petStartBath(){
+  P.phase = "pick"; P.bathCount = 0;
+  petTrayOpen("bath", PET_BATH_TOOLS, PET_BATH_NAME, PET_TOOL_ICON);
   sfxPop();
 }
-function onSoapDown(e){
-  if(P.action !== "bath") return;
-  e.preventDefault(); e.stopPropagation();
-  const s = $("petSoap"); if(!s) return;
-  const r = s.getBoundingClientRect();
-  P.dragSoap = { id:e.pointerId, offX:e.clientX - (r.left + r.width / 2), offY:e.clientY - (r.top + r.height / 2), sx:e.clientX, sy:e.clientY, moved:false };
-  P.rubbing = e.pointerId;
-  petRubAt(e.clientX, e.clientY, true);
+function petStreamOn(on){
+  const s = $("petStream"); if(s) s.classList.toggle("on", !!on);
+  const sh = $("petShower"); if(sh) sh.classList.toggle("on", !!on);
 }
-function insidePet(x, y){
-  const el = $("petChar"); if(!el) return false;
-  const r = el.getBoundingClientRect(), pad = 24;
-  return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+function petStreamOff(){ petStreamOn(false); }
+function petBathPick(id){
+  P.pick = id; P.phase = id; P.bathCount = 0; P.stats.lastPick = id;
+  petTrayClose();
+  updatePetBubble();
+  const act = $("petAct");
+  sfxPop();
+  if(id === "sponge"){
+    act.innerHTML = `<button class="pet-soap" id="petSoap" aria-label="분홍 비누 스펀지로 문지르기"><span class="ps-art">${petSpongeSvg()}</span></button>`;
+    $("petSoap").addEventListener("pointerdown", onSoapDown);
+  }else if(id === "shower"){
+    act.innerHTML = `<span class="pet-stream" id="petStream" aria-hidden="true">${petStreamSvg()}</span><button class="pet-shower" id="petShower" aria-label="샤워기 틀기"><span class="pwh-art">${petShowerSvg()}</span></button>`;
+    $("petShower").addEventListener("pointerdown", onShowerDown);
+  }else{
+    act.innerHTML = `<button class="pet-towel" id="petTowel" aria-label="수건으로 닦기"><span class="ptw-art">${petTowelSvg()}</span></button>`;
+    $("petTowel").addEventListener("pointerdown", onTowelDown);
+  }
+  petSetFace(id === "shower" ? "closed" : "happy");
+  petWiggle(true);
 }
-function petRubAt(x, y, force){
+function petBathRubDone(){
   if(P.action !== "bath") return;
+  if(P.phase !== "sponge" && P.phase !== "shower" && P.phase !== "towel") return;
+  if(P.bathCount >= 5) finishBath();
+}
+function petBathRubAt(x, y, force){
+  if(P.action !== "bath") return;
+  if(P.phase !== "sponge" && P.phase !== "shower" && P.phase !== "towel") return;
   const now = performance.now();
   if(!force && now - P.lastRubT < 110) return;
   P.lastRubT = now;
   P.bathCount++; P.stats.rubs++;
   sfxBubble();
-  const pr = $("petChar").getBoundingClientRect();
-  if(insidePet(x, y)){
-    petBubbleRing(pr, 1, x, y);
-    if(Math.random() < 0.85) petBubbleRing(pr, 1, x, y);
+  const pr = petPetRect();
+  if(P.phase === "shower"){
+    petStreamOn(true);
+    if(P.showerTimer) clearTimeout(P.showerTimer);
+    P.showerTimer = setTimeout(() => { if(P.phase === "shower") petStreamOn(false); }, 620);
+    for(let i = 0; i < 2; i++) petBubbleAt(pr.left + pr.width * (0.2 + Math.random() * 0.6), pr.top + pr.height * (0.3 + Math.random() * 0.5));
+  }else if(P.phase === "towel"){
+    petStars(x, y - 4, 2); sfxSparkle();
+    if(Math.random() < 0.6) petBubbleAt(pr.left + pr.width * (0.2 + Math.random() * 0.6), pr.top + pr.height * (0.26 + Math.random() * 0.4));
   }else{
-    /* 비누 스펀지 탭 → 거품은 펫 몸 둘레에서 팡팡(스펀지가 가려지지 않게) */
-    petBubbleRing(pr, 1);
-    if(Math.random() < 0.9) petBubbleRing(pr, 1);
+    if(insidePet(x, y)){ petBubbleRing(pr, 1, x, y); if(Math.random() < 0.85) petBubbleRing(pr, 1, x, y); }
+    else { petBubbleRing(pr, 1); if(Math.random() < 0.9) petBubbleRing(pr, 1); }
   }
-  if(P.bathCount >= 5) finishBath();
+  petBathRubDone();
 }
 function finishBath(){
   if(P.action !== "bath") return;
-  P.action = "bath:done"; P.rubbing = null; P.dragSoap = null;
-  const soap = $("petSoap"); if(soap){ soap.classList.add("done"); petLater(() => { const s = $("petSoap"); if(s) s.remove(); }, 420); }
-  const pr = $("petChar").getBoundingClientRect();
+  const prev = P.phase;
+  P.phase = "done";
+  petWiggle(false); petStreamOff();
+  if(P.showerTimer){ clearTimeout(P.showerTimer); P.showerTimer = 0; }
+  ["petSoap", "petShower", "petTowel"].forEach(i => { const e = $(i); if(e){ e.classList.add("done"); petLater(() => { const e2 = $(i); if(e2) e2.remove(); }, 420); } });
+  petLater(() => { const st = $("petStream"); if(st) st.remove(); }, 420);
+  const pr = petPetRect();
+  petSetFace("smile");
   for(let i = 0; i < 6; i++) petBubbleAt(pr.left + pr.width * (0.14 + Math.random() * 0.72), pr.top + pr.height * (0.18 + Math.random() * 0.6));
-  petStars(pr.left + pr.width / 2, pr.top + pr.height * 0.32, 8);
-  petHearts(pr.left + pr.width / 2, pr.top + pr.height * 0.36, 4);
-  petConfettiBurst(16, pr.left + pr.width / 2, pr.top + pr.height * 0.42);
+  petStars(pr.cx, pr.top + pr.height * 0.32, 8);
+  petHearts(pr.cx, pr.top + pr.height * 0.36, 4);
+  petConfettiBurst(16, pr.cx, pr.top + pr.height * 0.42);
   petBounce("jump");
   sfxSparkleArp();
-  P.stats.bath++;
+  P.stats.bath++; P.stats.bathTools[prev] = (P.stats.bathTools[prev] || 0) + 1;
   const lvUp = petGainXp(1);
-  if(!lvUp) petToast("반짝반짝! 깨끗해졌어요!");
-  petCareEnd();
+  if(!lvUp) petToast(prev === "shower" ? "쏴아~ 뽀송뽀송! 깨끗해졌어요!" : prev === "towel" ? "뽀송뽀송! 반짝반짝!" : "반짝반짝! 깨끗해졌어요!");
+  petLater(() => { petSetFace(null); petCareEnd(); }, 1200);
 }
 
-/* 3) 놀아주기 — 공 4개가 통통 떠오르면 톡톡 터뜨리기 → 신나게 점프 */
-function startPlay(){
-  P.playTotal = 4; P.playDone = 0;
-  const act = $("petAct");
-  act.innerHTML = PET_TOY_POS.map((t, i) => `<button class="pet-toy" data-toy="${i}" style="left:calc(var(--pet-cx) + ${t[0]}dvh); top:${t[1]}%" aria-label="공 터뜨리기"><span class="pt-art">${petToySvg(PET_TOY_COL[i])}</span></button>`).join("");
-  act.querySelectorAll(".pet-toy").forEach(b => b.addEventListener("pointerdown", onToyTap));
+/* 3) 🎮 놀아주기 — 트레이에서 놀이(공놀이·비눗방울·트램폴린) 고르기 → 신난 표정·점프·음표 */
+function petStartPlay(){
+  P.phase = "pick"; P.playDone = 0; P.playTotal = 4; P.jumpN = 0; P.bubbleN = 0;
+  petTrayOpen("play", PET_PLAY_GAMES, PET_PLAY_NAME, PET_GAME_ICON);
   sfxPop();
+}
+function petPlayPick(id){
+  P.pick = id; P.phase = id; P.playDone = 0; P.stats.lastPick = id;
+  petTrayClose();
+  updatePetBubble();
+  const act = $("petAct");
+  sfxPop();
+  petSetFace("happy");
+  if(id === "ball"){
+    P.playTotal = 4;
+    act.innerHTML = PET_TOY_POS.map((t, i) => `<button class="pet-toy" data-toy="${i}" style="left:calc(var(--pet-cx) + ${t[0]}dvh); top:${t[1]}%" aria-label="공 터뜨리기"><span class="pt-art">${petToySvg(PET_TOY_COL[i])}</span></button>`).join("");
+    act.querySelectorAll(".pet-toy").forEach(b => b.addEventListener("pointerdown", onToyTap));
+    petBounce("jump");
+  }else if(id === "bubble"){
+    P.playTotal = 4;
+    const pos = [[-24, 38], [-10, 24], [14, 30], [25, 46]];
+    act.innerHTML = pos.map((t, i) => `<button class="pet-bubl" data-bubl="${i}" style="left:calc(var(--pet-cx) + ${t[0]}dvh); top:${t[1]}%" aria-label="비눗방울 터뜨리기"><span class="pb-art">${PET_ICON.bubble}</span></button>`).join("");
+    act.querySelectorAll(".pet-bubl").forEach(b => b.addEventListener("pointerdown", onBubbleTap));
+    sfxBubble();
+  }else{
+    P.playTotal = 4;
+    act.innerHTML = `<button class="pet-tramp" id="petJumpBtn" aria-label="트램폴린 점프!"><svg viewBox="0 0 240 92" aria-hidden="true"><g stroke="#4A3728" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="120" cy="40" rx="104" ry="26" fill="#7CC4FF"/><ellipse cx="120" cy="34" rx="76" ry="15" fill="#CDEBFF" stroke="none"/><path d="M30 56 L22 86 M210 56 L218 86 M72 62 L68 88 M168 62 L172 88" fill="none"/></g><text x="120" y="46" text-anchor="middle" font-size="26" font-weight="900" fill="#1B4E8A">톡톡! 점프</text></svg></button>`;
+    $("petJumpBtn").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); petJumpTap(); });
+    // 트램폴린(또는 펫)을 누를 때마다 빙글 점프!
+    petBounce("jump");
+  }
+}
+function onBubbleTap(e){
+  e.preventDefault(); e.stopPropagation();
+  if(P.action !== "play" || P.phase !== "bubble") return;
+  const b = e.currentTarget; if(!b || b.classList.contains("pop")) return;
+  b.classList.add("pop");
+  const r = b.getBoundingClientRect();
+  sfxPop(); sfxSparkle();
+  petStars(r.left + r.width / 2, r.top + r.height / 2, 5);
+  petBubbleAt(r.left + r.width / 2, r.top + r.height / 2);
+  P.playDone++; P.stats.bubbles++; P.stats.pops++;
   petBounce("jump");
+  petLater(() => { if(b.isConnected) b.remove(); }, 300);
+  if(P.playDone >= P.playTotal) finishPlay();
+}
+function petJumpTap(){
+  if(P.action !== "play" || P.phase !== "jump") return;
+  P.jumpN++; P.playDone++; P.stats.jumps++;
+  petBounce("spinjump");
+  const tr = $("petJumpBtn"); if(tr){ tr.classList.remove("bounce"); void tr.offsetWidth; tr.classList.add("bounce"); }
+  [0, 1, 2].forEach(i => playTone([523, 659, 784, 988][ (P.jumpN + i) % 4 ], 0.09, "triangle", 0.085, i * 0.06, null));
+  const pr = petPetRect();
+  for(let i = 0; i < 3; i++){
+    const el = petFxEl("pet-note"); if(!el) break;
+    el.style.setProperty("--sz", (3.6 + Math.random() * 2.2).toFixed(1) + "dvh");
+    el.style.setProperty("--dx", ((Math.random() * 2 - 1) * 9).toFixed(0) + "dvh");
+    el.style.setProperty("--rt", ((Math.random() * 2 - 1) * 30).toFixed(0) + "deg");
+    el.style.left = (pr.left + pr.width * (0.2 + Math.random() * 0.6)) + "px";
+    el.style.top = (pr.top + pr.height * (0.2 + Math.random() * 0.2)) + "px";
+    el.innerHTML = petSpeckSvg("note");
+    setTimeout(() => el.remove(), 1100);
+  }
+  petStars(pr.cx, pr.top + pr.height * 0.3, 4);
+  if(P.playDone >= P.playTotal) finishPlay();
 }
 function onToyTap(e){
   e.preventDefault(); e.stopPropagation();
-  if(P.action !== "play") return;
+  if(P.action !== "play" || P.phase !== "ball") return;
   const b = e.currentTarget; if(!b || b.classList.contains("pop")) return;
   b.classList.add("pop");
   const r = b.getBoundingClientRect();
@@ -6961,56 +7471,155 @@ function onToyTap(e){
 }
 function finishPlay(){
   if(P.action !== "play") return;
-  P.action = "play:done";
-  const pr = $("petChar").getBoundingClientRect();
-  petConfettiBurst(24, pr.left + pr.width / 2, pr.top + pr.height * 0.4);
-  petHearts(pr.left + pr.width / 2, pr.top + pr.height * 0.3, 5);
+  const prev = P.phase;
+  P.phase = "done";
+  const pr = petPetRect();
+  petSetFace("smile");
+  petConfettiBurst(24, pr.cx, pr.top + pr.height * 0.4);
+  petHearts(pr.cx, pr.top + pr.height * 0.3, 5);
+  petStars(pr.cx, pr.top + pr.height * 0.34, 5);
   sfxWin();
-  P.stats.play++;
+  P.stats.play++; P.stats.games[prev] = (P.stats.games[prev] || 0) + 1;
   const lvUp = petGainXp(1);
-  if(!lvUp) petToast("신나게 놀았어요!");
-  petCareEnd();
+  if(!lvUp) petToast(prev === "bubble" ? "비눗방울 팡팡! 신나요!" : prev === "jump" ? "점프 점프! 신나요!" : "신나게 놀았어요!");
+  petLater(() => { petSetFace(null); petCareEnd(); }, 1150);
 }
 
-/* 4) 화장실 — 보라 변기 등장 → 끄응~ → 물 내림 + 성공 반짝 */
-function startPotty(){
-  const act = $("petAct");
-  act.innerHTML = `<button class="pet-potty" id="petPotty" aria-label="보라색 변기">${petPottySvg()}</button>`;
-  const pt = $("petPotty");
-  pt.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); });
+/* 4) 🚽 화장실 — 문으로 총총 → 문 닫힘 → 문 위 창에 힘주는 응가 표정(><·발그레·땀·"끄응…!") → 퐁! 물 내림 → 문 활짝 → 휴지/손 씻기 */
+function petStartPotty(){
+  P.phase = "walk"; P.pick = null; P.afterDone = {};
+  const door = $("petDoor");
+  if(door){ door.className = "pet-door show"; door.innerHTML = petDoorSvg(); }
+  updatePetBubble();
   sfxPop();
-  petBounce("jump");
-  const bob = $("petBob"); if(bob) setTimeout(() => { const b2 = $("petBob"); if(b2 && P.action === "potty" && !b2.classList.contains("jump")) b2.classList.add("potty"); }, 640);
+  const ch = $("petChar");
+  if(ch){ ch.classList.add("walking"); requestAnimationFrame(() => { ch.style.transform = "translateX(-22dvh) scale(.84)"; ch.classList.add("walk-step"); }); }
+  petLater(() => { if(P.action === "potty" && P.phase === "walk"){ const d = $("petDoor"); if(d) d.classList.add("closed"); const c = $("petChar"); if(c) c.classList.add("in-door"); sfxTap(); P.phase = "strain"; petPottyStrain(); } }, 960);
+}
+function petPottyStrain(){
+  if(P.action !== "potty" || P.phase !== "strain") return;
+  const door = $("petDoor"); if(!door) return;
+  door.classList.add("shake");
+  const say = document.createElement("div"); say.className = "pd-say"; say.id = "pottySay";
+  say.innerHTML = `<div class="pd-face fx-strain" id="pottyFace">${petHeadSvg(P.cur)}</div><div class="pd-say-txt">끄응…!</div>`;
+  door.appendChild(say);
+  petSetFace("strain");
+  playTone(180, 0.25, "sawtooth", 0.05, 0, 140); playTone(160, 0.25, "triangle", 0.06, 0.3, 120); playTone(170, 0.3, "triangle", 0.06, 0.6, 130);
+  petToast("끄응…!");
+  petLater(() => { if(P.action === "potty" && P.phase === "strain"){ P.phase = "flush"; petPottyFlush(); } }, 1750);
+}
+function petPottyFlush(){
+  if(P.action !== "potty" || P.phase !== "flush") return;
+  const door = $("petDoor"); if(!door) return;
+  door.classList.remove("shake"); door.classList.add("flush");
+  const say = $("pottySay"); if(say) say.innerHTML = `<div class="pd-pop">퐁!</div>`;
+  sfxFlush();
+  const dr = door.getBoundingClientRect();
+  petStars(dr.left + dr.width / 2, dr.top + dr.height * 0.3, 7);
+  petHearts(dr.left + dr.width / 2, dr.top + dr.height * 0.2, 3);
+  petConfettiBurst(10, dr.left + dr.width / 2, dr.top + dr.height * 0.4);
+  petToast("퐁! 성공이에요!");
+  petLater(() => { if(P.action === "potty" && P.phase === "flush"){ P.phase = "out"; petPottyOut(); } }, 700);
+}
+function petPottyOut(){
+  if(P.action !== "potty" || P.phase !== "out") return;
+  const door = $("petDoor"); if(door) door.classList.remove("flush", "shake", "closed");
+  const say = $("pottySay"); if(say) say.remove();
+  const ch = $("petChar");
+  P.phase = "out";
+  petSetFace("smile");
+  if(ch){
+    ch.classList.remove("in-door");
+    ch.classList.add("walking"); ch.classList.remove("walk-step");
+    requestAnimationFrame(() => { ch.style.transform = "translateX(0) scale(1)"; });
+  }
   petLater(() => {
     if(P.action !== "potty") return;
-    P.action = "potty:flush";
-    const b2 = $("petBob"); if(b2) b2.classList.remove("potty");
-    const p = $("petPotty"); if(p) p.classList.add("flush");
-    sfxFlush();
-    const pr = $("petChar").getBoundingClientRect();
-    const qr = p ? p.getBoundingClientRect() : pr;
-    petStars(qr.left + qr.width / 2, qr.top + qr.height * 0.3, 6);
-    petHearts(pr.left + pr.width / 2, pr.top + pr.height * 0.3, 4);
-    petConfettiBurst(16, pr.left + pr.width / 2, pr.top + pr.height * 0.42);
+    if(ch){ ch.classList.remove("walking"); ch.style.transform = ""; }
+    P.phase = "after"; P.afterDone = {};
     P.stats.potty++;
-    petBounce("jump");
-    sfxSparkleArp();
-    const lvUp = petGainXp(1);
-    if(!lvUp) petToast("쉬야 성공! 반짝반짝!");
-    petLater(() => { const pp = $("petPotty"); if(pp) pp.remove(); petCareEnd(); }, 760);
-  }, 1300);
+    petBounce("jump"); sfxSparkleArp();
+    const pr = petPetRect();
+    petHearts(pr.cx, pr.top + pr.height * 0.32, 4);
+    petToast("시원해졌어요! 이제 닦고 씻어요~");
+    petDoorHide();
+    petTrayOpen("after", PET_AFTERS, PET_AFTER_NAME, PET_AFTER_ICON);
+  }, 860);
+}
+function petAfterPick(id, btn){
+  if(P.phase !== "after" || P.afterDone[id]) return;
+  P.afterDone[id] = true; P.stats.afters++;
+  if(btn){ btn.classList.add("done"); btn.setAttribute("aria-pressed", "true"); }
+  const pr = petPetRect();
+  petSetFace("happy");
+  if(id === "tissue"){
+    petToast("쓱싹쓱싹! 휴지로 닦았어요!");
+    sfxSparkle();
+    const el = petFxEl("pet-note"); if(el){ el.style.setProperty("--sz", "4.2dvh"); el.style.left = pr.cx + "px"; el.style.top = (pr.top + pr.height * 0.3) + "px"; el.innerHTML = PET_ICON.tissue; setTimeout(() => el.remove(), 1100); }
+    for(let i = 0; i < 4; i++) petStars(pr.left + pr.width * (0.25 + Math.random() * 0.5), pr.top + pr.height * (0.3 + Math.random() * 0.35), 1);
+  }else{
+    petToast("비누 거품으로 손 씻기! 반짝반짝!");
+    sfxBubble();
+    for(let i = 0; i < 5; i++) petBubbleAt(pr.left + pr.width * (0.16 + Math.random() * 0.68), pr.top + pr.height * (0.24 + Math.random() * 0.46));
+    petStars(pr.cx, pr.top + pr.height * 0.34, 4);
+  }
+  petLater(() => {
+    if(P.action !== "potty") return;
+    petSetFace("smile");
+    if(P.afterDone.tissue && P.afterDone.handwash) petPottyFinish();
+    else { P.phase = "after"; petToast(id === "tissue" ? "이제 손도 씻어요!" : "휴지로도 닦아요!"); }
+  }, 650);
+}
+function petPottyFinish(){
+  P.phase = "done";
+  petTrayClose();
+  petSetFace("smile");
+  const pr = petPetRect();
+  petConfettiBurst(22, pr.cx, pr.top + pr.height * 0.4);
+  petHearts(pr.cx, pr.top + pr.height * 0.3, 5);
+  petStars(pr.cx, pr.top + pr.height * 0.34, 6);
+  sfxWin();
+  P.stats.pottyDone++; P.stats.lastPick = "potty";
+  const lvUp = petGainXp(1);
+  if(!lvUp) petToast("시원해요! 성공!");
+  petLater(() => { petSetFace(null); petCareEnd(); }, 1200);
 }
 
-/* ---------- 포인터 처리(펫 탭·목욕 문지르기·음식 드래그) ---------- */
+/* ---------- 포인터 처리(펫 탭·목욕 문지르기·샤워기/수건·점프) ---------- */
+function onSoapDown(e){
+  if(P.action !== "bath" || P.phase !== "sponge") return;
+  e.preventDefault(); e.stopPropagation();
+  const s = $("petSoap"); if(!s) return;
+  const r = s.getBoundingClientRect();
+  P.dragSoap = { id:e.pointerId, offX:e.clientX - (r.left + r.width / 2), offY:e.clientY - (r.top + r.height / 2), sx:e.clientX, sy:e.clientY, moved:false };
+  P.rubbing = e.pointerId;
+  petBathRubAt(e.clientX, e.clientY, true);
+}
+function onShowerDown(e){
+  if(P.action !== "bath" || P.phase !== "shower") return;
+  e.preventDefault(); e.stopPropagation();
+  petBathRubAt(e.clientX, e.clientY, true);
+  petLater(() => { if(P.phase === "shower") petStreamOff(); }, 640);
+}
+function onTowelDown(e){
+  if(P.action !== "bath" || P.phase !== "towel") return;
+  e.preventDefault(); e.stopPropagation();
+  petBathRubAt(e.clientX, e.clientY, true);
+}
+function insidePet(x, y){
+  const el = $("petChar"); if(!el) return false;
+  const r = el.getBoundingClientRect(), pad = 24;
+  return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+}
 function onPetDown(e){
   if(S.screen !== "pet") return;
   if(P.action === "bath"){
-    e.preventDefault();
-    P.rubbing = e.pointerId;
-    petRubAt(e.clientX, e.clientY, true);
+    if(P.phase === "sponge"){ e.preventDefault(); P.rubbing = e.pointerId; petBathRubAt(e.clientX, e.clientY, true); return; }
+    if(P.phase === "shower"){ onShowerDown(e); return; }
+    if(P.phase === "towel"){ onTowelDown(e); return; }
     return;
   }
-  if(P.action === "feed"){ doFeed(); return; }
+  if(P.action === "play" && P.phase === "jump"){ e.preventDefault(); petJumpTap(); return; }
   if(P.action) return;
   petTalk();
 }
@@ -7026,16 +7635,22 @@ function onPetPointerMove(e){
     if(P.dragSoap.moved){
       const s = $("petSoap");
       if(s){ s.style.left = (e.clientX - P.dragSoap.offX) + "px"; s.style.top = (e.clientY - P.dragSoap.offY) + "px"; s.style.bottom = "auto"; }
-      if(insidePet(e.clientX, e.clientY)) petRubAt(e.clientX, e.clientY);
+      if(insidePet(e.clientX, e.clientY)) petBathRubAt(e.clientX, e.clientY);
     }
     return;
   }
-  if(P.rubbing === e.pointerId && P.action === "bath" && insidePet(e.clientX, e.clientY)) petRubAt(e.clientX, e.clientY);
+  if(P.rubbing === e.pointerId && P.action === "bath" && P.phase === "sponge" && insidePet(e.clientX, e.clientY)) petBathRubAt(e.clientX, e.clientY);
 }
 function onPetPointerUp(e){
-  if(P.dragFood && e.pointerId === P.dragFood.id){ P.dragFood = null; doFeed(); return; }
+  if(P.dragFood && e.pointerId === P.dragFood.id){ P.dragFood = null; return; }
   if(P.dragSoap && e.pointerId === P.dragSoap.id){ P.dragSoap = null; if(P.rubbing === e.pointerId) P.rubbing = null; return; }
   if(P.rubbing === e.pointerId) P.rubbing = null;
+}
+function moveFoodTo(x, y){
+  const f = $("petFood"); if(!f || !P.dragFood) return;
+  f.style.left = (x - P.dragFood.offX) + "px";
+  f.style.top = (y - P.dragFood.offY) + "px";
+  f.style.bottom = "auto";
 }
 
 /* ---------- 진단(읽기 전용) ---------- */
@@ -7056,6 +7671,16 @@ function petInfoReadOnly(){
     bubbles: document.querySelectorAll("#petFx .pet-bubblegum").length, hearts: document.querySelectorAll("#petFx .pet-heart").length,
     toys: document.querySelectorAll("#petAct .pet-toy").length, toysLeft: document.querySelectorAll("#petAct .pet-toy:not(.pop)").length,
     foodShown: !!$("petFood"), soapShown: !!$("petSoap"), pottyShown: !!$("petPotty"), confetti: document.querySelectorAll("#petConfetti .pet-conf").length,
+    /* Phase 13: 다중 선택 트레이·표정·문·리액션 진단 */
+    phase: P.phase, pick: P.pick, faceFx: P.faceFx, foodFly: !!$("petFly"),
+    trayShown: !!($("petTray") && $("petTray").classList.contains("show")), trayGroup: P.trayGroup || null,
+    trayItems: [...document.querySelectorAll("#petTray .pt-pick")].map(b => b.dataset.pick + (b.classList.contains("done") ? ":done" : "")),
+    showerShown: !!$("petShower"), showerOn: !!($("petShower") && $("petShower").classList.contains("on")), streamOn: !!($("petStream") && $("petStream").classList.contains("on")),
+    towelShown: !!$("petTowel"), trampShown: !!$("petJumpBtn"), bublLeft: document.querySelectorAll("#petAct .pet-bubl:not(.pop)").length, notes: document.querySelectorAll("#petFx .pet-note").length,
+    doorShown: !!($("petDoor") && $("petDoor").classList.contains("show")), doorClosed: !!($("petDoor") && $("petDoor").classList.contains("closed")),
+    doorShake: !!($("petDoor") && $("petDoor").classList.contains("shake")), doorFlush: !!($("petDoor") && $("petDoor").classList.contains("flush")),
+    sayTxt: $("pottySay") ? $("pottySay").textContent : "", sayFace: !!$("pottyFace"), afterDone: Object.assign({}, P.afterDone), jumpN: P.jumpN,
+    petClass: $("petChar") ? $("petChar").className : "", petTransform: $("petChar") ? $("petChar").style.transform : "",
     want: petWant(), bubbleIco: $("petBubble") ? ($("petBubble").dataset.ico || "") : "", toast: $("petToast") ? $("petToast").textContent : "",
     toastShown: $("petToast") ? $("petToast").classList.contains("show") : false,
     stats: Object.assign({}, P.stats), saved: lsGet(PET_KEY), timers: P.timers.length, bgmOn, sfxOn,
@@ -7072,6 +7697,7 @@ function petInfoReadOnly(){
     care.innerHTML = PET_CARE_DEFS.map(c => `<button class="pet-care-btn ${c.id}" data-care="${c.id}" aria-label="${c.name}"><span class="pc-ico">${PET_ICON[c.id]}</span><span class="pc-lbl">${c.name}</span></button>`).join("");
     care.addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".pet-care-btn") : null; if(!b || P.action) return; petCareStart(b.dataset.care); });
   }
+  const tray = $("petTray"); if(tray) tray.addEventListener("click", petTrayTap);
   $("btnPetHome").onclick = () => { sfxTap(); setScreen("hub"); renderHub(); flashFade(); };
   $("petChar").addEventListener("pointerdown", onPetDown);
   $("petEggs").addEventListener("click", onEggTap);
