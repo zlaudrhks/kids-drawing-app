@@ -44,7 +44,7 @@
 
 - **가로 일러스트 SVG 카드 5종**(`viewBox 0 0 120 64`, 1024×768 카드 137×58px, 780×360 96×37px): 크레파스 · 마커 · 반짝이 · 무늬 롤러 · 페인트통(콕 채우기). 지우개는 독의 큰 지우개 원으로 분리했고, 자유 그리기(`sketch`)에서는 기존과 같이 `fill` 카드를 CSS로 숨김.
 - 카드 아래 **굵기 3단계**(얇게 0.6 · 보통 1 · 굵게 1.6) — 굵기를 눌러도 팝오버는 열린 채로 유지(`e.stopPropagation()`), 도구 카드를 누르면 선택 후 닫힘 + 지우개 링 해제.
-- 1024×768 패널 165.1×408.9(x 676.9~842, y 47~455.9), 780×360 95.7×37.4 카드로 화면 안(y 57~?), 독 겹침 0.
+- 1024×768 패널 165.1×408.9(x 676.9~842, y 47~455.9) — 화면 안, 독 겹침 0. 780×360 카드 95.7×37.4px, 패널 화면 안·독 간격 9.0px·독 겹침 0.
 
 ### 1.4 그대로 유지한 것
 
@@ -216,4 +216,10 @@ Phase 8과 동일한 OpenCV contour → approxPolyDP → 중점 2차 베지어 `
 
 ## 6. 배포 기록 (2027-01-02)
 
-(푸시 후 기록 예정)
+- **커밋**: `e8cbd7d` (`feat: Phase 11 — 오른쪽 큰 세로 독·56색/도구 대형 팝오버 + 동물원 8종·요정 3종·유니콘 1종 순수 SVG 벡터(총 28종) + 카테고리 탭 피커 + CC0 효과음 5종`) → `phase5-draw-color` 푸시 완료 (`39814d1..e8cbd7d`)
+- **GitHub Actions**
+  - Pages build & deployment: run **53237535180** — `completed success`
+  - Build Android APK (Phase 5b): run **53237536452** — `Capacitor 6 · Gradle assembleDebug` → `success` (completed success)
+- **APK**: 릴리스 `phase5b-apk` 자산 `kids-drawing-app-phase5b.apk` — **4,658,178 bytes (약 4.44MB)**, 갱신 2027-01-02T02:45:36Z
+- **라이브 Pages**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` — 1,879,320 bytes, SHA-256 `aeff7132afc10548d39d219fb9e29760aed1aa1da2367513b268c2e75c0bec27` = 커밋 `e8cbd7d`의 `src/index.html`과 **일치**
+- **사본**: `/workspace/downloads/kids-drawing-app-phase11.html` (동일 SHA-256)
