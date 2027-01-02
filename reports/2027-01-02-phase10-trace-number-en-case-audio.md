@@ -152,4 +152,10 @@
 
 ## 8. 배포 기록 (2027-01-02)
 
-- (곧 기록) 커밋 · GitHub Actions Pages/APK run · APK 크기 · 라이브 Pages SHA-256 일치 확인
+- **커밋**: `635da3d` (`feat: Phase 10 — 따라그리기·숫자 색칠 퀄리티 업그레이드 + 영어 한국어 발음(에이·비·씨…) + 대소문자 함께 쓰기(Aa~Zz)`) → `phase5-draw-color` 푸시 완료 (`8e9b0d9..635da3d`)
+- **GitHub Actions**
+  - Pages build & deployment: run **53231308811** — completed **success** (2027-01-02T01:44:52Z → 01:45:14Z)
+  - Build Android APK (Phase 5b): run **53231310255** — `Capacitor 6 · Gradle assembleDebug` completed **success** (2027-01-02T01:44:53Z → 01:46:51Z)
+- **APK**: 릴리스 `phase5b-apk` 자산 `kids-drawing-app-phase5b.apk` — **4,403,132 bytes (약 4.20MB)**, 갱신 2027-01-02T01:46:47Z (Phase 9 4,384,689 bytes → +18,443)
+- **라이브 Pages**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` — 1,324,377 bytes, SHA-256 `ce9327301d101f96699fc8bf2919f978273edadbaae5f80cde0fcd7520b33fac` = 커밋 `635da3d`의 `src/index.html`·`/workspace/downloads/kids-drawing-app-phase10.html`과 **일치**
+- **사본**: `/workspace/downloads/kids-drawing-app-phase10.html` (동일 SHA-256)
