@@ -174,4 +174,9 @@
 - 병원놀이 모드는 계획대로 Phase 14로 이월.
 
 ## 8. 배포 기록 (2027-01-02)
-(푸시·워크플로 확인 후 이어서 기록)
+
+- **커밋**: `cae0259` — `feat: Phase 13 — 색칠 빈틈(흰 실선) 28종 전수 보완(영역 외곽 2.4px 번짐) + 따라 그리기 28종 전체·탭·카메라 안전 여백 + 펫 키우기 선택 트레이·표정/몸짓 리액션·화장실 문 시퀀스 + 요정 4종 나란히 + 무지개 펜` → `phase5-draw-color` 푸시 완료 (`b8306d5..cae0259`).
+- **GitHub Actions**: Pages `53255525228` **success** · Android APK `53255526399` **success** (headSha `cae0259`, 05:41:25~05:42:45Z).
+- **라이브 확인**: `https://zlaudrhks.github.io/kids-drawing-app/index.html` 내려받아 SHA-256 계산 → `9338c17e54ba27a70851bdaf83c07b994ae6d6674add20b419a73316fd7a39e1` (2,007,259 bytes) = 로컬 `src/index.html`·`index.html`·`downloads/kids-drawing-app-phase13.html` 과 일치.
+- **APK**: Release `phase5b-apk` → `kids-drawing-app-phase5b.apk` **4,697,329 bytes** (sha256 `b712b9890bb41786ff227de9ddc88fae5525c5e162dc0029df898294414a9772`, 2027-01-02 05:42:41 UTC 갱신; 이전 4,679,731 bytes).
+- 아이패드 홈 화면 앱은 완전히 닫았다 다시 열어야 새 버전이 열림.
