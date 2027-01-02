@@ -1263,6 +1263,190 @@
     #petScreen .pet-shower .pwh-art,#petScreen .pet-towel .ptw-art,#petScreen .pet-bubl,#petScreen .pet-note,#petScreen .pet-char.pet-wiggle .pet-bob,#petScreen .pet-char.walk-step .pet-bob{animation:none}
   }
 </style>
+<style id="phase14-style">
+  /* ================= Phase 14: 동물 병원놀이 (hospital) — 홈 8번째 타일(4×2) + 따뜻한 동물 병원 진료실 ================= */
+  /* ---------- 0. 홈: 8번째 타일 「병원놀이」 — 4×2 완성 (민트/하늘 테두리) ---------- */
+  #hubScreen #hubRow1 .tile[data-mode="hospital"]{border-color:#6FD3E6; box-shadow:0 0 0 .45dvh #DDF7FC,0 0 2.4dvh rgba(105,205,235,.8),0 .7dvh 0 rgba(25,105,140,.22),0 1.4dvh 2.6dvh rgba(25,80,105,.16)}
+  #hubScreen #hubRow1 .tile[data-mode="hospital"] .tname{color:#1B7F99}
+  .tbadge.hospital{background:#DDF6FC}
+
+  /* ---------- 1. 병원 화면 뼈대 ---------- */
+  #hospitalScreen{
+    --hosp-cx:41%;
+    --hosp-h:clamp(116px, 36dvh, 288px);
+    --hosp-b:25.5dvh;
+    --hosp-tool:clamp(48px, 12.2dvh, 98px);
+    --hosp-shelf-w:clamp(152px, 33dvh, 268px);
+    background:#DDF6EE; overflow:hidden; touch-action:none;
+  }
+  #hospitalScreen .hosp-wall{position:absolute; left:0; right:0; top:0; bottom:28%; z-index:0; pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.42) 0 .42dvh, transparent .42dvh 7.4dvh),
+      linear-gradient(#ECFBF6 0%, #DCF5EF 62%, #CFEFE7 100%);}
+  #hospitalScreen .hosp-wall::after{content:""; position:absolute; left:0; right:0; bottom:0; height:34%;
+    background:linear-gradient(#C4EEE5, #B4E6DB); border-top:.55dvh solid rgba(255,255,255,.78); box-shadow:inset 0 .8dvh 1dvh rgba(70,150,140,.1)}
+  #hospitalScreen .hosp-floor{position:absolute; left:0; right:0; bottom:0; height:28%; z-index:1; pointer-events:none;
+    background:repeating-conic-gradient(#F4FCF9 0% 25%, #D9F1EA 0% 50%) 50% 50% / 8.6dvh 8.6dvh;
+    box-shadow:inset 0 1dvh 1.4dvh rgba(60,130,120,.16);}
+  #hospitalScreen .hosp-baseboard{position:absolute; left:0; right:0; bottom:28%; height:2.4dvh; z-index:2; pointer-events:none;
+    background:linear-gradient(#9ADBCD,#74C4B5); box-shadow:0 .45dvh 0 rgba(40,110,100,.22), inset 0 .3dvh 0 rgba(255,255,255,.4);}
+
+  /* ---------- 2. 벽면 소품(하트 십자 창문 · 시력표 · 키 스티커 · 약장) ---------- */
+  #hospitalScreen .hosp-window{position:absolute; left:2.4dvh; top:16.5dvh; width:21dvh; height:21dvh; z-index:2; pointer-events:none; filter:drop-shadow(0 .6dvh .8dvh rgba(50,120,115,.22))}
+  #hospitalScreen .hosp-window svg{width:100%; height:100%; display:block; overflow:visible}
+  #hospitalScreen .hosp-poster{position:absolute; left:25.4dvh; top:17dvh; width:11.4dvh; height:14.2dvh; z-index:2; pointer-events:none; transform:rotate(-2deg); filter:drop-shadow(0 .45dvh .6dvh rgba(50,120,115,.2))}
+  #hospitalScreen .hosp-poster svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-height{position:absolute; left:38.6dvh; top:12.5dvh; width:5.4dvh; height:23.5dvh; z-index:2; pointer-events:none; filter:drop-shadow(0 .4dvh .5dvh rgba(50,120,115,.18))}
+  #hospitalScreen .hosp-height svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-cabinet{position:absolute; left:56%; top:18.5dvh; width:16.5dvh; height:21.5dvh; z-index:2; pointer-events:none; filter:drop-shadow(0 .5dvh .7dvh rgba(50,120,115,.22))}
+  #hospitalScreen .hosp-cabinet svg{width:100%; height:100%; display:block}
+
+  /* ---------- 3. 완치 게이지(하트 3~4칸) ---------- */
+  #hospitalScreen .hosp-gauge{position:absolute; left:var(--hosp-cx); top:1.6dvh; transform:translateX(-50%); z-index:23; display:flex; align-items:center; gap:1dvh; padding:.7dvh 1.9dvh; border-radius:999px;
+    background:linear-gradient(#FFFFFF,#E9FBF5); border:.5dvh solid #86DDCE; box-shadow:0 .5dvh 0 rgba(40,120,110,.25), 0 1dvh 2dvh rgba(30,90,90,.16); pointer-events:none; white-space:nowrap}
+  #hospitalScreen .hosp-gauge .hg-ic{width:clamp(20px,4.6dvh,40px); height:clamp(20px,4.6dvh,40px); display:block; flex:0 0 auto}
+  #hospitalScreen .hosp-gauge.pulse{animation:gaugePulse .5s ease-out}
+  @keyframes gaugePulse{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.09)}100%{transform:translateX(-50%) scale(1)}}
+  #hospitalScreen .hosp-gauge .hg-ic svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hg-hearts{display:flex; align-items:center; gap:clamp(4px,.9dvh,9px)}
+  #hospitalScreen .hg-heart{position:relative; display:block; width:clamp(26px,5.8dvh,48px); height:clamp(26px,5.8dvh,48px)}
+  #hospitalScreen .hg-heart svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #hospitalScreen .hg-heart .hh-empty{opacity:1; transition:opacity .2s}
+  #hospitalScreen .hg-heart .hh-full{opacity:0; transform:scale(.4); transform-origin:50% 50%}
+  #hospitalScreen .hg-heart.on .hh-empty{opacity:0}
+  #hospitalScreen .hg-heart.on .hh-full{opacity:1; transform:scale(1); animation:heartPop .55s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes heartPop{0%{transform:scale(.3)}55%{transform:scale(1.32)}100%{transform:scale(1)}}
+
+  /* ---------- 4. 진료대 침대 · 환자 · 말풍선 ---------- */
+  #hospitalScreen .hosp-bed{position:absolute; left:var(--hosp-cx); bottom:16.5dvh; transform:translateX(-50%); width:clamp(230px, 54dvh, 440px); height:clamp(70px, 18dvh, 150px); z-index:3; pointer-events:none; filter:drop-shadow(0 .7dvh .8dvh rgba(60,120,115,.22))}
+  #hospitalScreen .hosp-bed svg{width:100%; height:100%; display:block; overflow:visible}
+  #hospitalScreen .hosp-spot{position:absolute; left:var(--hosp-cx); bottom:var(--hosp-b); transform:translateX(-50%); z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; pointer-events:none}
+  #hospitalScreen .hosp-bubble{position:relative; margin-bottom:1.9dvh; padding:.8dvh 1.5dvh 1dvh; border-radius:2.6dvh; background:#fff; border:.42dvh solid #A6E6DA;
+    box-shadow:0 .5dvh 0 rgba(60,140,130,.22), 0 .9dvh 1.6dvh rgba(40,100,100,.14); display:flex; flex-direction:column; align-items:center; gap:.5dvh; min-width:12dvh}
+  #hospitalScreen .hosp-bubble::after{content:""; position:absolute; bottom:-1.55dvh; left:50%; margin-left:-1.2dvh; width:2.4dvh; height:2.4dvh; background:#fff; border-right:.42dvh solid #A6E6DA; border-bottom:.42dvh solid #A6E6DA; transform:rotate(45deg) skew(8deg,8deg); border-radius:.4dvh}
+  #hospitalScreen .hosp-bubble .hb-head{display:flex; align-items:center; gap:.7dvh; font-size:clamp(11px,2.25dvh,19px); font-weight:900; color:#217A8C; white-space:nowrap; line-height:1.15}
+  #hospitalScreen .hb-head .hb-sym{padding:.1dvh .95dvh; border-radius:999px; background:#FFE9EE; color:#C4405F; font-size:clamp(10px,1.95dvh,16px)}
+  #hospitalScreen .hb-need{display:flex; align-items:flex-end; gap:clamp(4px,1.1dvh,10px)}
+  #hospitalScreen .hb-ico{position:relative; width:clamp(26px,6.2dvh,50px); height:clamp(26px,6.2dvh,50px); border-radius:30%; display:grid; place-items:center;
+    background:linear-gradient(#FFFFFF,#F0FBF8); border:.32dvh solid #C9EEE7; box-shadow:0 .25dvh 0 rgba(60,130,120,.18); transition:opacity .2s, transform .2s}
+  #hospitalScreen .hb-ico svg{width:72%; height:72%; display:block}
+  #hospitalScreen .hb-ico em{position:absolute; left:-.4dvh; top:-.8dvh; min-width:clamp(13px,2.5dvh,18px); height:clamp(13px,2.5dvh,18px); padding:0 .3dvh; border-radius:999px; background:#5BB8E8; color:#fff; font-style:normal; font-weight:900; font-size:clamp(8px,1.55dvh,12px); display:grid; place-items:center; border:.22dvh solid #fff; line-height:1}
+  #hospitalScreen .hb-ico.done{background:linear-gradient(#DFF8D0,#B8EE9E); border-color:#7DD36A; opacity:.86}
+  #hospitalScreen .hb-ico.done em{background:#3EB43A}
+  #hospitalScreen .hb-ico.done::after{content:"✓"; position:absolute; inset:0; display:grid; place-items:center; font-weight:900; color:#2C8F2A; font-size:clamp(14px,3.1dvh,26px)}
+  #hospitalScreen .hb-cure{display:flex; flex-direction:column; align-items:center; font-size:clamp(13px,2.9dvh,24px); font-weight:900; color:#E2457A; white-space:nowrap; line-height:1.18; animation:hbCureIn .38s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes hbCureIn{0%{transform:scale(.45); opacity:0}62%{transform:scale(1.14)}100%{transform:scale(1); opacity:1}}
+  #hospitalScreen .hb-cure small{font-size:clamp(11px,2.25dvh,19px); color:#2A8F9E}
+  #hospitalScreen .hosp-patient{position:relative; pointer-events:auto; display:block; padding:0; background:none; touch-action:none}
+  #hospitalScreen .hosp-patient.pop{animation:petEnter .45s cubic-bezier(.34,1.56,.64,1)}
+  #hospitalScreen .hosp-bob{display:block; transform-origin:50% 100%; animation:hospBreathe 2.6s ease-in-out infinite alternate}
+  @keyframes hospBreathe{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-.45dvh) scale(1.02,.99)}}
+  #hospitalScreen .hosp-artwrap{position:relative; display:block}
+  #hospitalScreen .hosp-art{display:block; height:var(--hosp-h); width:auto; max-width:58dvh; transform-origin:50% 100%; filter:drop-shadow(0 .65dvh .5dvh rgba(70,120,115,.24)); pointer-events:none}
+  #hospitalScreen .hosp-face, #hospitalScreen .hosp-sticker-svg{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; overflow:visible}
+  #hospitalScreen .hosp-face .hf-g{display:none}
+  #hospPatient.fx-sick .hf-g-sick, #hospPatient.fx-better .hf-g-better, #hospPatient.fx-happy .hf-g-happy, #hospPatient.fx-gulp .hf-g-gulp, #hospPatient.fx-cured .hf-g-cured{display:block}
+  #hospitalScreen .hosp-face .hf-cue{display:none}
+  #hospPatient.fx-sick .hf-cue, #hospPatient.fx-better .hf-cue{display:block}
+  #hospitalScreen .hosp-face .hf-gulp{transform-origin:center; transform-box:fill-box; animation:pfGulpAnim .3s ease-in-out infinite alternate}
+  #hospitalScreen .hosp-face .hf-sweat{animation:pfSweat .78s ease-in-out infinite}
+  #hospitalScreen .hosp-face .hf-steam{animation:hfSteam 1.15s ease-in-out infinite}
+  @keyframes hfSteam{0%{opacity:0; transform:translateY(6px)}30%{opacity:.9}100%{opacity:0; transform:translateY(-16px)}}
+  #hospitalScreen .hosp-face .hf-twinkle{animation:pfTwinkle .8s ease-in-out infinite alternate}
+  #hospitalScreen .hosp-crown{position:absolute; left:50%; top:2.5%; width:36%; transform:translate(-50%,0) scale(0) rotate(-8deg); transform-origin:50% 80%; pointer-events:none; filter:drop-shadow(0 .35dvh .35dvh rgba(150,100,0,.35)); transition:transform .35s cubic-bezier(.34,1.56,.64,1); z-index:6}
+  #hospitalScreen .hosp-crown.on{transform:translate(-50%,-2%) scale(1) rotate(-8deg)}
+  #hospitalScreen .hosp-crown svg{width:100%; height:auto; display:block}
+
+  /* 환자 몸짓 */
+  #hospitalScreen .hosp-bob.jump{animation:hospJump .72s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes hospJump{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(0) scale(1.1,.88)}42%{transform:translateY(-6dvh) scale(.94,1.08) rotate(-5deg)}62%{transform:translateY(-1.6dvh) scale(1.02,1) rotate(3deg)}76%{transform:translateY(-3.4dvh) scale(.97,1.05) rotate(-2deg)}100%{transform:translateY(0) scale(1,1)}}
+  #hospitalScreen .hosp-bob.gulp{animation:petGulpAnim .3s ease-in-out 3}
+  #hospitalScreen .hosp-bob.wiggle{animation:hospWiggle .55s ease-in-out 2}
+  @keyframes hospWiggle{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-4deg) scale(.98,1.03)}75%{transform:rotate(4deg) scale(.98,1.03)}}
+  #hospitalScreen .hosp-bob.shiver{animation:hospShiver .18s ease-in-out 5}
+  @keyframes hospShiver{0%,100%{transform:translateX(0)}25%{transform:translateX(-.7dvh) rotate(-2deg)}75%{transform:translateX(.7dvh) rotate(2deg)}}
+
+  /* ---------- 5. 우측 대기실 환자 선반(8마리) ---------- */
+  #hospitalScreen .hosp-shelf{position:absolute; right:1.4dvh; top:12.5dvh; width:var(--hosp-shelf-w); height:calc(var(--hosp-shelf-w) * 1.553); z-index:5}
+  #hospitalScreen .hosp-shelf-bg{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; filter:drop-shadow(0 .8dvh 1.1dvh rgba(40,110,110,.28))}
+  #hospitalScreen .hosp-waiters{position:absolute; left:8%; right:8%; top:9.9%; bottom:8.5%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4,1fr)}
+  #hospitalScreen .hw-btn{position:relative; display:grid; place-items:center; padding:0; background:none; border-radius:26%; touch-action:manipulation; min-height:0; min-width:0}
+  #hospitalScreen .hw-btn .hw-mini{position:relative; height:86%; aspect-ratio:1; width:auto; max-width:92%; border-radius:50%; display:grid; place-items:center;
+    background:radial-gradient(circle at 42% 32%, #FFFFFF, #E8FAF6 72%, #CDEFE8); border:.4dvh solid #fff; box-shadow:0 .35dvh 0 rgba(50,120,115,.3), 0 .6dvh 1dvh rgba(30,90,90,.2); transition:transform .12s}
+  #hospitalScreen .hw-btn:active .hw-mini{transform:scale(.9)}
+  #hospitalScreen .hw-btn .hw-art{height:76%; width:auto; max-width:84%; display:block; pointer-events:none; filter:none}
+  #hospitalScreen .hw-btn.cur .hw-mini{box-shadow:0 0 0 .42dvh #FFD24D, 0 0 1.6dvh .2dvh rgba(255,214,70,.85), 0 .35dvh 0 rgba(120,80,0,.35); transform:scale(1.05)}
+  #hospitalScreen .hw-sick{position:absolute; right:1%; top:1%; width:40%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; border:.28dvh solid #fff; box-shadow:0 .2dvh .35dvh rgba(140,40,70,.28); pointer-events:none}
+  #hospitalScreen .hw-sick svg{width:68%; height:68%; display:block}
+  #hospitalScreen .hw-stamp{position:absolute; left:1%; bottom:0; display:flex; align-items:center; gap:.15dvh; padding:.05dvh .55dvh .05dvh .35dvh; border-radius:999px; background:#FF7FA8; color:#fff; font-weight:900; font-size:clamp(8px,1.65dvh,13px); border:.24dvh solid #fff; box-shadow:0 .2dvh .3dvh rgba(150,40,80,.3); line-height:1.3; pointer-events:none}
+  #hospitalScreen .hw-stamp svg{height:clamp(8px,1.6dvh,13px); width:auto; display:block}
+
+  /* ---------- 6. 하단 6개 의료 도구 버튼 ---------- */
+  #hospitalScreen .hosp-tools{position:absolute; left:var(--hosp-cx); bottom:1.4dvh; transform:translateX(-50%); display:flex; align-items:flex-end; gap:clamp(5px,1.25dvh,12px); z-index:24; pointer-events:none; transition:opacity .2s, transform .22s}
+  #hospitalScreen .hosp-tools.tray-open{opacity:0; pointer-events:none; transform:translateX(-50%) translateY(2.2dvh)}
+  #hospitalScreen .hosp-tool{pointer-events:auto; position:relative; width:var(--hosp-tool); height:calc(var(--hosp-tool) * 1.08); border-radius:26%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1dvh; padding:0;
+    background:linear-gradient(#FFFFFF,#EFFBF7); border:.5dvh solid #fff; box-shadow:0 .55dvh 0 rgba(50,120,115,.3), 0 .9dvh 1.6dvh rgba(30,90,90,.22), inset 0 -.7dvh 0 rgba(140,210,200,.22); transition:transform .12s, opacity .2s, filter .2s, background .15s}
+  #hospitalScreen .hosp-tool[data-tool="stethoscope"]{background:linear-gradient(#FFF8FB,#FFE4EF)}
+  #hospitalScreen .hosp-tool[data-tool="thermometer"]{background:linear-gradient(#FFFCF0,#FFEFC2)}
+  #hospitalScreen .hosp-tool[data-tool="bandage"]{background:linear-gradient(#FFF9F2,#FFE6D2)}
+  #hospitalScreen .hosp-tool[data-tool="syrup"]{background:linear-gradient(#FBF7FF,#E9DEFF)}
+  #hospitalScreen .hosp-tool[data-tool="icepack"]{background:linear-gradient(#F3FBFF,#D5F0FF)}
+  #hospitalScreen .hosp-tool[data-tool="vitamin"]{background:linear-gradient(#F5FFF7,#D6F8E2)}
+  #hospitalScreen .hosp-tool:active{transform:scale(.92)}
+  #hospitalScreen .hosp-tool .ht-ico{display:block; width:62%; height:56%; pointer-events:none}
+  #hospitalScreen .hosp-tool .ht-ico svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-tool .ht-lbl{font-size:clamp(9px,1.95dvh,16px); font-weight:900; color:#1F7E90; line-height:1.05; pointer-events:none; white-space:nowrap}
+  #hospitalScreen .hosp-tool.active{background:linear-gradient(#FFFCE8 0%,#FFF1B8 100%); border-color:#FFD24D; transform:translateY(-.8dvh) scale(1.06)}
+  #hospitalScreen .hosp-tools.busy .hosp-tool:not(.active){opacity:.42; filter:saturate(.45) brightness(1.04); transform:scale(.92)}
+  #hospitalScreen .hosp-tool.done::after{content:"✓"; position:absolute; top:-.8dvh; right:-.5dvh; width:clamp(16px,3dvh,26px); height:clamp(16px,3dvh,26px); border-radius:50%; background:#49B93C; color:#fff; font-weight:900; font-size:clamp(10px,1.9dvh,16px); display:grid; place-items:center; border:.28dvh solid #fff; box-shadow:0 .2dvh 0 rgba(20,90,10,.35)}
+
+  /* 반창고 색 고르기 트레이 */
+  #hospitalScreen .hosp-tray{position:absolute; left:var(--hosp-cx); bottom:calc(1.4dvh + var(--hosp-tool) * 1.08 + 1.5dvh); transform:translateX(-50%); z-index:26; display:none; align-items:center; justify-content:center; gap:clamp(6px,1.5dvh,14px)}
+  #hospitalScreen .hosp-tray.show{display:flex; animation:hospTrayIn .26s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes hospTrayIn{0%{transform:translateX(-50%) translateY(1.6dvh) scale(.86); opacity:0}100%{transform:translateX(-50%) translateY(0) scale(1); opacity:1}}
+  #hospitalScreen .hosp-tray .ht-pick{width:clamp(50px,11.4dvh,94px); height:clamp(50px,11.4dvh,94px); border-radius:30%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1dvh; padding:0;
+    background:linear-gradient(#FFFFFF,#F4FDFA); border:.44dvh solid #fff; box-shadow:0 .4dvh 0 rgba(40,120,110,.25), 0 .7dvh 1.2dvh rgba(30,80,80,.18); transition:transform .12s}
+  #hospitalScreen .hosp-tray .ht-pick:active{transform:scale(.9)}
+  #hospitalScreen .hosp-tray .ht-pick .hp-ico{width:66%; height:56%; display:block; pointer-events:none}
+  #hospitalScreen .hosp-tray .ht-pick .hp-ico svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-tray .ht-pick .hp-lbl{font-size:clamp(9px,1.8dvh,15px); font-weight:900; color:#1F7E90; white-space:nowrap; pointer-events:none; line-height:1}
+
+  /* ---------- 7. 도구 오버레이(청진기·체온계·얼음팩·시럽·밴드 날아가기·온도 표시) ---------- */
+  #hospitalScreen .hosp-act{position:absolute; inset:0; z-index:12; pointer-events:none}
+  #hospitalScreen .hosp-steth, #hospitalScreen .hosp-therm, #hospitalScreen .hosp-ice{position:absolute; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 .4dvh .5dvh rgba(60,90,120,.3)); animation:toolIn .3s cubic-bezier(.34,1.56,.64,1)}
+  #hospitalScreen .hosp-steth{width:clamp(54px,13dvh,112px); height:clamp(54px,13dvh,112px)}
+  #hospitalScreen .hosp-therm{width:clamp(46px,11dvh,96px); height:clamp(46px,11dvh,96px); transform:translate(-50%,-50%) rotate(20deg)}
+  #hospitalScreen .hosp-ice{width:clamp(50px,12dvh,104px); height:clamp(50px,12dvh,104px); transform:translate(-50%,-50%) rotate(-12deg)}
+  #hospitalScreen .hosp-steth svg, #hospitalScreen .hosp-therm svg, #hospitalScreen .hosp-ice svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-pulse{position:absolute; width:clamp(40px,9dvh,80px); height:clamp(40px,9dvh,80px); transform:translate(-50%,-50%); pointer-events:none; animation:hospPulse 1s ease-out forwards}
+  #hospitalScreen .hosp-pulse svg{width:100%; height:100%; display:block}
+  @keyframes hospPulse{0%{transform:translate(-50%,-50%) scale(.3); opacity:.95}100%{transform:translate(-50%,-50%) scale(2.5); opacity:0}}
+  #hospitalScreen .hosp-fly{position:absolute; transform:translate(-50%,-50%); width:clamp(46px,11dvh,96px); height:clamp(46px,11dvh,96px); z-index:14; pointer-events:none; filter:drop-shadow(0 .5dvh .5dvh rgba(80,60,30,.28));
+    transition:left .42s cubic-bezier(.45,.05,.5,.95), top .42s cubic-bezier(.45,.05,.5,.95), transform .42s cubic-bezier(.45,.05,.5,.95), opacity .2s}
+  #hospitalScreen .hosp-fly .pf-art{display:block; width:100%; height:100%}
+  #hospitalScreen .hosp-fly .pf-art svg{width:100%; height:100%; display:block}
+  #hospitalScreen .hosp-fly.go{transform:translate(-50%,-50%) scale(.36) rotate(22deg)}
+  #hospitalScreen .hosp-fly.gone{opacity:0; transform:translate(-50%,-50%) scale(.06)}
+  #hospitalScreen .hosp-temp{position:absolute; left:calc(var(--hosp-cx) + 30.5dvh); top:47%; transform:translate(-50%,-50%); z-index:16; padding:.7dvh 2.2dvh; border-radius:999px; background:#FFFFFF; border:.5dvh solid #FF9B6B;
+    box-shadow:0 .55dvh 0 rgba(160,80,30,.28), 0 1dvh 1.8dvh rgba(120,60,20,.22); font-weight:900; font-size:clamp(20px,4.8dvh,40px); color:#E0562A; white-space:nowrap; pointer-events:none; animation:hospChipIn .3s cubic-bezier(.34,1.56,.64,1); line-height:1.1}
+  @keyframes hospChipIn{from{transform:translate(-50%,-50%) scale(.4); opacity:0}to{transform:translate(-50%,-50%) scale(1); opacity:1}}
+  #hospitalScreen .hosp-temp.ok{border-color:#5BC9A8; color:#1E9E76}
+
+  /* ---------- 8. 효과(하트·별·눈송이·반짝이·색종이·토스트) ---------- */
+  #hospitalScreen .hosp-fx{position:absolute; inset:0; z-index:15; pointer-events:none}
+  #hospitalScreen .hosp-heart, #hospitalScreen .hosp-star, #hospitalScreen .hosp-spark, #hospitalScreen .hosp-snow{position:absolute; width:var(--sz,4.6dvh); height:var(--sz,4.6dvh); transform:translate(-50%,-50%); pointer-events:none; animation:hospUp .98s ease-out forwards}
+  #hospitalScreen .hosp-heart svg, #hospitalScreen .hosp-star svg, #hospitalScreen .hosp-spark svg, #hospitalScreen .hosp-snow svg{width:100%; height:100%; display:block}
+  @keyframes hospUp{0%{opacity:0; transform:translate(-50%,-50%) scale(.4)}18%{opacity:1; transform:translate(-50%,-62%) scale(1.12)}100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)), calc(-50% - 12dvh)) scale(.9) rotate(var(--rt,0deg))}}
+  #hospitalScreen .hosp-confetti{position:absolute; inset:0; z-index:28; overflow:hidden; pointer-events:none}
+  #hospitalScreen .hosp-conf{position:absolute; width:1.5dvh; height:2.3dvh; border-radius:.4dvh; opacity:0; animation:petConfFall var(--dur,1.15s) cubic-bezier(.2,.7,.4,1) forwards}
+  #hospitalScreen .hosp-toast{position:absolute; left:var(--hosp-cx); bottom:calc(1.8dvh + var(--hosp-tool) * 1.08 + 1.1dvh); transform:translate(-50%, 1.2dvh) scale(.86); z-index:27; padding:.8dvh 2.4dvh; border-radius:999px; pointer-events:none; white-space:nowrap;
+    background:#2B8FA3; color:#fff; font-weight:900; font-size:clamp(12px,2.55dvh,22px); border:.42dvh solid #fff; box-shadow:0 .45dvh 0 rgba(20,80,95,.35), 0 .9dvh 1.8dvh rgba(20,70,80,.25); opacity:0; transition:opacity .2s, transform .24s cubic-bezier(.34,1.56,.64,1)}
+  #hospitalScreen .hosp-toast.show{opacity:1; transform:translate(-50%,0) scale(1)}
+  @media(prefers-reduced-motion:reduce){
+    #hospitalScreen .hosp-bob, #hospitalScreen .hf-steam, #hospitalScreen .hf-sweat, #hospitalScreen .hf-twinkle,
+    #hospitalScreen .hosp-bob.jump, #hospitalScreen .hosp-bob.gulp, #hospitalScreen .hosp-bob.wiggle, #hospitalScreen .hosp-bob.shiver{animation:none}
+  }
+</style>
 </head>
 <body>
 <div id="app">
@@ -1639,6 +1823,175 @@
 
     <!-- 하단 4개 큰 돌보기 버튼 (JS가 아이콘과 함께 채움) -->
     <div class="pet-care" id="petCare" role="group" aria-label="돌보기 버튼"></div>
+  </section>
+
+  <!-- ===== Phase 14: 동물 병원놀이 ===== -->
+  <section id="hospitalScreen" class="screen" aria-label="동물 병원놀이">
+    <div class="hosp-wall" aria-hidden="true"></div>
+    <div class="hosp-floor" aria-hidden="true"></div>
+    <div class="hosp-baseboard" aria-hidden="true"></div>
+
+    <!-- 하트 십자 창문 -->
+    <div class="hosp-window" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <clipPath id="hwHeart"><path d="M100 186 C42 144 14 106 14 66 C14 34 40 16 66 16 C84 16 96 28 100 46 C104 28 116 16 134 16 C160 16 186 34 186 66 C186 106 158 144 100 186 Z"/></clipPath>
+          <linearGradient id="hwSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDEBFF"/><stop offset="1" stop-color="#E9F9FF"/></linearGradient>
+        </defs>
+        <path d="M100 186 C42 144 14 106 14 66 C14 34 40 16 66 16 C84 16 96 28 100 46 C104 28 116 16 134 16 C160 16 186 34 186 66 C186 106 158 144 100 186 Z" fill="url(#hwSky)"/>
+        <g clip-path="url(#hwHeart)">
+          <g fill="#FFFFFF" opacity=".92">
+            <ellipse cx="58" cy="112" rx="26" ry="12"/><ellipse cx="80" cy="106" rx="18" ry="10"/>
+            <ellipse cx="142" cy="58" rx="20" ry="9"/><ellipse cx="158" cy="54" rx="12" ry="7"/>
+          </g>
+          <circle cx="52" cy="48" r="13" fill="#FFE98A"/>
+          <circle cx="52" cy="48" r="20" fill="#FFE98A" opacity=".35"/>
+          <rect x="92" y="0" width="16" height="200" fill="#8AD2C6"/>
+          <rect x="0" y="92" width="200" height="16" fill="#8AD2C6"/>
+        </g>
+        <path d="M100 186 C42 144 14 106 14 66 C14 34 40 16 66 16 C84 16 96 28 100 46 C104 28 116 16 134 16 C160 16 186 34 186 66 C186 106 158 144 100 186 Z" fill="none" stroke="#6FC4B6" stroke-width="11" stroke-linejoin="round"/>
+        <path d="M40 58 A70 70 0 0 1 74 30" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+      </svg>
+    </div>
+
+    <!-- 시력 측정표 -->
+    <div class="hosp-poster" aria-hidden="true">
+      <svg viewBox="0 0 120 150">
+        <rect x="4" y="4" width="112" height="142" rx="14" fill="#FFFFFF" stroke="#4A3728" stroke-width="5"/>
+        <path d="M4 18 A14 14 0 0 1 18 4 H102 A14 14 0 0 1 116 18 V30 H4 Z" fill="#8FD9CD" stroke="#4A3728" stroke-width="5" stroke-linejoin="round"/>
+        <text x="60" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="#176E7C" font-family="system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif">시력표</text>
+        <g fill="#4A3728">
+          <path d="M26 56 l4 8 9 1.4 -6.5 6.4 1.5 8.8 -8 -4.2 -8 4.2 1.5 -8.8 -6.5 -6.4 9 -1.4z"/>
+          <circle cx="60" cy="66" r="8.4"/>
+          <path d="M94 57 L103 73 H85 Z"/>
+          <path d="M24 92 l3 6 6.8 1 -5 4.8 1.2 6.6 -6 -3.2 -6 3.2 1.2 -6.6 -5 -4.8 6.8 -1z"/>
+          <circle cx="58" cy="98" r="5.6"/>
+          <path d="M88 91 L93 101 H83 Z"/>
+          <rect x="104" y="92" width="9" height="9" rx="2"/>
+          <circle cx="26" cy="122" r="4"/>
+          <circle cx="46" cy="122" r="4"/>
+          <circle cx="66" cy="122" r="4"/>
+          <circle cx="86" cy="122" r="4"/>
+          <circle cx="104" cy="122" r="4"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 키 재기 스티커 -->
+    <div class="hosp-height" aria-hidden="true">
+      <svg viewBox="0 0 60 240">
+        <rect x="10" y="4" width="40" height="232" rx="14" fill="#FFF7DA" stroke="#4A3728" stroke-width="5"/>
+        <rect x="13" y="22" width="34" height="14" fill="#FFC2D6"/>
+        <rect x="13" y="78" width="34" height="14" fill="#BFE8FF"/>
+        <rect x="13" y="134" width="34" height="14" fill="#B8F0D8"/>
+        <rect x="13" y="190" width="34" height="14" fill="#FFE38A"/>
+        <g stroke="#4A3728" stroke-width="4" stroke-linecap="round">
+          <path d="M18 28 H40 M18 44 H36 M18 54 H40 M18 66 H34 M18 84 H40 M18 100 H36 M18 110 H40 M18 124 H34 M18 140 H40 M18 156 H36 M18 166 H40 M18 180 H34 M18 196 H40 M18 212 H36 M18 224 H40"/>
+        </g>
+        <path d="M30 14 l5 6 -5 6 -5 -6 z" fill="#FF8FB3" stroke="#4A3728" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- 벽면 약장 + 구급상자 -->
+    <div class="hosp-cabinet" aria-hidden="true">
+      <svg viewBox="0 0 160 210">
+        <g stroke="#4A3728" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M80 22 V36" fill="none"/>
+          <circle cx="80" cy="52" r="20" fill="#FFFFFF"/>
+          <path d="M80 40 V64 M68 52 H92" stroke="#37B9A4" stroke-width="8"/>
+          <rect x="8" y="128" width="144" height="16" rx="8" fill="#8FD9CD"/>
+          <path d="M36 76 Q36 60 56 60 Q76 60 76 76" fill="none"/>
+          <rect x="24" y="74" width="64" height="54" rx="14" fill="#FFFFFF"/>
+          <path d="M56 88 V114 M43 101 H69" stroke="#FF7FA8" stroke-width="8"/>
+          <rect x="100" y="86" width="34" height="42" rx="10" fill="#FFD9E6"/>
+          <rect x="106" y="74" width="22" height="14" rx="6" fill="#FF9EC0"/>
+          <path d="M117 96 V116" stroke="#E8587F" stroke-width="6"/>
+          <rect x="24" y="162" width="44" height="40" rx="10" fill="#D6F1FF"/>
+          <rect x="32" y="152" width="28" height="12" rx="6" fill="#8FD0FF"/>
+          <rect x="76" y="168" width="60" height="34" rx="10" fill="#FFE3A6"/>
+          <path d="M90 186 H122 M106 176 V196" stroke="#E8A93C" stroke-width="5"/>
+        </g>
+      </svg>
+    </div>
+
+    <button class="back-btn" id="btnHospHome" aria-label="처음으로">
+      <svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 6l-8 8 8 8"/></svg>
+    </button>
+
+    <!-- 완치 게이지 -->
+    <div class="hosp-gauge" id="hospGauge" role="img" aria-label="완치 게이지">
+      <span class="hg-ic" id="hospGaugeIc" aria-hidden="true"></span>
+      <div class="hg-hearts" id="hospHearts"></div>
+    </div>
+
+    <!-- 진료대 침대 -->
+    <div class="hosp-bed" aria-hidden="true">
+      <svg viewBox="0 0 440 150">
+        <defs>
+          <pattern id="hbCheck" width="28" height="28" patternUnits="userSpaceOnUse">
+            <rect width="28" height="28" fill="#FFDCE8"/>
+            <rect width="14" height="14" fill="#FFC3D8"/>
+            <rect x="14" y="14" width="14" height="14" fill="#FFC3D8"/>
+          </pattern>
+        </defs>
+        <g stroke="#4A3728" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M40 112 V142 M404 112 V142" fill="none"/>
+          <rect x="10" y="22" width="32" height="104" rx="15" fill="#7FD9CC"/>
+          <path d="M26 42 V100" stroke="#C6F2EB" stroke-width="6" fill="none"/>
+          <rect x="24" y="92" width="398" height="22" rx="10" fill="#8ADFD2"/>
+          <rect x="34" y="58" width="380" height="40" rx="18" fill="#FFFFFF"/>
+          <path d="M54 70 H396" stroke="#E8F6F3" stroke-width="6" fill="none"/>
+          <rect x="46" y="40" width="98" height="34" rx="16" fill="#DFF4FF"/>
+          <path d="M60 52 Q76 46 94 50" stroke="#BEE6FB" stroke-width="5" fill="none"/>
+          <path d="M172 58 Q256 46 410 58 V92 Q304 100 206 94 Q178 92 172 78 Z" fill="url(#hbCheck)"/>
+          <path d="M172 58 Q256 46 410 58" fill="none"/>
+          <path d="M184 56 Q194 38 216 44 Q232 48 234 60" fill="#FFE7EF"/>
+          <path d="M338 74 C330 69 326 64 326 59 C326 55 330 53 333 53 C336 53 338 55 339 58 C340 55 342 53 345 53 C348 53 352 55 352 59 C352 64 346 70 338 74 Z" fill="#FF9EC0" stroke-width="4"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 진료대 위 환자 + 오늘 필요한 치료 말풍선 -->
+    <div class="hosp-spot" id="hospSpot">
+      <div class="hosp-bubble" id="hospBubble" aria-live="polite"></div>
+      <button class="hosp-patient" id="hospPatient" aria-label="환자"></button>
+    </div>
+
+    <!-- 우측 대기실 환자 선반 (8마리) -->
+    <div class="hosp-shelf" id="hospShelf" role="group" aria-label="대기실 친구들">
+      <svg class="hosp-shelf-bg" viewBox="0 0 300 466" aria-hidden="true">
+        <defs>
+          <linearGradient id="hshBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDF2E9"/><stop offset="1" stop-color="#7FDAD0"/></linearGradient>
+        </defs>
+        <g stroke="#2F9C8E" stroke-width="9" stroke-linejoin="round">
+          <rect x="6" y="14" width="288" height="444" rx="54" fill="url(#hshBody)"/>
+          <rect x="24" y="52" width="252" height="392" rx="30" fill="#E9FBF7" stroke="#8FD9CE" stroke-width="7"/>
+        </g>
+        <rect x="20" y="41" width="260" height="8" rx="4" fill="#D6F8F2" opacity=".85"/>
+        <rect x="96" y="2" width="108" height="38" rx="19" fill="#FFFFFF" stroke="#2F9C8E" stroke-width="7"/>
+        <path d="M150 12 V30 M138 21 H162" stroke="#FF7FA8" stroke-width="8" stroke-linecap="round"/>
+        <g fill="#8ADFD2" stroke="#2F9C8E" stroke-width="6">
+          <rect x="16" y="141" width="268" height="12" rx="6"/>
+          <rect x="16" y="240" width="268" height="12" rx="6"/>
+          <rect x="16" y="339" width="268" height="12" rx="6"/>
+          <rect x="40" y="448" width="56" height="18" rx="9"/>
+          <rect x="204" y="448" width="56" height="18" rx="9"/>
+        </g>
+      </svg>
+      <div class="hosp-waiters" id="hospWaiters"></div>
+    </div>
+
+    <!-- 도구 액션 레이어 · 효과 · 축하 -->
+    <div class="hosp-act" id="hospAct" aria-hidden="true"></div>
+    <div class="hosp-fx" id="hospFx" aria-hidden="true"></div>
+    <div class="hosp-confetti" id="hospConfetti" aria-hidden="true"></div>
+    <div class="hosp-toast" id="hospToast" role="status" aria-live="polite"></div>
+
+    <!-- 반창고 색 고르기 트레이 -->
+    <div class="hosp-tray" id="hospTray" role="group" aria-label="반창고 고르기"></div>
+
+    <!-- 하단 6개 큰 의료 도구 버튼 -->
+    <div class="hosp-tools" id="hospTools" role="group" aria-label="의료 도구"></div>
   </section>
 
   <!-- ===== Phase 6: 숫자 따라 쓰기 ===== -->
@@ -2046,7 +2399,8 @@ const MODES = {
   number:{name:"숫자로 색칠하기"},
   drawcolor:{name:"그리기와 색칠하기"},
   sketch:{name:"자유 그리기"},
-  pet:{name:"펫 키우기"}
+  pet:{name:"펫 키우기"},
+  hospital:{name:"병원놀이"}
 };
 /* Phase 13: 따라 그리기 피커에 색칠 그림 28종 전부 — 요정 4종 나란히 → 유니콘 → 기존 동물·동물원·바다·탈것·자연/간식 → 그리며 색칠 3종 */
 const TRACE_IDS = ["fairy","fairy_flower","fairy_star","fairy_butterfly","unicorn","cat","dog","rabbit","monkey","cow","chameleon","lion","elephant","giraffe","panda","penguin","fish","turtle","jelly","car","rocket","train","flower","icecream","rainbow","dino","drocket","dsnail"];
@@ -2819,7 +3173,8 @@ function setScreen(name){
   if(S.screen === "draw" && name !== "draw") leaveDrawCleanup();
   if(S.screen === "learn" && name !== "learn") leaveLearnCleanup();   /* Phase 6: 학습 화면 이탈 정리 */
   if(S.screen === "pet" && name !== "pet") leavePetCleanup();         /* Phase 12: 펫 키우기 방 이탈 정리 */
-  ["hubScreen","pickScreen","galleryScreen","drawScreen","learnPickScreen","learnScreen","petScreen"].forEach(id => $(id).classList.toggle("active", id === name + "Screen"));
+  if(S.screen === "hospital" && name !== "hospital") leaveHospitalCleanup();   /* Phase 14: 동물 병원놀이 이탈 정리 */
+  ["hubScreen","pickScreen","galleryScreen","drawScreen","learnPickScreen","learnScreen","petScreen","hospitalScreen"].forEach(id => $(id).classList.toggle("active", id === name + "Screen"));
   S.screen = name;
 }
 function leaveDrawCleanup(){
@@ -2855,7 +3210,8 @@ const BADGE_SVG = {
   number:`<svg viewBox="0 0 28 28" aria-hidden="true"><text x="4" y="14" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#8B5CF6">1</text><text x="10" y="22" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#38BDF8">2</text><text x="17" y="15" font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#FB7185">3</text></svg>`,
   drawcolor:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 21 C8 15, 14 15, 14 21" fill="none" stroke="#4ECDC4" stroke-width="3" stroke-dasharray="3 3" stroke-linecap="round"/><g transform="rotate(38 18 14)"><polygon points="15,13 18,6 21,13" fill="#FF9F5A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="15" y="13" width="6" height="12" rx="1.6" fill="#FFD39E" stroke="${INK}" stroke-width="1.8"/></g></svg>`,
   sketch:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 21 C8 17, 11 24, 14 20 C17 16, 20 22, 24 15" fill="none" stroke="#FF7FA8" stroke-width="3" stroke-linecap="round"/><g transform="rotate(40 19 12)"><polygon points="16,10 19,4 22,10" fill="#FF9F5A" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="16" y="10" width="6" height="11" rx="1.6" fill="#FFE07A" stroke="${INK}" stroke-width="1.8"/></g></svg>`,
-  pet:`<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="14" cy="18.6" rx="6.6" ry="5.4" fill="#FF7FA8" stroke="${INK}" stroke-width="1.9"/><circle cx="7" cy="12.2" r="2.6" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="11.4" cy="7.6" r="2.7" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="17" cy="7.6" r="2.7" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="21.4" cy="12.2" r="2.6" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/></svg>`
+  pet:`<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="14" cy="18.6" rx="6.6" ry="5.4" fill="#FF7FA8" stroke="${INK}" stroke-width="1.9"/><circle cx="7" cy="12.2" r="2.6" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="11.4" cy="7.6" r="2.7" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="17" cy="7.6" r="2.7" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/><circle cx="21.4" cy="12.2" r="2.6" fill="#FF7FA8" stroke="${INK}" stroke-width="1.7"/></svg>`,
+  hospital:`<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25.4 C6 19.6 3 15.6 3 11.4 C3 7.8 5.8 5.6 8.8 5.6 C11 5.6 13 7 14 9 C15 7 17 5.6 19.2 5.6 C22.2 5.6 25 7.8 25 11.4 C25 15.6 22 19.6 14 25.4 Z" fill="#7FE0D0" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/><path d="M14 10.6 V16.6 M11 13.6 H17" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`
 };
 const PASTELS = ["#D9CCFF","#FFD2DE","#CFF0FF","#FFF0B8","#CDF6DF","#FFE0C2"];
 function findPic(id){ return PICTURES.find(p => p.id === id); }
@@ -2966,7 +3322,8 @@ function renderHub(){
     `<span class="hub-break" aria-hidden="true"></span>` +
     learnTileHTML() +
     modeTileHTML("sketch", sketchThumbInner()) +
-    modeTileHTML("pet", petTileThumbInner());
+    modeTileHTML("pet", petTileThumbInner()) +
+    modeTileHTML("hospital", hospitalTileThumbInner());   /* Phase 14: 8번째 타일 「병원놀이」 — 4×2 완성 */
 }
 const TRACE_CAT_EXTRA = { dino:"zoo", drocket:"ride", dsnail:"nature" };   /* Phase 13: 그리며 색칠 3종도 따라 그리기 탭에 분류 */
 function pickBaseIds(mode){ return mode === "trace" ? TRACE_IDS : FREE_IDS; }
@@ -5517,6 +5874,7 @@ function onTileClick(e){
   if(t.dataset.mode === "learn"){ openLearnPick(); return; }   /* Phase 6: 학습 피커 */
   if(t.dataset.mode === "sketch"){ openSketch(t); return; }   /* Phase 7b: 자유 그리기 — 피커 없이 바로 빈 스케치북 */
   if(t.dataset.mode === "pet"){ openPet(); return; }           /* Phase 12: 펫 키우기 방 */
+  if(t.dataset.mode === "hospital"){ openHospital(); return; }   /* Phase 14: 동물 병원놀이 */
   if(t.dataset.pic){
     if(S.screen === "pick" && pickScreen.dataset.mode === "number") openByRef("number", t.dataset.pic, t);
     else openByRef(t.dataset.mode, t.dataset.pic, t);
@@ -7706,9 +8064,706 @@ function petInfoReadOnly(){
   window.addEventListener("pointercancel", onPetPointerUp);
 })();
 
+/* ================= Phase 14: 동물 병원놀이 모드 (hospital) — 대기실 친구 8마리 · 의료 도구 6종 · 완치 축하 =================
+   · 홈 8번째 타일 「병원놀이」 → 따뜻한 민트/크림 동물 병원 진료실(순수 SVG/CSS): 하트 십자 창문·시력표·키 스티커·약장·진료대 침대·대기실 환자 선반.
+   · 환자: Phase 8/11 ART8 순수 SVG 벡터 원화 8마리(unicorn·dog·cat·rabbit·dino·panda·penguin·lion) + 병원 전용 표정 오버레이(아픈 표정 → 점점 밝아짐 → 활짝).
+   · 증상 4종(감기 열·배 아픔·긁힌 상처·콧물 감기)이 환자마다 다르고, 완치할 때마다 다음 증상으로 바뀐다.
+   · 하단 도구 6종: 청진기(두근두근 심장 파동) · 체온계(삐빅 38.5℃→36.5℃) · 반창고(하트/별/민트 3종 고르기) · 시럽(딸기/오렌지 꿀꺽) · 얼음팩(눈송이 쿨~) · 비타민(무지개 반짝+하트 스티커).
+   · 필요한 치료를 모두 마치면 활짝 웃으며 폴짝 점프 + 왕관 + 색종이 + "다 나았어요! 고마워요 선생님!" → kd_hospital_v1에 완치 횟수·환자별 하트 스탬프 저장. */
+const HOSP_KEY = "kd_hospital_v1";
+const HOSP_ORDER = ["unicorn","dog","cat","rabbit","dino","panda","penguin","lion"];
+const HOSP_NAME = { unicorn:"유니콘", dog:"강아지", cat:"고양이", rabbit:"토끼", dino:"공룡", panda:"판다", penguin:"펭귄", lion:"사자" };
+const HOSP_SYM_ORDER = ["fever","belly","cut","runny"];
+const HOSP_SYM = {
+  fever: { name:"감기 열",  line:"열이 나요",   need:["thermometer","syrup","icepack"],                    badge:"thermometer", col:"#FFDCD6" },
+  belly: { name:"배 아픔",  line:"배가 아파요", need:["stethoscope","syrup","thermometer","vitamin"],     badge:"stethoscope", col:"#E2F1FF" },
+  cut:   { name:"긁힌 상처", line:"다쳤어요",   need:["bandage","icepack","vitamin"],                       badge:"bandage",     col:"#FFEBCB" },
+  runny: { name:"콧물 감기", line:"콧물이 나요", need:["thermometer","stethoscope","syrup","vitamin"],     badge:"drop",        col:"#DDF6EE" }
+};
+const HOSP_CASE = { unicorn:"cut", dog:"fever", cat:"runny", rabbit:"belly", dino:"cut", panda:"fever", penguin:"runny", lion:"belly" };
+const HOSP_TOOLS = [
+  { id:"stethoscope", name:"청진기" },
+  { id:"thermometer", name:"체온계" },
+  { id:"bandage",     name:"반창고" },
+  { id:"syrup",       name:"시럽" },
+  { id:"icepack",     name:"얼음팩" },
+  { id:"vitamin",     name:"비타민" }
+];
+const HOSP_TOOL_MAP = {}; HOSP_TOOLS.forEach(t => { HOSP_TOOL_MAP[t.id] = t; });
+const HOSP_TOOL_NAME = {}; HOSP_TOOLS.forEach(t => { HOSP_TOOL_NAME[t.id] = t.name; });
+const HOSP_BANDS = [["heart","하트 밴드"],["star","별 밴드"],["mint","민트 밴드"]];
+const HOSP_CONF_COL = ["#FF8FB3","#7FD3F7","#FFD86B","#9BE39F","#C7A2FF","#FFB366","#FF6F9C"];
+
+/* ---------- 아이콘 (전부 순수 SVG) ---------- */
+const HOSP_ICON = {
+  plusHeart: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C26 72 12 58 12 42 C12 28 22 20 34 20 C42 20 47 25 50 32 C53 25 58 20 66 20 C78 20 88 28 88 42 C88 58 74 72 50 88 Z" fill="#7FE0D0" stroke="#2E9E8E" stroke-width="5" stroke-linejoin="round"/><path d="M50 42 V64 M39 53 H61" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/></svg>`,
+  heartEmpty: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C26 72 12 58 12 42 C12 28 22 20 34 20 C42 20 47 25 50 32 C53 25 58 20 66 20 C78 20 88 28 88 42 C88 58 74 72 50 88 Z" fill="#FFFFFF" stroke="#A9D8D0" stroke-width="7" stroke-linejoin="round"/><path d="M32 42 C35 33 44 30 52 34" fill="none" stroke="#E2F3EF" stroke-width="6" stroke-linecap="round"/></svg>`,
+  heartFull: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C26 72 12 58 12 42 C12 28 22 20 34 20 C42 20 47 25 50 32 C53 25 58 20 66 20 C78 20 88 28 88 42 C88 58 74 72 50 88 Z" fill="#FF6F9C" stroke="#C2406C" stroke-width="6" stroke-linejoin="round"/><path d="M32 42 C35 33 44 30 52 34" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85"/></svg>`,
+  heart: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28 C6 21 2 15 2 10 C2 5 6 2 10 2 C13 2 15 4 16 6 C17 4 19 2 22 2 C26 2 30 5 30 10 C30 15 26 21 16 28 Z" fill="#FF6B8B" stroke="#fff" stroke-width="2.6"/></svg>`,
+  heartTiny: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28 C6 21 2 15 2 10 C2 5 6 2 10 2 C13 2 15 4 16 6 C17 4 19 2 22 2 C26 2 30 5 30 10 C30 15 26 21 16 28 Z" fill="#fff"/></svg>`,
+  pulseHeart: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#FF8FB3" stroke-width="7" opacity=".9"/><path d="M50 72 C34 61 26 51 26 41 C26 33 32 28 39 28 C44 28 48 31 50 36 C52 31 56 28 61 28 C68 28 74 33 74 41 C74 51 66 61 50 72 Z" fill="#FF6F9C"/></svg>`,
+  snow: `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#4FA8E8" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M20 4 V36 M5 12 L35 28 M35 12 L5 28"/><path d="M20 9 l-4 4 M20 9 l4 4 M20 31 l-4 -4 M20 31 l4 -4 M8 15 l5 1 M8 15 l-1 -5 M32 25 l-5 -1 M32 25 l1 5"/></g></svg>`,
+  crown: `<svg viewBox="0 0 120 90" aria-hidden="true"><g stroke="#4A3728" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"><path d="M14 70 L8 26 L36 46 L60 12 L84 46 L112 26 L106 70 Z" fill="#FFD84D"/><rect x="10" y="66" width="100" height="17" rx="8" fill="#FFC22E"/><circle cx="60" cy="12" r="8" fill="#FF8FB3"/><circle cx="8" cy="26" r="7" fill="#8FD0FF"/><circle cx="112" cy="26" r="7" fill="#8FD0FF"/><circle cx="42" cy="74" r="5" fill="#FF8FB3" stroke-width="4"/><circle cx="78" cy="74" r="5" fill="#8FB8FF" stroke-width="4"/></g></svg>`,
+  stethoscope: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M28 13 C22 26 26 40 37 47" fill="none"/><path d="M52 13 C58 26 54 40 43 47" fill="none"/><circle cx="28" cy="11" r="5.4" fill="#FF9EC0"/><circle cx="52" cy="11" r="5.4" fill="#FF9EC0"/><path d="M40 46 C40 62 46 72 60 76" fill="none" stroke="#5FB6F5" stroke-width="6.4"/><path d="M66 82 C52 72 44 63 44 53 C44 45 50 40 57 40 C63 40 67 44 69 49 C71 44 75 40 81 40 C88 40 94 45 94 53 C94 63 84 74 66 82 Z" fill="#FF8FB3"/><path d="M69 50 V64 M62 57 H76" stroke="#FFFFFF" stroke-width="5"/></g></svg>`,
+  thermometer: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="36" y="8" width="26" height="60" rx="13" fill="#FFFFFF"/><path d="M49 18 V56" stroke="#FF6B6B" stroke-width="8"/><circle cx="49" cy="76" r="16" fill="#FF7A8A"/><circle cx="49" cy="76" r="9" fill="#FFB9C2" stroke="none"/><path d="M68 22 H79 M68 34 H76 M68 46 H79 M68 58 H76" fill="none" stroke-width="4.2"/></g></svg>`,
+  bandage: `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-32 50 50)" stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="34" width="84" height="32" rx="16" fill="#FFD9C2"/><rect x="34" y="34" width="32" height="32" fill="#FFF1E6"/><circle cx="42" cy="45" r="2.6" fill="#D9A57F" stroke="none"/><circle cx="58" cy="45" r="2.6" fill="#D9A57F" stroke="none"/><circle cx="42" cy="56" r="2.6" fill="#D9A57F" stroke="none"/><circle cx="58" cy="56" r="2.6" fill="#D9A57F" stroke="none"/><path d="M50 44 C47 40 42 42 43 47 C44 51 50 55 50 55 C50 55 56 51 57 47 C58 42 53 40 50 44 Z" fill="#FF6B8B" stroke-width="2.4"/></g></svg>`,
+  syrup: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 44 C22 34 46 32 58 38 C66 42 64 52 54 56 C40 62 22 58 14 44 Z" fill="#FFF2D9"/><path d="M22 44 C28 39 44 38 52 42 C56 45 54 50 48 52 C38 55 27 52 22 44 Z" fill="#FF7E9E"/><path d="M62 46 C74 44 82 40 90 30" fill="none" stroke-width="5.6"/><circle cx="36" cy="35" r="6" fill="#FFB1C4" stroke-width="3.4"/><circle cx="60" cy="20" r="5" fill="#FFE066" stroke-width="3.2"/><path d="M74 58 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#FFE066" stroke-width="2.4"/></g></svg>`,
+  syrupStraw: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 44 C22 34 46 32 58 38 C66 42 64 52 54 56 C40 62 22 58 14 44 Z" fill="#FFF2D9"/><path d="M22 44 C28 39 44 38 52 42 C56 45 54 50 48 52 C38 55 27 52 22 44 Z" fill="#FF7E9E"/><path d="M62 46 C74 44 82 40 90 30" fill="none" stroke-width="5.6"/><circle cx="36" cy="35" r="6" fill="#FFB1C4" stroke-width="3.4"/><circle cx="60" cy="20" r="5" fill="#FFE066" stroke-width="3.2"/></g></svg>`,
+  syrupOrange: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M14 44 C22 34 46 32 58 38 C66 42 64 52 54 56 C40 62 22 58 14 44 Z" fill="#FFF2D9"/><path d="M22 44 C28 39 44 38 52 42 C56 45 54 50 48 52 C38 55 27 52 22 44 Z" fill="#FFAE3D"/><path d="M62 46 C74 44 82 40 90 30" fill="none" stroke-width="5.6"/><circle cx="36" cy="35" r="6" fill="#FFD79A" stroke-width="3.4"/><path d="M60 20 a7 7 0 1 1 7 7 l-5 0 3 -4" fill="none" stroke="#FF9F2E" stroke-width="3.6"/></g></svg>`,
+  icepack: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M36 22 Q50 10 64 22 L62 30 H38 Z" fill="#5FB6F5"/><path d="M24 32 C24 26 30 24 36 24 H64 C70 24 76 26 76 32 L82 72 C83 82 74 88 64 88 H36 C26 88 17 82 18 72 Z" fill="#9BDCFF"/><path d="M26 60 q8 -7 14 0 q6 7 14 0 q8 -7 14 0" fill="none" stroke="#FFFFFF" stroke-width="4.4"/><path d="M50 36 V62 M38 42 L50 49 L62 42 M38 56 L50 49 L62 56" fill="none" stroke="#3E9AF0" stroke-width="3.6"/></g></svg>`,
+  vitamin: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"><path d="M50 84 C30 72 20 60 20 48 C20 38 28 32 37 32 C44 32 48 36 50 42 C52 36 56 32 63 32 C72 32 80 38 80 48 C80 60 70 72 50 84 Z" fill="#FF9EC0"/><path d="M40 52 C42 47 47 46 51 48" fill="none" stroke="#FFFFFF" stroke-width="4.6"/><path d="M68 28 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4z" fill="#FFE066" stroke-width="3.2"/><path d="M22 24 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#B8F0D8" stroke-width="2.8"/></g></svg>`,
+  drop: `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#4A3728" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 12 C68 38 78 54 78 66 C78 82 66 92 50 92 C34 92 22 82 22 66 C22 54 32 38 50 12 Z" fill="#9CDDFF"/><path d="M38 62 C40 54 46 50 52 52" fill="none" stroke="#fff" stroke-width="5"/></g></svg>`,
+  band_heart: `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-18 50 50)" stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round"><rect x="8" y="34" width="84" height="32" rx="16" fill="#FFC2D6"/><rect x="34" y="34" width="32" height="32" fill="#FFE9F1"/><path d="M50 44 C47 40 42 42 43 47 C44 51 50 55 50 55 C50 55 56 51 57 47 C58 42 53 40 50 44 Z" fill="#FF5F8C" stroke-width="2.2"/></g></svg>`,
+  band_star: `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-18 50 50)" stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round"><rect x="8" y="34" width="84" height="32" rx="16" fill="#FFE08A"/><rect x="34" y="34" width="32" height="32" fill="#FFF6D0"/><path d="M50 41 l3.4 6.8 7.4 1.1 -5.4 5.2 1.3 7.4 -6.7 -3.5 -6.7 3.5 1.3 -7.4 -5.4 -5.2 7.4 -1.1z" fill="#FFB000" stroke-width="2.2"/></g></svg>`,
+  band_mint: `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-18 50 50)" stroke="#4A3728" stroke-width="4.8" stroke-linejoin="round"><rect x="8" y="34" width="84" height="32" rx="16" fill="#9FECD9"/><rect x="34" y="34" width="32" height="32" fill="#E4FCF5"/><path d="M50 42 V58 M42 50 H58" stroke="#22B49A" stroke-width="6" stroke-linecap="round"/></g></svg>`
+};
+
+const H = {
+  cur:"dog", sym:"fever", need:[], done:{}, band:null, vita:false, faceFx:null, busy:false, phase:"treat",
+  pendingTool:null, cures:0, stamps:{}, timers:[], toastTimer:0,
+  stats:{ tools:{}, cures:0, switches:0, comfort:0, syrupN:0, lastTool:"", lastBand:"", lastFlavor:"" }
+};
+
+/* ---------- 유틸 ---------- */
+function hospJosa(name, a, b){ const c = name.charCodeAt(name.length - 1); return ((c - 0xAC00) % 28) ? (a || "이") : (b || "가"); }
+function hospClearTimers(){ H.timers.forEach(id => clearTimeout(id)); H.timers = []; }
+function hospLater(fn, ms){
+  const id = setTimeout(() => {
+    const i = H.timers.indexOf(id); if(i >= 0) H.timers.splice(i, 1);
+    if(S.screen === "hospital") fn();
+  }, ms);
+  H.timers.push(id); return id;
+}
+function hospToast(text){
+  const el = $("hospToast"); if(!el) return;
+  el.textContent = text; el.classList.add("show");
+  H.stats.lastToast = text;
+  clearTimeout(H.toastTimer);
+  H.toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+function hospFxEl(cls){ const host = $("hospFx"); if(!host) return null; const s = document.createElement("span"); s.className = cls; host.appendChild(s); return s; }
+function hospRect(el){ if(!el) return null; const b = el.getBoundingClientRect(); return { x:+b.left.toFixed(1), y:+b.top.toFixed(1), w:+b.width.toFixed(1), h:+b.height.toFixed(1), right:+b.right.toFixed(1), bottom:+b.bottom.toFixed(1) }; }
+function hospPatientRect(){ const el = $("hospPatient"); const r = el.getBoundingClientRect(); return { left:r.left, top:r.top, width:r.width, height:r.height, cx:r.left + r.width/2, cy:r.top + r.height/2 }; }
+function hospArtPoint(wx, wy){
+  const art = document.querySelector("#hospPatient .hosp-art"); if(!art) return { x:innerWidth/2, y:innerHeight/2 };
+  const A = PET_ART[H.cur]; const r = art.getBoundingClientRect();
+  return { x: r.left + (wx - A.x0) / A.w * r.width, y: r.top + (wy - A.y0) / A.h * r.height };
+}
+
+/* ---------- 소리 (Web Audio 합성) ---------- */
+function sfxHeartbeat(){
+  if(!sfxOn) return;
+  [0, 0.3].forEach(t0 => { playTone(118, 0.13, "sine", 0.24, t0, 62); playTone(98, 0.16, "sine", 0.2, t0 + 0.16, 54); });
+}
+function sfxBeep(){ playTone(1320, 0.09, "square", 0.045); playTone(1320, 0.09, "square", 0.045, 0.17); }
+function sfxGulp(){ playTone(392, 0.09, "sine", 0.09, 0, 262); playTone(330, 0.1, "sine", 0.09, 0.18, 220); playTone(294, 0.12, "sine", 0.09, 0.36, 196); }
+function sfxCool(){ playTone(1480, 0.16, "sine", 0.05, 0, 620); playTone(1110, 0.18, "sine", 0.045, 0.09, 470); [1568, 2093].forEach((f, i) => playMarimba(f, 0.18 + i * 0.07, 0.07, 0.26)); }
+
+/* ---------- 효과 ---------- */
+function hospHearts(x, y, n){
+  const dv = petDvh();
+  for(let i = 0; i < n; i++){
+    const el = hospFxEl("hosp-heart"); if(!el) return;
+    el.style.setProperty("--sz", (4.2 + Math.random() * 2.4).toFixed(1) + "dvh");
+    el.style.setProperty("--dx", ((Math.random() * 2 - 1) * 7).toFixed(0) + "dvh");
+    el.style.setProperty("--rt", ((Math.random() * 2 - 1) * 30).toFixed(0) + "deg");
+    el.style.left = (x + (Math.random() * 2 - 1) * 5 * dv) + "px";
+    el.style.top = (y + (Math.random() * 2 - 1) * 3 * dv) + "px";
+    el.innerHTML = HOSP_ICON.heart;
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+function hospStars(x, y, n){
+  const dv = petDvh();
+  for(let i = 0; i < n; i++){
+    const el = hospFxEl("hosp-star"); if(!el) return;
+    el.style.setProperty("--sz", (3.4 + Math.random() * 2.6).toFixed(1) + "dvh");
+    el.style.setProperty("--dx", ((Math.random() * 2 - 1) * 11).toFixed(0) + "dvh");
+    el.style.setProperty("--rt", ((Math.random() * 2 - 1) * 70).toFixed(0) + "deg");
+    el.style.left = (x + (Math.random() * 2 - 1) * 8 * dv) + "px";
+    el.style.top = (y + (Math.random() * 2 - 1) * 4 * dv) + "px";
+    el.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 l4.6 9.4 10.4 1.5 -7.5 7.3 1.8 10.3 L16 25.6 6.7 30.5 8.5 20.2 1 12.9 11.4 11.4 Z" fill="${i % 3 === 0 ? "#FFE066" : "#FFF3B0"}" stroke="#FFB300" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+function hospConfettiBurst(n, x, y){
+  const host = $("hospConfetti"); if(!host) return;
+  const dv = petDvh();
+  if(x == null){ const r = $("hospPatient").getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height * 0.4; }
+  for(let i = 0; i < n; i++){
+    const el = document.createElement("i"); el.className = "hosp-conf";
+    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, dist = (12 + Math.random() * 26) * dv;
+    el.style.left = (x + (Math.random() * 2 - 1) * 3 * dv) + "px";
+    el.style.top = (y + (Math.random() * 2 - 1) * 3 * dv) + "px";
+    el.style.background = HOSP_CONF_COL[i % HOSP_CONF_COL.length];
+    el.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px");
+    el.style.setProperty("--dy", (Math.sin(ang) * dist * 0.5 + (8 + Math.random() * 10) * dv).toFixed(0) + "px");
+    el.style.setProperty("--rot", ((Math.random() * 2 - 1) * 540).toFixed(0) + "deg");
+    el.style.setProperty("--dur", (1.0 + Math.random() * 0.45).toFixed(2) + "s");
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 1700);
+  }
+}
+function hospBounce(kind){
+  const bob = $("hospBob"); if(!bob) return;
+  const cls = kind === "gulp" ? "gulp" : kind === "wiggle" ? "wiggle" : kind === "shiver" ? "shiver" : "jump";
+  bob.classList.remove("jump", "gulp", "wiggle", "shiver"); void bob.offsetWidth; bob.classList.add(cls);
+  const dur = cls === "gulp" ? 960 : cls === "shiver" ? 960 : cls === "wiggle" ? 1150 : 740;
+  setTimeout(() => { if(bob.isConnected) bob.classList.remove(cls); }, dur);
+}
+
+/* ---------- 저장/불러오기 (kd_hospital_v1) ---------- */
+function hospLoad(){
+  let d = null; try{ d = JSON.parse(lsGet(HOSP_KEY) || "null"); }catch(_){ d = null; }
+  H.cures = 0; H.stamps = {};
+  if(d && typeof d === "object"){
+    const c = +d.cures; if(c > 0) H.cures = Math.min(9999, Math.floor(c));
+    if(d.stamps && typeof d.stamps === "object") HOSP_ORDER.forEach(id => { const v = +d.stamps[id]; if(v > 0) H.stamps[id] = Math.min(999, Math.floor(v)); });
+  }
+}
+function hospSave(){ lsSet(HOSP_KEY, JSON.stringify({ v:1, cures:H.cures, stamps:H.stamps })); }
+
+/* ---------- 증상 ---------- */
+function hospSymFor(id){
+  const base = HOSP_SYM_ORDER.indexOf(HOSP_CASE[id] || "fever");
+  return HOSP_SYM_ORDER[(base + (H.stamps[id] || 0)) % HOSP_SYM_ORDER.length];
+}
+function hospMood(){
+  if(H.phase === "cured") return "cured";
+  return Object.keys(H.done).length ? "better" : "sick";
+}
+function hospSetFace(fx){
+  const ch = $("hospPatient"); if(!ch) return;
+  H.faceFx = fx || null;
+  ch.classList.remove("fx-sick", "fx-better", "fx-happy", "fx-gulp", "fx-cured");
+  ch.classList.add("fx-" + (fx || hospMood()));
+}
+
+/* ---------- 병원 전용 표정 오버레이(순수 SVG) — 아픈(시무룩)·조금 나음·활짝·꿀꺽·완치 + 증상 단서 ---------- */
+function hospFaceSvg(id){
+  const f = PET_FACE[id]; if(!f) return "";
+  const pic = PICTURES.find(x => x.id === id);
+  const L = f.eyes[0], R = f.eyes[1], er = f.er, M = f.mouth;
+  const skinL = petSkinNear(pic, L[0], L[1] - er[1] - 9) || petSkinNear(pic, L[0] - er[0] * 1.8, L[1]) || "#FFF3E2";
+  const skinR = petSkinNear(pic, R[0], R[1] - er[1] - 9) || petSkinNear(pic, R[0] + er[0] * 1.8, R[1]) || skinL;
+  const mSkin = petSkinNear(pic, M[0], M[1] - f.mh - 5) || petSkinNear(pic, M[0], M[1] + f.mh + 6) || skinL;
+  const eyeInk = c => { const h = (c || "").replace("#", ""); if(h.length < 6) return "#4A3728"; const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) < 105 ? "#FFFFFF" : "#4A3728"; };
+  const inkL = eyeInk(skinL), inkR = eyeInk(skinR);
+  const patch = (E, c) => `<ellipse cx="${E[0]}" cy="${E[1]}" rx="${er[0] + 5}" ry="${er[1] + 5}" fill="${c}"/>`;
+  const sw = Math.max(5, er[1] * 0.3).toFixed(1);
+  const ck = (sx, cls) => `<ellipse class="${cls || ""}" cx="${(sx > 0 ? R[0] : L[0]) + sx * er[0] * 0.75}" cy="${(sx > 0 ? R[1] : L[1]) + er[1] * 1.45}" rx="${(er[0] * 0.95).toFixed(1)}" ry="${(er[0] * 0.6).toFixed(1)}" fill="#FF8FA8" opacity=".8"/>`;
+  const mPatch = `<ellipse cx="${M[0]}" cy="${M[1]}" rx="${f.mw + 4}" ry="${f.mh + 4}" fill="${mSkin}"/>`;
+  const cx = (L[0] + R[0]) / 2, topY = Math.min(L[1], R[1]) - er[1];
+  const nY = (L[1] + R[1]) / 2 + (M[1] - (L[1] + R[1]) / 2) * 0.5;
+  /* 아픈 표정: 처진 눈(⌒) + 걱정 눈썹 + 시무룩 입 + 발그레 볼 */
+  const droopL = `<path d="M ${L[0]-er[0]} ${L[1]+er[1]*0.22} Q ${L[0]} ${L[1]-er[1]*0.9} ${L[0]+er[0]} ${L[1]+er[1]*0.22}" fill="none" stroke="${inkL}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const droopR = `<path d="M ${R[0]-er[0]} ${R[1]+er[1]*0.22} Q ${R[0]} ${R[1]-er[1]*0.9} ${R[0]+er[0]} ${R[1]+er[1]*0.22}" fill="none" stroke="${inkR}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const browL = `<path d="M ${L[0]-er[0]*1.05} ${L[1]-er[1]*1.02} L ${L[0]+er[0]*0.85} ${L[1]-er[1]*1.48}" fill="none" stroke="${inkL}" stroke-width="${(er[0]*0.28).toFixed(1)}" stroke-linecap="round"/>`;
+  const browR = `<path d="M ${R[0]+er[0]*1.05} ${R[1]-er[1]*1.02} L ${R[0]-er[0]*0.85} ${R[1]-er[1]*1.48}" fill="none" stroke="${inkR}" stroke-width="${(er[0]*0.28).toFixed(1)}" stroke-linecap="round"/>`;
+  const frown = `<path d="M ${M[0]-f.mw*0.8} ${M[1]+f.mh*0.36} Q ${M[0]} ${M[1]-f.mh*0.85} ${M[0]+f.mw*0.8} ${M[1]+f.mh*0.36}" fill="none" stroke="#4A3728" stroke-width="${Math.max(5, f.mh*0.36).toFixed(1)}" stroke-linecap="round"/>`;
+  /* 웃는 눈(^^)·감은 눈(‿)·미소·활짝 웃음 */
+  const happyL = `<path d="M ${L[0]-er[0]} ${L[1]+er[1]*0.3} Q ${L[0]} ${L[1]-er[1]*1.15} ${L[0]+er[0]} ${L[1]+er[1]*0.3}" fill="none" stroke="${inkL}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const happyR = `<path d="M ${R[0]-er[0]} ${R[1]+er[1]*0.3} Q ${R[0]} ${R[1]-er[1]*1.15} ${R[0]+er[0]} ${R[1]+er[1]*0.3}" fill="none" stroke="${inkR}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const closedL = `<path d="M ${L[0]-er[0]} ${L[1]-er[1]*0.18} Q ${L[0]} ${L[1]+er[1]*0.95} ${L[0]+er[0]} ${L[1]-er[1]*0.18}" fill="none" stroke="${inkL}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const closedR = `<path d="M ${R[0]-er[0]} ${R[1]-er[1]*0.18} Q ${R[0]} ${R[1]+er[1]*0.95} ${R[0]+er[0]} ${R[1]-er[1]*0.18}" fill="none" stroke="${inkR}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  const eyesHappy = patch(L, skinL) + happyL + patch(R, skinR) + happyR;
+  const eyesClosed = patch(L, skinL) + closedL + patch(R, skinR) + closedR;
+  const smileCurve = `<path d="M ${M[0]-f.mw*0.7} ${M[1]-f.mh*0.15} Q ${M[0]} ${M[1]+f.mh*0.95} ${M[0]+f.mw*0.7} ${M[1]-f.mh*0.15}" fill="none" stroke="#4A3728" stroke-width="${Math.max(5, f.mh*0.34).toFixed(1)}" stroke-linecap="round"/>`;
+  const smile = `${mPatch}<path d="M ${M[0]-f.mw*0.78} ${M[1]-f.mh*0.5} Q ${M[0]} ${M[1]+f.mh*1.35} ${M[0]+f.mw*0.78} ${M[1]-f.mh*0.5} Q ${M[0]} ${M[1]-f.mh*0.1} ${M[0]-f.mw*0.78} ${M[1]-f.mh*0.5} Z" fill="#7A3E2E"/><ellipse cx="${M[0]}" cy="${M[1]+f.mh*0.42}" rx="${f.mw*0.4}" ry="${f.mh*0.32}" fill="#FF8FA8"/>`;
+  const gulpM = `${mPatch}<g class="hf-gulp"><ellipse cx="${M[0]}" cy="${M[1]}" rx="${(f.mw*0.6).toFixed(1)}" ry="${(f.mh*0.86).toFixed(1)}" fill="#7A3E2E"/><ellipse cx="${M[0]}" cy="${M[1]+f.mh*0.25}" rx="${(f.mw*0.36).toFixed(1)}" ry="${(f.mh*0.32).toFixed(1)}" fill="#FF8FA8"/></g>`;
+  const twinkle = (x, y, d) => `<path class="hf-twinkle" style="animation-delay:${d}s" d="M ${x} ${y-16} l 5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#FFE066" stroke="#FFB300" stroke-width="2"/>`;
+
+  /* 증상 단서 — 치료하면 하나씩 사라진다 */
+  let cues = "";
+  const sweat = (x, y, d) => `<path class="hf-sweat" style="animation-delay:${d}s" d="M ${x} ${y-13} C ${x+9} ${y-1} ${x+8} ${y+10} ${x} ${y+10} C ${x-8} ${y+10} ${x-9} ${y-1} ${x} ${y-13} Z" fill="#9BDCFF" stroke="#4A90D9" stroke-width="2.6"/>`;
+  if(H.sym === "fever"){
+    if(!H.done.thermometer) cues += `<g class="hf-cue hf-sweat-g">${sweat(cx - (R[0]-L[0])*0.5 - er[0]*2.0, topY + er[1]*0.25, 0)}${sweat(cx + (R[0]-L[0])*0.5 + er[0]*2.0, topY + er[1]*0.1, .35)}</g>`;
+    if(!H.done.icepack){
+      let steam = "";
+      [-1, 0, 1].forEach((k, i) => {
+        const sx = cx + k * (R[0] - L[0]) * 0.42, sy = topY - er[1] * 2.0;
+        steam += `<path class="hf-steam" style="animation-delay:${(i * 0.18).toFixed(2)}s" d="M ${sx} ${sy} q ${-er[0]*0.7} ${-er[1]*0.75} 0 ${-er[1]*1.4} q ${er[0]*0.7} ${-er[1]*0.65} 0 ${-er[1]*1.4}" fill="none" stroke="#FF9E88" stroke-width="${(er[0]*0.42).toFixed(1)}" stroke-linecap="round"/>`;
+      });
+      cues += `<g class="hf-cue hf-steam-g">${steam}</g>`;
+    }
+    if(!H.done.thermometer && !H.done.icepack) cues += `<g class="hf-cue hf-rednose"><ellipse cx="${cx}" cy="${nY}" rx="${(er[0]*0.5).toFixed(1)}" ry="${(er[1]*0.4).toFixed(1)}" fill="#FF7D7D" opacity=".78"/></g>`;
+  }
+  if(H.sym === "cut"){
+    const bx = L[0] - er[0] * 2.0, by = L[1] + er[1] * 1.45;
+    if(!H.band){
+      const s2 = er[0] * 0.7;
+      cues += `<g class="hf-cue hf-scratch"><path d="M ${bx-s2} ${by-s2} L ${bx-s2*0.15} ${by+s2} M ${bx-s2*0.15} ${by-s2*1.1} L ${bx+s2*0.7} ${by+s2*0.9} M ${bx+s2*0.7} ${by-s2} L ${bx+s2*1.4} ${by+s2*0.6}" fill="none" stroke="#FF5C6C" stroke-width="${(er[0]*0.3).toFixed(1)}" stroke-linecap="round"/></g>`;
+      cues += `<g class="hf-cue hf-tear">${sweat(L[0] - er[0]*1.9, L[1] + er[1]*1.2, .2)}</g>`;
+    }
+  }
+  if(H.sym === "runny" && !H.done.syrup){
+    cues += `<g class="hf-cue hf-runny"><path d="M ${cx} ${nY+4} C ${cx+er[0]*0.55} ${nY+er[1]*0.9} ${cx+er[0]*0.5} ${nY+er[1]*1.55} ${cx} ${nY+er[1]*1.55} C ${cx-er[0]*0.5} ${nY+er[1]*1.55} ${cx-er[0]*0.55} ${nY+er[1]*0.9} ${cx} ${nY+4} Z" fill="#BFE8FF" stroke="#5FB0E0" stroke-width="2.6"/></g>`;
+    cues += `<g class="hf-cue hf-rednose"><ellipse cx="${cx}" cy="${nY}" rx="${(er[0]*0.46).toFixed(1)}" ry="${(er[1]*0.36).toFixed(1)}" fill="#FF8F8F" opacity=".7"/></g>`;
+  }
+  if(H.sym === "belly"){
+    cues += `<g class="hf-cue hf-ache">${sweat(cx + (R[0]-L[0])*0.5 + er[0]*2.0, topY + er[1]*0.2, .3)}</g>`;
+  }
+  const vb = PET_ART[id] ? PET_ART[id].vb : "0 0 768 768";
+  return `<svg class="hosp-face" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="overflow:visible">
+    <g class="hf-g hf-g-sick">${patch(L, skinL)}${droopL}${patch(R, skinR)}${droopR}${browL}${browR}${ck(-1)}${ck(1)}${mPatch}${frown}</g>
+    <g class="hf-g hf-g-better">${ck(-1)}${ck(1)}</g>
+    <g class="hf-g hf-g-happy">${eyesHappy}${ck(-1)}${ck(1)}${mPatch}${smileCurve}</g>
+    <g class="hf-g hf-g-gulp">${eyesClosed}${ck(-1)}${ck(1)}${gulpM}</g>
+    <g class="hf-g hf-g-cured">${eyesHappy}${ck(-1)}${ck(1)}${smile}${twinkle(L[0] - er[0]*2.3, topY - er[1]*0.4, 0)}${twinkle(R[0] + er[0]*2.4, topY - er[1]*0.7, .4)}</g>
+    ${cues}
+  </svg>`;
+}
+function hospUpdateFace(){
+  const host = document.querySelector("#hospPatient .hosp-face"); if(!host) return;
+  host.outerHTML = hospFaceSvg(H.cur);
+}
+/* 반창고·비타민 스티커(환자 원화 위에 같은 viewBox로 겹쳐 그림) */
+function hospRenderStickers(){
+  const host = document.getElementById("hospStickers"); if(!host) return;
+  const id = H.cur, f = PET_FACE[id], A = PET_ART[id]; if(!f || !A){ host.innerHTML = ""; return; }
+  const L = f.eyes[0], R = f.eyes[1], er = f.er;
+  const bx = L[0] - er[0] * 2.0, by = L[1] + er[1] * 1.45;
+  const vx = R[0] + er[0] * 2.0, vy = R[1] + er[1] * 1.45;
+  let s = "";
+  if(H.band){
+    const w = er[0] * 5.4, h = er[0] * 2.1, sw = (er[0] * 0.2).toFixed(1);
+    const pal = ({ heart:{ a:"#FFC2D6", b:"#FFE9F1", c:"#FF5F8C" }, star:{ a:"#FFE08A", b:"#FFF6D0", c:"#FFB000" }, mint:{ a:"#9FECD9", b:"#E4FCF5", c:"#22B49A" } })[H.band] || { a:"#FFC2D6", b:"#FFE9F1", c:"#FF5F8C" };
+    let mark = "";
+    if(H.band === "heart") mark = `<path d="M 0 ${h*0.36} C ${-w*0.19} ${h*0.12} ${-w*0.22} ${-h*0.08} ${-h*0.26} ${-h*0.2} C ${-h*0.12} ${-h*0.36} ${-h*0.04} ${-h*0.24} 0 ${-h*0.1} C ${h*0.04} ${-h*0.24} ${h*0.12} ${-h*0.36} ${h*0.26} ${-h*0.2} C ${w*0.22} ${-h*0.08} ${w*0.19} ${h*0.12} 0 ${h*0.36} Z" fill="${pal.c}"/>`;
+    else if(H.band === "star") mark = `<path d="M 0 ${-h*0.38} l ${h*0.13} ${h*0.25} ${h*0.28} ${h*0.04} ${-h*0.2} ${h*0.19} ${h*0.06} ${h*0.27} ${-h*0.24} ${-h*0.14} ${-h*0.24} ${h*0.14} ${h*0.06} ${-h*0.27} ${-h*0.2} ${-h*0.19} ${h*0.28} ${-h*0.04} Z" fill="${pal.c}"/>`;
+    else mark = `<path d="M ${-h*0.2} 0 H ${h*0.2} M 0 ${-h*0.2} V ${h*0.2}" stroke="${pal.c}" stroke-width="${(h*0.3).toFixed(1)}" stroke-linecap="round"/>`;
+    s += `<g class="hosp-band" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(-20)"><rect x="${(-w/2).toFixed(1)}" y="${(-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h/2).toFixed(1)}" fill="${pal.a}" stroke="#4A3728" stroke-width="${sw}"/><rect x="${(-w*0.2).toFixed(1)}" y="${(-h/2).toFixed(1)}" width="${(w*0.4).toFixed(1)}" height="${h.toFixed(1)}" fill="${pal.b}"/>${mark}</g>`;
+  }
+  if(H.vita){
+    const r = er[0] * 1.05;
+    s += `<g class="hosp-vita" transform="translate(${vx.toFixed(1)} ${vy.toFixed(1)})"><path d="M 0 ${r*1.15} C ${-r*1.35} ${r*0.4} ${-r*1.75} ${-r*0.05} ${-r*1.75} ${-r*0.55} C ${-r*1.75} ${-r*1.05} ${-r*1.25} ${-r*1.3} ${-r*0.75} ${-r*1.3} C ${-r*0.35} ${-r*1.3} ${-r*0.1} ${-r*1.05} 0 ${-r*0.7} C ${r*0.1} ${-r*1.05} ${r*0.35} ${-r*1.3} ${r*0.75} ${-r*1.3} C ${r*1.25} ${-r*1.3} ${r*1.75} ${-r*1.05} ${r*1.75} ${-r*0.55} C ${r*1.75} ${-r*0.05} ${r*1.35} ${r*0.4} 0 ${r*1.15} Z" fill="#FF6B93" stroke="#FFFFFF" stroke-width="${(r*0.34).toFixed(1)}"/><path d="M 0 ${-r*0.7} V ${r*0.2} M ${-r*0.45} ${-r*0.25} H ${r*0.45}" stroke="#FFFFFF" stroke-width="${(r*0.32).toFixed(1)}" stroke-linecap="round"/></g>`;
+  }
+  host.innerHTML = s;
+}
+
+/* ---------- 화면 그리기 ---------- */
+function hospRenderPatient(){
+  petArtInit();
+  const el = $("hospPatient"); if(!el) return;
+  const A = PET_ART[H.cur]; if(!A) return;
+  el.setAttribute("aria-label", HOSP_NAME[H.cur] + " " + HOSP_SYM[H.sym].line);
+  el.innerHTML = `<span class="hosp-bob" id="hospBob"><span class="hosp-artwrap">${petSvg(H.cur, "hosp-art")}${hospFaceSvg(H.cur)}<svg class="hosp-sticker-svg" id="hospStickers" viewBox="${A.vb}" aria-hidden="true"></svg><span class="hosp-crown" id="hospCrown" aria-hidden="true">${HOSP_ICON.crown}</span></span></span>`;
+  hospRenderStickers();
+}
+function hospRenderBubble(){
+  const S_ = HOSP_SYM[H.sym], b = $("hospBubble"); if(!b) return;
+  b.className = "hosp-bubble";
+  b.innerHTML = `<div class="hb-head"><span>${HOSP_NAME[H.cur]}</span><span class="hb-sym">${S_.line}</span></div><div class="hb-need">${H.need.map((t, i) => `<span class="hb-ico${H.done[t] ? " done" : ""}" data-tool="${t}" aria-label="${HOSP_TOOL_NAME[t]}"><em>${i + 1}</em>${HOSP_ICON[t]}</span>`).join("")}</div>`;
+}
+function hospRenderGauge(){
+  const n = H.need.length, filled = H.need.filter(t => H.done[t]).length;
+  $("hospGaugeIc").innerHTML = HOSP_ICON.plusHeart;
+  $("hospHearts").innerHTML = H.need.map(() => `<span class="hg-heart">${HOSP_ICON.heartEmpty.replace("<svg ", '<svg class="hh-empty" ')}${HOSP_ICON.heartFull.replace("<svg ", '<svg class="hh-full" ')}</span>`).join("");
+  const g = $("hospGauge"); if(g){ g.dataset.total = n; g.dataset.filled = filled; g.setAttribute("aria-label", `완치 게이지 ${filled}/${n}`); }
+  hospFillHeart();
+}
+function hospFillHeart(){
+  const filled = H.need.filter(t => H.done[t]).length;
+  document.querySelectorAll("#hospGauge .hg-heart").forEach((h, i) => h.classList.toggle("on", i < filled));
+  document.querySelectorAll("#hospBubble .hb-ico").forEach(el => el.classList.toggle("done", !!H.done[el.dataset.tool]));
+  const g = $("hospGauge"); if(g){ g.dataset.filled = filled; g.setAttribute("aria-label", `완치 게이지 ${filled}/${H.need.length}`); }
+}
+function hospRenderWaiters(){
+  petArtInit();
+  const host = $("hospWaiters"); if(!host) return;
+  host.innerHTML = HOSP_ORDER.map(id => {
+    const st = H.stamps[id] || 0;
+    const symId = hospSymFor(id), sym = HOSP_SYM[symId];
+    const cur = id === H.cur;
+    const badge = symId === "runny" ? HOSP_ICON.drop : HOSP_ICON[sym.badge];
+    return `<button class="hw-btn${cur ? " cur" : ""}" data-hw="${id}" aria-label="${HOSP_NAME[id]} ${sym.line}${cur ? " (진료 중)" : ""}${st ? " 완치 " + st + "번" : ""}">
+      <span class="hw-mini">${petSvg(id, "hw-art")}</span>
+      <span class="hw-sick" style="background:${sym.col}">${badge}</span>
+      ${st ? `<span class="hw-stamp">${HOSP_ICON.heartTiny}${st}</span>` : ""}
+    </button>`;
+  }).join("");
+}
+
+/* ---------- 화면 진입/이탈/환자 교체 ---------- */
+function openHospital(){
+  setScreen("hospital");
+  hospEnter();
+  flashFade();
+}
+function hospEnter(){
+  hospClearTimers();
+  hospLoad();
+  H.band = null; H.vita = false; H.faceFx = null; H.busy = false; H.pendingTool = null; H.phase = "treat";
+  $("hospAct").innerHTML = ""; $("hospFx").innerHTML = ""; $("hospConfetti").innerHTML = "";
+  hospSeat("dog");
+}
+function leaveHospitalCleanup(){
+  hospClearTimers();
+  clearTimeout(H.toastTimer); H.toastTimer = 0;
+  H.busy = false; H.pendingTool = null; H.phase = null; H.band = null; H.vita = false; H.faceFx = null;
+  const act = $("hospAct"), fx = $("hospFx"), cf = $("hospConfetti"); if(act) act.innerHTML = ""; if(fx) fx.innerHTML = ""; if(cf) cf.innerHTML = "";
+  hospTrayClose();
+  const t = $("hospToast"); if(t) t.classList.remove("show");
+  $("hospTools").classList.remove("busy");
+  document.querySelectorAll("#hospTools .hosp-tool").forEach(b => b.classList.remove("active", "done"));
+  stopCharSound();
+}
+function hospTrayClose(){
+  const tray = $("hospTray"); if(tray){ tray.classList.remove("show"); tray.innerHTML = ""; }
+  const tl = $("hospTools"); if(tl) tl.classList.remove("tray-open");
+}
+function hospSeat(id){
+  hospClearTimers();
+  const prev = H.cur;
+  H.cur = id; H.sym = hospSymFor(id);
+  H.need = HOSP_SYM[H.sym].need.slice(); H.done = {};
+  H.band = null; H.vita = false; H.faceFx = null; H.busy = false; H.pendingTool = null; H.phase = "treat";
+  $("hospAct").innerHTML = ""; $("hospFx").innerHTML = ""; $("hospConfetti").innerHTML = "";
+  hospTrayClose();
+  const toast = $("hospToast"); if(toast) toast.classList.remove("show");
+  $("hospTools").classList.remove("busy");
+  document.querySelectorAll("#hospTools .hosp-tool").forEach(b => b.classList.remove("active", "done"));
+  hospRenderPatient(); hospRenderBubble(); hospRenderGauge(); hospRenderWaiters();
+  hospSetFace(null);
+  const ch = $("hospPatient");
+  ch.classList.remove("pop"); void ch.offsetWidth; ch.classList.add("pop");
+  if(prev !== id || !H.stats.seated){ H.stats.seated = (H.stats.seated || 0) + 1; }
+}
+
+/* ---------- 도구 탭 ---------- */
+function hospToolTap(tool){
+  if(S.screen !== "hospital" || H.phase !== "treat" || H.busy) return;
+  if(!HOSP_TOOL_MAP[tool]) return;
+  H.busy = true; H.stats.lastTool = tool; H.stats.tools[tool] = (H.stats.tools[tool] || 0) + 1;
+  const btn = document.querySelector(`#hospTools .hosp-tool[data-tool="${tool}"]`);
+  document.querySelectorAll("#hospTools .hosp-tool").forEach(b => b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  $("hospTools").classList.add("busy");
+  sfxTap();
+  if(tool === "stethoscope") hospToolSteth();
+  else if(tool === "thermometer") hospToolTherm();
+  else if(tool === "bandage"){ H.pendingTool = "bandage"; hospOpenTray(); }
+  else if(tool === "syrup") hospToolSyrup();
+  else if(tool === "icepack") hospToolIce();
+  else if(tool === "vitamin") hospToolVita();
+}
+function hospOpenTray(){
+  const tray = $("hospTray"); if(!tray) return;
+  tray.innerHTML = HOSP_BANDS.map(([id, label]) => `<button class="ht-pick" data-pick="${id}" aria-label="${label}"><span class="hp-ico">${HOSP_ICON["band_" + id]}</span><span class="hp-lbl">${label}</span></button>`).join("");
+  tray.classList.add("show");
+  $("hospTools").classList.add("tray-open");
+  sfxPop();
+}
+function hospBandPick(kind){
+  if(S.screen !== "hospital" || H.phase !== "treat" || H.pendingTool !== "bandage") return;
+  H.stats.lastBand = kind;
+  hospTrayClose();
+  sfxPop();
+  const btn = document.querySelector('#hospTools .hosp-tool[data-tool="bandage"]');
+  const br = btn ? btn.getBoundingClientRect() : { left:innerWidth/2, top:innerHeight*0.9, width:0, height:0 };
+  const f = PET_FACE[H.cur], er = f.er, L = f.eyes[0];
+  const pt = hospArtPoint(L[0] - er[0] * 2.0, L[1] + er[1] * 1.45);
+  const act = $("hospAct");
+  act.innerHTML = `<span class="hosp-fly" id="hospFly"><span class="pf-art">${HOSP_ICON["band_" + kind]}</span></span>`;
+  const fly = $("hospFly");
+  fly.style.left = (br.left + br.width / 2) + "px"; fly.style.top = (br.top + br.height / 2) + "px";
+  requestAnimationFrame(() => { fly.classList.add("go"); fly.style.left = pt.x + "px"; fly.style.top = pt.y + "px"; });
+  hospSetFace("happy");
+  hospLater(() => {
+    const ff = $("hospFly"); if(ff){ ff.classList.add("gone"); hospLater(() => { const f2 = $("hospFly"); if(f2) f2.remove(); }, 220); }
+    H.band = kind;
+    hospRenderStickers(); hospUpdateFace();
+    hospSetFace("happy"); hospBounce("wiggle");
+    sfxSparkleArp();
+    const pr = hospPatientRect();
+    hospStars(pt.x, pt.y, 6); hospHearts(pr.cx, pr.top + pr.height * 0.3, 3);
+    hospToast("반짝반짝! 밴드 붙였어요!");
+    hospLater(() => hospToolFinish("bandage"), 900);
+  }, 440);
+}
+function hospToolSteth(){
+  sfxHeartbeat();
+  const f = PET_FACE[H.cur], er = f.er;
+  const cx = (f.eyes[0][0] + f.eyes[1][0]) / 2;
+  const pt = hospArtPoint(cx + er[0] * 0.2, f.mouth[1] + f.mh * 5.4);
+  const act = $("hospAct");
+  act.innerHTML = `<span class="hosp-steth" style="left:${pt.x}px;top:${pt.y}px">${HOSP_ICON.stethoscope}</span>`;
+  for(let i = 0; i < 4; i++){
+    const p = document.createElement("span"); p.className = "hosp-pulse";
+    p.style.left = pt.x + "px"; p.style.top = pt.y + "px"; p.style.animationDelay = (i * 0.2) + "s";
+    p.innerHTML = HOSP_ICON.pulseHeart;
+    act.appendChild(p);
+    hospLater(() => { if(p.isConnected) p.remove(); }, 1500);
+  }
+  hospSetFace("happy"); hospBounce("wiggle");
+  hospToast("두근두근! 심장 소리가 잘 들려요!");
+  hospLater(() => {
+    const s = document.querySelector("#hospAct .hosp-steth"); if(s) s.remove();
+    hospToolFinish("stethoscope");
+  }, 1150);
+}
+function hospToolTherm(){
+  const f = PET_FACE[H.cur], er = f.er;
+  const cx = (f.eyes[0][0] + f.eyes[1][0]) / 2, topEye = Math.min(f.eyes[0][1], f.eyes[1][1]);
+  const pt = hospArtPoint(cx + er[0] * 3.1, topEye - er[1] * 0.6);
+  const act = $("hospAct");
+  const start = H.sym === "fever" ? "38.5℃" : "36.8℃";
+  act.innerHTML = `<span class="hosp-therm" style="left:${pt.x}px;top:${pt.y}px">${HOSP_ICON.thermometer}</span><span class="hosp-temp" id="hospTemp">${start}</span>`;
+  sfxBeep();
+  hospSetFace("happy"); hospBounce("wiggle");
+  hospLater(() => {
+    const t = $("hospTemp"); if(t){ t.textContent = "36.5℃"; t.classList.add("ok"); }
+    sfxBeep();
+    const pr = hospPatientRect(); hospStars(pr.cx, pr.top + pr.height * 0.28, 4);
+  }, 560);
+  hospToast(H.sym === "fever" ? "삐빅! 36.5도! 열이 내렸어요!" : "삐빅! 체온은 정상이에요!");
+  hospLater(() => {
+    const th = document.querySelector("#hospAct .hosp-therm"); if(th) th.remove();
+    const t = $("hospTemp"); if(t) t.remove();
+    hospToolFinish("thermometer");
+  }, 1250);
+}
+function hospToolSyrup(){
+  const n = (H.stats.syrupN || 0) + 1; H.stats.syrupN = n;
+  const flavor = n % 2 ? "strawberry" : "orange";
+  H.stats.lastFlavor = flavor;
+  const f = PET_FACE[H.cur];
+  const pt = hospArtPoint(f.mouth[0], f.mouth[1]);
+  const btn = document.querySelector('#hospTools .hosp-tool[data-tool="syrup"]');
+  const br = btn ? btn.getBoundingClientRect() : { left:innerWidth/2, top:innerHeight*0.9, width:0, height:0 };
+  const act = $("hospAct");
+  act.innerHTML = `<span class="hosp-fly" id="hospFly"><span class="pf-art">${flavor === "strawberry" ? HOSP_ICON.syrupStraw : HOSP_ICON.syrupOrange}</span></span>`;
+  const fly = $("hospFly");
+  fly.style.left = (br.left + br.width / 2) + "px"; fly.style.top = (br.top + br.height / 2) + "px";
+  requestAnimationFrame(() => { fly.classList.add("go"); fly.style.left = pt.x + "px"; fly.style.top = pt.y + "px"; });
+  sfxPop();
+  hospSetFace("happy");
+  hospLater(() => {
+    const ff = $("hospFly"); if(ff){ ff.classList.add("gone"); hospLater(() => { const f2 = $("hospFly"); if(f2) f2.remove(); }, 220); }
+    hospSetFace("gulp"); hospBounce("gulp");
+    sfxGulp();
+    const pr = hospPatientRect();
+    hospHearts(pr.cx, pr.top + pr.height * 0.3, 4); hospStars(pr.cx, pr.top + pr.height * 0.36, 4);
+    hospToast(flavor === "strawberry" ? "꿀꺽꿀꺽! 딸기 시럽 맛있어요!" : "꿀꺽꿀꺽! 오렌지 시럽 맛있어요!");
+    hospLater(() => hospToolFinish("syrup"), 900);
+  }, 430);
+}
+function hospToolIce(){
+  const f = PET_FACE[H.cur], er = f.er;
+  const cx = (f.eyes[0][0] + f.eyes[1][0]) / 2, topEye = Math.min(f.eyes[0][1], f.eyes[1][1]);
+  const pt = hospArtPoint(cx - er[0] * 0.3, topEye - er[1] * 1.5);
+  const act = $("hospAct");
+  act.innerHTML = `<span class="hosp-ice" style="left:${pt.x}px;top:${pt.y}px">${HOSP_ICON.icepack}</span>`;
+  sfxCool();
+  hospSetFace("happy"); hospBounce("shiver");
+  for(let i = 0; i < 7; i++){
+    const el = hospFxEl("hosp-snow"); if(!el) break;
+    el.style.setProperty("--sz", (3.0 + Math.random() * 2.4).toFixed(1) + "dvh");
+    el.style.setProperty("--dx", ((Math.random() * 2 - 1) * 10).toFixed(0) + "dvh");
+    el.style.setProperty("--rt", ((Math.random() * 2 - 1) * 60).toFixed(0) + "deg");
+    el.style.left = (pt.x + (Math.random() * 2 - 1) * 46) + "px";
+    el.style.top = (pt.y + (Math.random() * 2 - 1) * 26) + "px";
+    el.style.animationDelay = (i * 0.05).toFixed(2) + "s";
+    el.innerHTML = HOSP_ICON.snow;
+    hospLater(() => el.remove(), 1300);
+  }
+  hospToast("쿨~ 시원해졌어요!");
+  hospLater(() => {
+    const ice = document.querySelector("#hospAct .hosp-ice"); if(ice) ice.remove();
+    hospToolFinish("icepack");
+  }, 1200);
+}
+function hospToolVita(){
+  const pr = hospPatientRect();
+  sfxSparkleArp(); sfxPop();
+  hospSetFace("happy"); hospBounce("wiggle");
+  const cols = ["#FF8FB3","#FFD86B","#8FE3C0","#7FD3F7","#C7A2FF","#FFB366"];
+  for(let i = 0; i < 8; i++){
+    const el = hospFxEl(i % 3 === 1 ? "hosp-heart" : "hosp-star"); if(!el) break;
+    el.style.setProperty("--sz", (3.2 + Math.random() * 2.6).toFixed(1) + "dvh");
+    el.style.setProperty("--dx", ((Math.random() * 2 - 1) * 12).toFixed(0) + "dvh");
+    el.style.setProperty("--rt", ((Math.random() * 2 - 1) * 80).toFixed(0) + "deg");
+    el.style.left = (pr.cx + (Math.random() * 2 - 1) * pr.width * 0.32) + "px";
+    el.style.top = (pr.top + pr.height * (0.22 + Math.random() * 0.3)) + "px";
+    el.style.animationDelay = (i * 0.04).toFixed(2) + "s";
+    el.innerHTML = i % 3 === 1 ? HOSP_ICON.heart : `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 l4.6 9.4 10.4 1.5 -7.5 7.3 1.8 10.3 L16 25.6 6.7 30.5 8.5 20.2 1 12.9 11.4 11.4 Z" fill="${cols[i % cols.length]}" stroke="#FFB300" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+    hospLater(() => el.remove(), 1250);
+  }
+  H.vita = true;
+  hospRenderStickers();
+  hospToast("하나도 안 아파요! 용감해요★");
+  hospLater(() => hospToolFinish("vitamin"), 1050);
+}
+
+/* ---------- 도구 마무리 → 하트 채움 / 완치 ---------- */
+function hospToolFinish(tool){
+  H.busy = false; H.pendingTool = null;
+  $("hospTools").classList.remove("busy");
+  document.querySelectorAll("#hospTools .hosp-tool").forEach(b => b.classList.remove("active"));
+  if(S.screen !== "hospital" || H.phase !== "treat") return;
+  if(H.need.indexOf(tool) >= 0 && !H.done[tool]){
+    H.done[tool] = true;
+    const btn = document.querySelector(`#hospTools .hosp-tool[data-tool="${tool}"]`); if(btn) btn.classList.add("done");
+    hospUpdateFace();
+    hospFillHeart();
+    const g = $("hospGauge"); if(g){ g.classList.remove("pulse"); void g.offsetWidth; g.classList.add("pulse"); }
+  }
+  if(H.need.every(t => H.done[t])){ hospCure(); return; }
+  hospSetFace(null);
+}
+
+/* ---------- 완치 축하 피날레 ---------- */
+function hospCure(){
+  if(H.phase === "cured") return;
+  H.phase = "cured"; H.busy = true;
+  $("hospTools").classList.add("busy");
+  hospSetFace("cured");
+  hospBounce("jump");
+  hospLater(() => hospBounce("jump"), 430);
+  const crown = $("hospCrown"); if(crown) crown.classList.add("on");
+  const b = $("hospBubble"); if(b){ b.className = "hosp-bubble cured"; b.innerHTML = `<div class="hb-cure">다 나았어요!<small>고마워요 선생님!</small></div>`; }
+  const pr = hospPatientRect();
+  hospConfettiBurst(38, pr.cx, pr.top + pr.height * 0.36);
+  hospHearts(pr.cx, pr.top + pr.height * 0.26, 6);
+  hospStars(pr.cx, pr.top + pr.height * 0.3, 8);
+  hospToast("다 나았어요! 고마워요 선생님!");
+  sfxWin();
+  try{ playCharSound(CHAR_SOUND_KEY[H.cur] || H.cur, "cure"); }catch(_){}
+  H.cures++; H.stats.cures++; H.stamps[H.cur] = (H.stamps[H.cur] || 0) + 1;
+  hospSave();
+  hospRenderWaiters();
+  hospLater(() => { if(S.screen === "hospital" && H.phase === "cured") hospNextPatient(); }, 2700);
+}
+function hospNextPatient(){
+  const i = HOSP_ORDER.indexOf(H.cur);
+  const next = HOSP_ORDER[(i + 1) % HOSP_ORDER.length];
+  H.stats.autoNext = (H.stats.autoNext || 0) + 1;
+  hospSeat(next);
+}
+
+/* ---------- 환자 교체/쓰다듬기 ---------- */
+function hospWaiterTap(id){
+  if(S.screen !== "hospital") return;
+  if(id === H.cur){
+    if(H.phase === "cured") return;
+    hospPatientComfort();
+    return;
+  }
+  sfxTap();
+  H.stats.switches++;
+  hospSeat(id);
+}
+function hospPatientComfort(){
+  if(H.phase === "cured") return;
+  const pr = hospPatientRect();
+  H.stats.comfort++;
+  hospBounce("wiggle");
+  sfxPop();
+  try{ playCharSound(CHAR_SOUND_KEY[H.cur] || H.cur, "hospital"); }catch(_){}
+  hospHearts(pr.cx, pr.top + pr.height * 0.28, 3);
+  hospToast("괜찮아~ 금방 나을 거야!");
+}
+
+/* ---------- 홈 타일 썸네일 (순수 SVG: 구급상자 + 하트 청진기 + 반창고 + ART8 환자 동물) ---------- */
+function hospitalTileThumbInner(){
+  petArtInit();
+  const uni = PET_ART.unicorn, dog = PET_ART.dog;
+  const placed = (a, cx, cy, h) => {
+    const s = h / a.h;
+    const tx = cx - (a.x0 + a.w / 2) * s, ty = cy - (a.y0 + a.h / 2) * s;
+    return `<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)})">${a.inner}</g>`;
+  };
+  return `
+    <rect x="0" y="0" width="768" height="768" fill="#E4FAF5"/>
+    <rect x="0" y="0" width="768" height="286" fill="#CDF3F8"/>
+    <circle cx="384" cy="398" r="322" fill="#F6FEFC" opacity=".9"/>
+    <ellipse cx="384" cy="678" rx="306" ry="60" fill="#B2E8DF"/>
+    <ellipse cx="384" cy="678" rx="238" ry="42" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="20 18" opacity=".85"/>
+    ${uni ? placed(uni, 588, 402, 300) : ""}
+    ${dog ? placed(dog, 196, 512, 236) : ""}
+    <g stroke="#4A3728" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M310 474 Q310 424 384 424 Q458 424 458 474" fill="none"/>
+      <rect x="238" y="470" width="292" height="188" rx="46" fill="#8CE0D2"/>
+      <rect x="254" y="488" width="260" height="50" rx="25" fill="#C4F3EB" stroke-width="11"/>
+      <rect x="356" y="502" width="56" height="40" rx="10" fill="#FFE066" stroke-width="11"/>
+      <circle cx="384" cy="586" r="56" fill="#FFFFFF" stroke-width="12"/>
+      <path d="M384 560 V612 M358 586 H410" stroke="#37B9A4" stroke-width="16"/>
+    </g>
+    <g transform="rotate(-28 176 214)" stroke="#4A3728" stroke-width="13" stroke-linejoin="round">
+      <rect x="76" y="168" width="200" height="92" rx="46" fill="#FFD9C2"/>
+      <rect x="140" y="168" width="72" height="92" fill="#FFF1E6"/>
+      <path d="M176 198 C168 186 152 190 155 206 C158 220 176 232 176 232 C176 232 194 220 197 206 C200 190 184 186 176 198 Z" fill="#FF6B8B" stroke-width="8"/>
+    </g>
+    <g stroke="#4A3728" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M388 404 C378 434 394 462 422 474" fill="none"/>
+      <path d="M434 386 C450 418 452 450 436 474" fill="none"/>
+      <circle cx="388" cy="400" r="12" fill="#FF9EC0"/>
+      <circle cx="434" cy="384" r="12" fill="#FF9EC0"/>
+      <path d="M428 474 C468 500 518 522 550 544" fill="none" stroke="#5FB6F5" stroke-width="18"/>
+      <path d="M470 656 C430 634 404 606 404 572 C404 546 426 530 450 530 C468 530 482 542 488 558 C494 542 508 530 526 530 C550 530 572 546 572 572 C572 606 508 644 470 656 Z" fill="#FF8FB3"/>
+      <path d="M488 560 V600 M468 580 H508" stroke="#FFFFFF" stroke-width="13"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".95">
+      <path d="M650 150 l14 28 28 14 -28 14 -14 28 -14 -28 -28 -14 28 -14z"/>
+      <path d="M122 380 l10 20 20 10 -20 10 -10 20 -10 -20 -20 -10 20 -10z" fill="#FFE066"/>
+      <path d="M628 604 l9 18 18 9 -18 9 -9 18 -9 -18 -18 -9 18 -9z"/>
+    </g>`;
+}
+
+/* ---------- 진단(읽기 전용) ---------- */
+function hospInfoReadOnly(){
+  const scr = $("hospitalScreen"); const on = !!scr && scr.classList.contains("active");
+  const doneArr = H.need.filter(t => H.done[t]);
+  const faceEl = document.querySelector("#hospPatient .hosp-face");
+  return {
+    shown: on, cur: H.cur, name: HOSP_NAME[H.cur], sym: H.sym, symName: HOSP_SYM[H.sym].name, line: HOSP_SYM[H.sym].line,
+    need: H.need.slice(), done: doneArr, hearts: doneArr.length, heartsTotal: H.need.length, mood: H.faceFx || hospMood(),
+    phase: H.phase, busy: H.busy, pendingTool: H.pendingTool, band: H.band, vita: H.vita,
+    tempText: $("hospTemp") ? $("hospTemp").textContent : "",
+    act: { steth: !!document.querySelector("#hospAct .hosp-steth"), therm: !!document.querySelector("#hospAct .hosp-therm"), ice: !!document.querySelector("#hospAct .hosp-ice"), fly: !!document.querySelector("#hospAct .hosp-fly"), pulses: document.querySelectorAll("#hospAct .hosp-pulse").length },
+    fx: { hearts: document.querySelectorAll("#hospFx .hosp-heart").length, stars: document.querySelectorAll("#hospFx .hosp-star").length, snow: document.querySelectorAll("#hospFx .hosp-snow").length, confetti: document.querySelectorAll("#hospConfetti .hosp-conf").length },
+    trayShown: !!($("hospTray") && $("hospTray").classList.contains("show")), trayItems: [...document.querySelectorAll("#hospTray .ht-pick")].map(b => b.dataset.pick),
+    bandSticker: !!document.querySelector("#hospStickers .hosp-band"), vitaSticker: !!document.querySelector("#hospStickers .hosp-vita"),
+    crown: !!($("hospCrown") && $("hospCrown").classList.contains("on")),
+    bubbleIcons: [...document.querySelectorAll("#hospBubble .hb-ico")].map(b => b.dataset.tool + (b.classList.contains("done") ? ":done" : "")),
+    bubbleText: $("hospBubble") ? $("hospBubble").textContent.replace(/\s+/g, " ").trim() : "",
+    toast: $("hospToast") ? $("hospToast").textContent : "", toastShown: $("hospToast") ? $("hospToast").classList.contains("show") : false,
+    cures: H.cures, stamps: Object.assign({}, H.stamps), saved: lsGet(HOSP_KEY),
+    stats: JSON.parse(JSON.stringify(H.stats)),
+    patientClass: $("hospPatient") ? $("hospPatient").className : "", bobClass: $("hospBob") ? $("hospBob").className : "",
+    faceClass: faceEl ? faceEl.getAttribute("class") : "", faceSvgShown: faceEl ? faceEl.querySelector(".hf-g") !== null : false,
+    gauge: { hearts: [...document.querySelectorAll("#hospGauge .hg-heart")].map(h => h.classList.contains("on") ? 1 : 0), label: $("hospGauge") ? $("hospGauge").getAttribute("aria-label") : "" },
+    waiters: [...document.querySelectorAll("#hospWaiters .hw-btn")].map(b => ({ id:b.dataset.hw, cur:b.classList.contains("cur"), stamp:(b.querySelector(".hw-stamp") || {}).textContent || "" })),
+    rects: {
+      patient: hospRect($("hospPatient")), bubble: hospRect($("hospBubble")), gauge: hospRect($("hospGauge")), bed: hospRect(document.querySelector("#hospitalScreen .hosp-bed")),
+      shelf: hospRect($("hospShelf")), tools: hospRect($("hospTools")), toolBtns: [...document.querySelectorAll("#hospTools .hosp-tool")].map(hospRect),
+      tray: hospRect($("hospTray")), home: hospRect($("btnHospHome")), window: hospRect(document.querySelector("#hospitalScreen .hosp-window")),
+      poster: hospRect(document.querySelector("#hospitalScreen .hosp-poster")), height: hospRect(document.querySelector("#hospitalScreen .hosp-height")),
+      cabinet: hospRect(document.querySelector("#hospitalScreen .hosp-cabinet")), toast: hospRect($("hospToast")),
+      waiters: [...document.querySelectorAll("#hospWaiters .hw-btn")].map(hospRect)
+    },
+    vw: window.innerWidth, vh: window.innerHeight
+  };
+}
+
+/* ---------- 초기 UI 구성 + 이벤트 바인딩 ---------- */
+(function hospInitUi(){
+  const tb = $("hospTools");
+  if(tb){
+    tb.innerHTML = HOSP_TOOLS.map(t => `<button class="hosp-tool" data-tool="${t.id}" aria-label="${t.name}"><span class="ht-ico">${HOSP_ICON[t.id]}</span><span class="ht-lbl">${t.name}</span></button>`).join("");
+    tb.addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".hosp-tool") : null; if(!b) return; hospToolTap(b.dataset.tool); });
+  }
+  const tray = $("hospTray"); if(tray) tray.addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".ht-pick") : null; if(!b) return; hospBandPick(b.dataset.pick); });
+  const wt = $("hospWaiters"); if(wt) wt.addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".hw-btn") : null; if(!b) return; hospWaiterTap(b.dataset.hw); });
+  const home = $("btnHospHome"); if(home) home.onclick = () => { sfxTap(); setScreen("hub"); renderHub(); flashFade(); };
+  const pat = $("hospPatient");
+  if(pat) pat.addEventListener("pointerdown", e => { if(S.screen !== "hospital") return; if(H.busy || H.phase === "cured") return; e.preventDefault(); hospPatientComfort(); });
+})();
+
 /* ================= 디버그/검증 훅 (읽기 전용) ================= */
 window.__kd = {
   petInfo(){ return petInfoReadOnly(); },   /* Phase 12: 펫 키우기 방 진단(읽기 전용) */
+  hospInfo(){ return hospInfoReadOnly(); },   /* Phase 14: 동물 병원놀이 진단(읽기 전용) */
   get state(){
     const s = S.numCov && S.activeNum !== null && S.numCov[S.activeNum];
     return {
